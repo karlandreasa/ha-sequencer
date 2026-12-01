@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "2.5.0";
+const VERSION = "2.5.1";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -121,6 +121,7 @@ const EN = /*EN_DICT*/{
  "Det skulle skapa en loop.": "That would create a loop.",
  "Det som redan är igång (t.ex. från ett annat rum) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.": "Anything already running (e.g. from another room) is skipped and the sequence continues straight away. Empty wait field = the equipment's default.",
  "Det som redan är igång hoppas över vid start. Switch i HA: {0} (ungefär) när gruppen sparats.": "Anything already running is skipped at start. Switch in HA: {0} (roughly) once the group is saved.",
+ "Detaljer": "Details",
  "Dimmerrack": "Dimmer rack",
  "Direkt": "Instant",
  "Domän (valfritt)": "Domain (optional)",
@@ -359,37 +360,60 @@ const EN = /*EN_DICT*/{
  "Zooma in": "Zoom in",
  "Zooma ut": "Zoom out",
  "ange minst en kanal": "enter at least one channel",
+ "antal gånger": "number of times",
  "attribut": "attribute",
  "automatiskt": "automatically",
  "av": "off",
  "delas med {0}": "shared with {0}",
+ "dubbeltryck": "double press",
  "eller": "or",
+ "enkeltryck": "single press",
+ "fall": "drop",
+ "fyrdubbeltryck": "quadruple press",
  "gruppen har ändrats sedan dess": "the group has changed since then",
  "hoppas över om den är igång": "skipped if it is running",
  "händelse": "event",
+ "håll": "hold",
+ "håll (ner)": "hold (down)",
+ "håll (upp)": "hold (up)",
  "inga kanaler": "no channels",
  "ingen entitet vald": "no entity selected",
  "ingen lampa vald": "no light selected",
  "ingen tjänst vald": "no service selected",
+ "knapp {0}": "button {0}",
+ "kort tryck": "short press",
  "längd": "length",
+ "långt tryck": "long press",
  "moment": "moment",
+ "nyss": "just now",
  "något": "anything",
  "och": "and",
+ "på": "on",
  "sACN (E1.31)": "sACN (E1.31)",
  "sist ⑨": "last ⑨",
+ "skakning": "shake",
+ "släpp": "release",
+ "släpp efter håll": "release after hold",
  "startas alltid före": "always starts before",
+ "steg ner": "step down",
+ "steg upp": "step up",
  "stäng alltid av": "always turn off",
  "t.ex. media_player.select_source": "e.g. media_player.select_source",
  "t.ex. on, single, 1_single": "e.g. on, single, 1_single",
  "t.ex. scene.turn_on": "e.g. scene.turn_on",
  "t.ex. zha_event, deconz_event, hue_event": "e.g. zha_event, deconz_event, hue_event",
+ "trippeltryck": "triple press",
+ "tryck": "press",
  "tryckt": "pressed",
  "utrustningen": "the equipment",
+ "vridning": "rotate",
  "vänta": "wait",
  "väntar på villkor först": "waits for conditions first",
  "väntar på {0}": "waiting for {0}",
+ "växla": "toggle",
  "{0} enheter": "{0} units",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
+ "{0} s sedan": "{0} s ago",
  "{0} steg": "{0} steps",
  "{0} villkor": "{0} conditions",
  "{0} – körs ändå i din ordning": "{0} – runs in your order anyway",
@@ -509,6 +533,30 @@ function mergeExtras(base, extras) {
   return out;
 }
 const isMoment = (st) => st?.kind === "action";
+// Keys that identify "this button on this device" per event type (the rest is noise).
+const EVENT_KEYS = {
+  zha_event: ["device_ieee", "endpoint_id", "cluster_id", "command", "args"],
+  deconz_event: ["id", "device_id", "event"],
+  hue_event: ["device_id", "id", "type", "subtype"],
+  zwave_js_value_notification: ["device_id", "node_id", "endpoint", "command_class", "property", "property_key", "value"],
+  zwave_js_notification: ["device_id", "node_id", "command_class", "event", "label"],
+  shelly_click: ["device_id", "device", "channel", "click_type"],
+  "shelly.click": ["device_id", "device", "channel", "click_type"],
+  lutron_caseta_button_event: ["device_id", "button_number", "action"],
+  tasmota_event: ["device_id", "trigger"],
+};
+const DECONZ_ACTIONS = { 0: "tryck", 1: "håll", 2: "kort tryck", 3: "släpp efter håll", 4: "dubbeltryck", 5: "trippeltryck", 6: "fyrdubbeltryck", 7: "skakning", 8: "fall", 9: "vridning" };
+// Readable names for common button commands (raw name is shown in brackets).
+const CMD_NAMES = { on: "på", off: "av", toggle: "växla", move_with_on_off: "håll (upp)", move: "håll (ner)", step_with_on_off: "steg upp", step: "steg ner",
+  stop: "släpp", stop_with_on_off: "släpp", press: "tryck", hold: "håll", release: "släpp", initial_press: "tryck", repeat: "håll",
+  short_release: "kort tryck", long_release: "släpp efter håll", long_press: "långt tryck", double_press: "dubbeltryck", single: "enkeltryck", double: "dubbeltryck" };
+const cmdName = (raw) => (raw == null ? "" : CMD_NAMES[raw] ? `${T(CMD_NAMES[raw])} (${raw})` : pretty(raw));
+function pickKeys(data, keys) {
+  if (!keys) return data;
+  const out = {};
+  for (const k of keys) if (data[k] !== undefined && data[k] !== null && !(Array.isArray(data[k]) && !data[k].length && k !== "args")) out[k] = data[k];
+  return Object.keys(out).length ? out : data;
+}
 function momentType(st) {
   if (st.wait?.conditions?.length) return "wait";
   const a = st.spec?.action || "none";
@@ -732,6 +780,9 @@ table.rules input[type=number] { width:76px; }
 .learnbox { margin:8px 0; }
 ha-icon.bi { --mdc-icon-size:18px; vertical-align:-4px; margin-right:6px; }
 .learnbox .cand { padding:6px 4px; }
+.cand.fresh { animation:flash 2s ease-out; border-radius:8px; }
+.cand-raw summary { font-size:11px; padding:0; }
+.cand-raw code { display:block; white-space:pre-wrap; word-break:break-all; font-size:11px; max-height:180px; overflow:auto; }
 .learn-on { animation:pulseb 1.4s ease-in-out infinite; }
 @keyframes pulseb { 50% { box-shadow:0 0 0 4px color-mix(in srgb, var(--primary-color) 30%, transparent); } }
 .zoom { display:flex; gap:4px; margin-left:auto; }
@@ -1084,6 +1135,7 @@ class SequencerPanel extends HTMLElement {
       if (this._learn) {
         const left = Math.max(0, Math.ceil(this._learn.until - now));
         const b = this._main.querySelector("[data-learn-left]"); if (b) b.textContent = left;
+        this._main.querySelectorAll("[data-ago]").forEach((el) => (el.textContent = this._ago(Number(el.dataset.ago))));
         if (left <= 0) { this._stopLearn(); this._render(); }
       }
     };
@@ -1352,7 +1404,15 @@ class SequencerPanel extends HTMLElement {
     const hint = T(hintSv), useLabel = T(useLabelSv);
     const cands = this._learn?.cands || [];
     return `<div class="hint" style="margin:6px 0">${hint}</div>
-      ${cands.map((c, i) => `<div class="cand"><span class="t">${this._candLabel(c)}</span><button class="small" data-act="use-learn" data-i="${i}">${useLabel}</button></div>`).join("")}`;
+      ${cands.map((c, i) => `<div class="cand ${i === 0 && Date.now() - (c._t || 0) < 2500 ? "fresh" : ""}"><span class="t">${this._candLabel(c)}</span>
+        ${c._n > 1 ? `<span class="badge" title="${T("antal gånger")}">×${c._n}</span>` : ""}
+        <span class="hint" style="white-space:nowrap" data-ago="${c._t || ""}">${this._ago(c._t)}</span>
+        <button class="small ${i === 0 ? "primary" : ""}" data-act="use-learn" data-i="${i}">${useLabel}</button></div>`).join("")}`;
+  }
+
+  _ago(t) {
+    const s = Math.max(0, Math.round((Date.now() - (t || Date.now())) / 1000));
+    return s < 3 ? T("nyss") : T("{0} s sedan", s);
   }
 
   /** HA's own entity picker (icon, name, area, device) – falls back to a plain search box. */
@@ -1780,13 +1840,37 @@ class SequencerPanel extends HTMLElement {
     return JSON.stringify(t);
   }
 
+  /** Human description of a learned event: { who, what } */
+  _eventInfo(c) {
+    const d = c.event_data || {};
+    const dev = d.device_id ? this._hass.devices?.[d.device_id] : null;
+    const who = dev ? dev.name_by_user || dev.name : d.device_ieee || d.id || d.device || d.node_id || d.device_id || "";
+    const args = (v) => (Array.isArray(v) && v.length ? `(${v.join(", ")})` : "");
+    let parts = [];
+    if (c.event_type === "zha_event") {
+      parts = [cmdName(d.command), args(d.args), d.endpoint_id > 1 ? T("knapp {0}", d.endpoint_id) : ""];
+    } else if (c.event_type === "deconz_event" && Number.isFinite(Number(d.event))) {
+      const code = Number(d.event); const btn = Math.floor(code / 1000); const act = DECONZ_ACTIONS[code % 1000];
+      parts = [btn ? T("knapp {0}", btn) : "", act ? T(act) : String(code)];
+    } else if (c.event_type === "hue_event") {
+      parts = [d.subtype ? T("knapp {0}", d.subtype) : "", cmdName(d.type)];
+    } else if (c.event_type?.startsWith("zwave_js")) {
+      parts = [d.label || d.property_name || d.property, d.property_key_name || d.property_key, d.value ?? d.event_label];
+    } else {
+      parts = ["command", "action", "click_type", "button", "button_number", "subtype", "type", "event", "value"].filter((k) => d[k] !== undefined && typeof d[k] !== "object").map((k) => cmdName(d[k]));
+    }
+    return { who: who || c.event_type, what: parts.filter((x) => x !== "" && x != null).map(String).join(" · ") };
+  }
+
   _candLabel(c) {
     if (c.kind === "entity") return `<b>${esc(c.name)}</b> <small>${esc(c.entity_id)}</small><br><small>${esc(c.from)} → ${esc(c.to)}</small>`;
     if (c.kind === "event_entity") return `<b>${esc(c.name)}</b> → ${esc(c.event_type || T("händelse"))}`;
     if (c.kind === "button") return `<b>${esc(c.name)}</b> ${T("tryckt")}`;
     if (c.kind === "state") return `<b>${esc(c.name)}</b> = ${esc(c.to)}`;
-    const d = JSON.stringify(c.event_data);
-    return `<b>${esc(c.event_type)}</b> <small>${esc(d.length > 160 ? d.slice(0, 160) + "…" : d)}</small>`;
+    const { who, what } = this._eventInfo(c);
+    return `<b>${esc(who)}</b>${what ? ` · <b style="color:var(--primary-color)">${esc(what)}</b>` : ""}
+      <br><small>${esc(c.event_type)}</small>
+      <details class="cand-raw"><summary>${T("Detaljer")}</summary><code>${esc(JSON.stringify(c.event_data, null, 1))}</code></details>`;
   }
 
   async _loadDevTriggers(devId) {
@@ -1807,9 +1891,11 @@ class SequencerPanel extends HTMLElement {
     this._learn = { target, cands: [], keys: new Set(), until: Date.now() / 1000 + 60 };
     this._learn.unsubP = this._hass.connection.subscribeMessage((c) => {
       if (!this._learn) return;
-      const key = c.kind === "entity" ? `${c.entity_id}` : JSON.stringify(c);
-      if (this._learn.keys.has(key)) { if (c.kind === "entity") { const i = this._learn.cands.findIndex((x) => x.entity_id === c.entity_id); if (i >= 0) this._learn.cands[i] = c; } }
-      else { this._learn.keys.add(key); this._learn.cands.unshift(c); }
+      const key = c.kind === "entity" ? `${c.entity_id}`
+        : c.kind === "event" ? `${c.event_type}|${JSON.stringify(pickKeys(c.event_data || {}, EVENT_KEYS[c.event_type]))}` : JSON.stringify(c);
+      const i = this._learn.cands.findIndex((x) => x._key === key);
+      const prev = i >= 0 ? this._learn.cands.splice(i, 1)[0] : null;
+      this._learn.cands.unshift({ ...c, _key: key, _n: (prev?._n || 0) + 1, _t: Date.now() });
       this._learn.cands = this._learn.cands.slice(0, 25);
       this._render();
     }, { type: "sequencer/learn", mode });
@@ -1855,8 +1941,14 @@ class SequencerPanel extends HTMLElement {
     if (c.kind === "event_entity") { r.kind = "entity"; r.trigger = { platform: "state", entity_id: [c.entity_id], to: null }; r.event_type = c.event_type || null; }
     else if (c.kind === "button") { r.kind = "entity"; r.trigger = { platform: "state", entity_id: [c.entity_id], to: null }; r.event_type = null; }
     else if (c.kind === "state") { r.kind = "entity"; r.trigger = { platform: "state", entity_id: [c.entity_id], to: c.to }; r.event_type = null; }
-    else { r.kind = "event"; r.trigger = { platform: "event", event_type: c.event_type, event_data: c.event_data }; r.event_type = null; r._dataText = JSON.stringify(c.event_data, null, 2); }
-    if (!r.name) r.name = c.name ? `${c.name}${c.event_type ? " " + c.event_type : c.to ? " " + c.to : ""}` : c.event_type;
+    else {
+      const data = pickKeys(c.event_data || {}, EVENT_KEYS[c.event_type]);
+      r.kind = "event"; r.trigger = { platform: "event", event_type: c.event_type, event_data: data }; r.event_type = null; r._dataText = JSON.stringify(data, null, 2);
+    }
+    if (!r.name) {
+      if (c.kind === "event") { const { who, what } = this._eventInfo(c); r.name = what ? `${who} – ${what}` : who; }
+      else r.name = c.name ? `${c.name}${c.event_type ? " " + c.event_type : c.to ? " " + c.to : ""}` : c.event_type;
+    }
     this._rkind = r.kind;
     this._stopLearn();
   }
