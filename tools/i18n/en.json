@@ -449,5 +449,8 @@
  "Inga träffar bland förslagen.": "No matches among the suggestions.",
  "Annan ikon (mdi-namn)": "Other icon (mdi name)",
  "Alla ikoner finns på pictogrammers.com/library/mdi.": "All icons are listed at pictogrammers.com/library/mdi.",
- "Standardikon": "Default icon"
+ "Standardikon": "Default icon",
+ " – gruppen eller reglerna har ändrats efter att du ändrade sekvensen": " – the group or the rules have changed after you edited the sequence",
+ "sekvensen är ändrad för hand": "the sequence has been edited by hand",
+ "ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen": "edited by hand, but the group or the rules have changed since – check the sequence"
 }

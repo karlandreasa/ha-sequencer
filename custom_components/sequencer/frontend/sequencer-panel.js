@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.6.2";
+const VERSION = "0.6.3";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -66,6 +66,7 @@ let LANG = "en";
 const EN = /*EN_DICT*/{
  " (varje ändring)": " (every change)",
  " · sekvens anpassad": " · sequence customised",
+ " – gruppen eller reglerna har ändrats efter att du ändrade sekvensen": " – the group or the rules have changed after you edited the sequence",
  " – gruppen har ändrats sedan dess": " – the group has changed since then",
  "\"A startas före B\" betyder också att A stängs av <i>efter</i> B. Reglerna är samma sak som pilarna i flödesschemat.": "\"A starts before B\" also means A turns off <i>after</i> B. The rules are the same as the arrows in the diagram.",
  "\"Alltid först\" passar t.ex. en mixer eller strömfördelare: den startas före allt annat och stängs av sist. \"Alltid sist\" passar slutsteg.": "\"Always first\" suits e.g. a mixer or power distributor: it starts before everything else and turns off last. \"Always last\" suits amplifiers.",
@@ -457,6 +458,7 @@ const EN = /*EN_DICT*/{
  "offline": "offline",
  "på": "on",
  "sACN (E1.31)": "sACN (E1.31)",
+ "sekvensen är ändrad för hand": "the sequence has been edited by hand",
  "sist ⑨": "last ⑨",
  "skakning": "shake",
  "släpp": "release",
@@ -507,6 +509,7 @@ const EN = /*EN_DICT*/{
  "Övergång": "Transition",
  "Övrigt": "Other",
  "ändrad för hand": "changed by hand",
+ "ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen": "edited by hand, but the group or the rules have changed since – check the sequence",
  "⏳ Vänta tills…": "⏳ Wait until…",
  "⏸ Paus": "⏸ Pause",
  "⏻ Slå på entitet": "⏻ Turn on entity",
@@ -1800,7 +1803,7 @@ class SequencerPanel extends HTMLElement {
       <div class="row">${this._ledAfterStop(z)}</div>
       <div class="hint">${T("Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.")}</div>
       <div class="lbl">${T("Sekvens")}</div>
-      <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen har ändrats sedan dess") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
+      <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen eller reglerna har ändrats efter att du ändrade sekvensen") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}
         <div class="btns" style="margin-top:8px"><button class="small" data-act="goto-seq" data-id="${esc(z.id)}">${T("Visa och ändra sekvensen →")}</button></div></div>
       <div class="hint" style="margin-top:6px">${T("Det som redan är igång hoppas över vid start. Switch i HA: {0} (ungefär) när gruppen sparats.", `<code>switch.${esc((z.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_"))}</code>`)}</div>
@@ -1825,7 +1828,7 @@ class SequencerPanel extends HTMLElement {
       ${own.length ? `<div class="lbl">${T("Egna")}</div>${own.map(([x, i]) => item(x, i)).join("")}` : ""}
       ${!cfg.zones.length ? `<div class="hint">${T("Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.")}</div>` : ""}
       <div class="btns"><button class="primary" data-act="add-seq">${T("+ Ny egen sekvens")}</button></div>
-      <div class="hint" style="margin-top:10px"><span class="dotw y"></span> ${T("ändrad för hand")} &nbsp; <span class="dotw o"></span> ${T("gruppen har ändrats sedan dess")}</div></div>`;
+      <div class="hint" style="margin-top:10px"><span class="dotw y"></span> ${T("sekvensen är ändrad för hand")} &nbsp; <span class="dotw o"></span> ${T("ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen")}</div></div>`;
     const editor = z ? this._seqEditor(z) : `<div class="card empty">${T("Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.")}</div>`;
     if (this._mobile) {
       return `<div class="content">${listCard}${z ? `<div class="sheet"><div class="sheet-head"><button data-act="close-seq">‹ ${T("Tillbaka")}</button><b>${esc(z.name)}</b></div>
