@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.6.3";
+const VERSION = "0.6.4";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -849,7 +849,12 @@ table.rules input[type=number] { width:76px; }
 .current { padding:10px 12px; border-radius:8px; background:var(--secondary-background-color); font-size:14px; }
 .flash { animation:flash 1.2s ease-out; } @keyframes flash { from { background:color-mix(in srgb, var(--ok) 40%, transparent); } }
 .dotw { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:middle; flex:none; }
-.dotw.y { background:#f9b800; } .dotw.o { background:#ef6c00; }
+.dotw.y, .dotw.o { background:#f9b800; }
+.dotw.o { animation:dotblink 1s steps(1) infinite; }
+@keyframes dotblink { 50% { opacity:.15; } }
+.legend { display:flex; flex-direction:column; gap:4px; }
+.legend > div { display:flex; align-items:flex-start; gap:8px; }
+.legend .dotw { margin-top:4px; }
 .banner { border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; line-height:1.5; }
 .banner.o { background:color-mix(in srgb, #ef6c00 14%, transparent); border:1px solid color-mix(in srgb, #ef6c00 45%, transparent); }
 .banner.y { background:color-mix(in srgb, #f9b800 14%, transparent); border:1px solid color-mix(in srgb, #f9b800 50%, transparent); }
@@ -1828,7 +1833,8 @@ class SequencerPanel extends HTMLElement {
       ${own.length ? `<div class="lbl">${T("Egna")}</div>${own.map(([x, i]) => item(x, i)).join("")}` : ""}
       ${!cfg.zones.length ? `<div class="hint">${T("Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.")}</div>` : ""}
       <div class="btns"><button class="primary" data-act="add-seq">${T("+ Ny egen sekvens")}</button></div>
-      <div class="hint" style="margin-top:10px"><span class="dotw y"></span> ${T("sekvensen är ändrad för hand")} &nbsp; <span class="dotw o"></span> ${T("ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen")}</div></div>`;
+      <div class="hint legend" style="margin-top:10px"><div><span class="dotw y"></span><span>${T("sekvensen är ändrad för hand")}</span></div>
+        <div><span class="dotw o"></span><span>${T("ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen")}</span></div></div></div>`;
     const editor = z ? this._seqEditor(z) : `<div class="card empty">${T("Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.")}</div>`;
     if (this._mobile) {
       return `<div class="content">${listCard}${z ? `<div class="sheet"><div class="sheet-head"><button data-act="close-seq">‹ ${T("Tillbaka")}</button><b>${esc(z.name)}</b></div>
