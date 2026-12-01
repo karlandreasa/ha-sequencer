@@ -45,6 +45,26 @@ LED_CONFIRM_SECONDS = 10
 EMPTY_CONFIG: dict[str, Any] = {"nodes": [], "edges": [], "zones": [], "remotes": []}
 
 
+def zone_leds(zone: dict[str, Any] | None) -> list[str]:
+    """All status-LED entities of a group (old configs have a single 'led')."""
+    if not zone:
+        return []
+    leds = zone.get("leds")
+    if leds is None:
+        leds = [zone["led"]] if zone.get("led") else []
+    return [e for e in leds if e]
+
+
+def migrate_zone_leds(zones: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out = []
+    for z in zones:
+        z = dict(z)
+        z["leds"] = zone_leds(z)
+        z.pop("led", None)
+        out.append(z)
+    return out
+
+
 def migrate_remotes(remotes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Old format: one trigger per remote. New: remote = target + list of buttons."""
     out = []
@@ -108,6 +128,7 @@ class SequencerManager:
                 _LOGGER.info("Migrated %d sequences to the new group model", len(old["sequences"]))
         self.config = {**deepcopy(EMPTY_CONFIG), **(data or {})}
         self.config["remotes"] = migrate_remotes(self.config.get("remotes", []))
+        self.config["zones"] = migrate_zone_leds(self.config.get("zones", []))
 
         state = await self._state_store.async_load() or {}
         zone_ids = {z["id"] for z in self.config["zones"]}
@@ -123,7 +144,7 @@ class SequencerManager:
 
     async def async_set_config(self, cfg: dict[str, Any]) -> dict[str, Any]:
         old_zones = {z["id"] for z in self.config["zones"]}
-        old_leds = {z["id"]: z.get("led") or "" for z in self.config["zones"]}
+        old_leds = {z["id"]: set(zone_leds(z)) for z in self.config["zones"]}
         self.config = cfg
         await self._store.async_save(cfg)
 
@@ -543,7 +564,8 @@ class SequencerManager:
         """
         for zid in zone_ids:
             zone = self.zone(zid)
-            if not zone or not zone.get("led"):
+            entities = zone_leds(zone)
+            if not entities:
                 continue
             zone_mode = mode
             seconds = float(zone.get("led_minutes", 30) or 0) * 60
@@ -555,31 +577,31 @@ class SequencerManager:
                     seconds = float(zone.get("led_confirm_seconds") or LED_CONFIRM_SECONDS)
             self.led_modes[zid] = zone_mode
             self._led_until[zid] = (time.time() + seconds) if zone_mode == "on" and seconds > 0 else None
-            entity = zone["led"]
-            old = self._led_tasks.pop(entity, None)
-            if old and not old.done():
-                old.cancel()
-            self._led_tasks[entity] = self.hass.async_create_background_task(
-                self._async_led(zid, entity, zone_mode, seconds), f"sequencer_led_{entity}"
-            )
-        self._notify()
-
-    @callback
-    def _reconcile_leds(self, old_leds: dict[str, str]) -> None:
-        """After a config change: switch off LEDs no longer used, and show the
-        current status on LEDs that were newly assigned to a group."""
-        new_leds = {z["id"]: z.get("led") or "" for z in self.config["zones"]}
-        in_use = {e for e in new_leds.values() if e}
-        for zid, entity in old_leds.items():
-            if entity and new_leds.get(zid) != entity and entity not in in_use:
+            for entity in entities:
                 old = self._led_tasks.pop(entity, None)
                 if old and not old.done():
                     old.cancel()
                 self._led_tasks[entity] = self.hass.async_create_background_task(
-                    self._led_set(entity, False), f"sequencer_led_{entity}"
+                    self._async_led(zid, entity, zone_mode, seconds), f"sequencer_led_{entity}"
                 )
-        for zid, entity in new_leds.items():
-            if not entity or old_leds.get(zid) == entity:
+        self._notify()
+
+    @callback
+    def _reconcile_leds(self, old_leds: dict[str, set[str]]) -> None:
+        """After a config change: switch off LEDs no longer used, and show the
+        current status on LEDs that were newly assigned to a group."""
+        new_leds = {z["id"]: set(zone_leds(z)) for z in self.config["zones"]}
+        in_use = set().union(*new_leds.values()) if new_leds else set()
+        for entity in set().union(*old_leds.values()) - in_use if old_leds else set():
+            old = self._led_tasks.pop(entity, None)
+            if old and not old.done():
+                old.cancel()
+            self._led_tasks[entity] = self.hass.async_create_background_task(
+                self._led_set(entity, False), f"sequencer_led_{entity}"
+            )
+        for zid, entities in new_leds.items():
+            added = entities - old_leds.get(zid, set())
+            if not added:
                 continue
             op = (self.ops.get(zid) or {}).get("op") or (self.ops.get(ALL_ZONES) or {}).get("op")
             mode = "slow" if op else self.led_modes.get(zid, "off")
@@ -589,7 +611,8 @@ class SequencerManager:
                 if remaining is not None and remaining <= 0:
                     self._led([zid], "off")
                 else:
-                    self._led_resume_on(zid, entity, remaining)
+                    for entity in added:
+                        self._led_resume_on(zid, entity, remaining)
             else:
                 self._led([zid], mode)
         for zid in [z for z in self.led_modes if z not in new_leds]:
@@ -610,7 +633,7 @@ class SequencerManager:
     @callback
     def async_reset_leds(self) -> None:
         """At startup: switch off LEDs of groups that are not running (their off-timer was lost)."""
-        self._led([z["id"] for z in self.config["zones"] if z.get("led") and z["id"] not in self.zones_active], "off")
+        self._led([z["id"] for z in self.config["zones"] if zone_leds(z) and z["id"] not in self.zones_active], "off")
 
     async def _led_set(self, entity: str, on: bool) -> None:
         try:

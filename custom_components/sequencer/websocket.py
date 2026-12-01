@@ -18,7 +18,7 @@ from . import graph, netcontrol
 from .dmx import parse_channels
 from .const import ALL_ZONES, DOMAIN, NODE_OFF_ACTIONS, NODE_ON_ACTIONS, RANKS, ZONE_ACTIONS
 from .i18n import identity, tr, translator
-from .manager import SequencerManager, migrate_remotes
+from .manager import SequencerManager, migrate_remotes, migrate_zone_leds
 
 LEARN_SECONDS = 60
 
@@ -175,7 +175,7 @@ CONFIG_SCHEMA = vol.Schema(
                     vol.Optional("standalone", default=False): bool,
                     vol.Optional("custom", default=None): vol.Any(None, CUSTOM_SCHEMA),
                     vol.Optional("extras", default=None): vol.Any(None, EXTRAS_SCHEMA),
-                    vol.Optional("led", default=""): vol.Any(None, "", cv.entity_id),
+                    vol.Optional("leds", default=[]): [cv.entity_id],
                     vol.Optional("led_minutes", default=30): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
                     vol.Optional("led_after_stop", default="confirm"): vol.In(["confirm", "direct", "same"]),
                     vol.Optional("led_confirm_seconds", default=10): vol.All(vol.Coerce(float), vol.Range(min=1, max=600)),
@@ -212,7 +212,7 @@ CONFIG_SCHEMA = vol.Schema(
 
 
 def _validate_config(raw: dict[str, Any]) -> dict[str, Any]:
-    raw = {**raw, "remotes": migrate_remotes(raw.get("remotes", []))}
+    raw = {**raw, "remotes": migrate_remotes(raw.get("remotes", [])), "zones": migrate_zone_leds(raw.get("zones", []))}
     cfg = CONFIG_SCHEMA(raw)
     node_ids = [n["id"] for n in cfg["nodes"]]
     if len(node_ids) != len(set(node_ids)):

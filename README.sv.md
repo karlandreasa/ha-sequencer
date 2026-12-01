@@ -68,7 +68,7 @@ Det finns bilder för bland annat mixer, slutsteg, DSP, högtalare, ljusbord, st
 
 ## Status-LED per grupp
 
-Välj en light- eller switch-entitet, t.ex. en GPIO-LED:
+Välj en eller flera light- eller switch-entiteter, t.ex. GPIO-LED:er. Alla visar samma status:
 
 - **Långsam blinkning** medan sekvensen körs.
 - **Fast sken** efter lyckad start, i 30 min (går att ändra). Efter lyckad avstängning: kort bekräftelse (10 s som standard, valfritt antal sekunder), sedan släckt (eller *släck direkt* / *lika länge som efter start*).

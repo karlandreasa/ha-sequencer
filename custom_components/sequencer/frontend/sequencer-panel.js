@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.4.1";
+const VERSION = "0.4.2";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -213,6 +213,8 @@ const EN = /*EN_DICT*/{
  "Kunde inte spara: {0}": "Could not save: {0}",
  "LED-entitet": "LED entity",
  "LED-entitet (light/switch)": "LED entity (light/switch)",
+ "LED-entiteter": "LED entities",
+ "LED-entiteter (light/switch)": "LED entities (light/switch)",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
@@ -225,6 +227,7 @@ const EN = /*EN_DICT*/{
  "Lyssnar… {0} s · Sluta": "Listening… {0} s · Stop",
  "Lyssnar… {0} s – klicka för att sluta": "Listening… {0} s – click to stop",
  "Lägg till": "Add",
+ "Lägg till LED…": "Add LED…",
  "Lägg till entitet…": "Add entity…",
  "Lägg till med knapptryck": "Add by button press",
  "Lägg till minst en light-entitet ovan.": "Add at least one light entity above.",
@@ -986,6 +989,7 @@ class SequencerPanel extends HTMLElement {
       n[k] = n[k] || {};
       n[k]._dataText = n[k].data && Object.keys(n[k].data).length ? JSON.stringify(n[k].data, null, 2) : "";
     }
+    for (const z of d.zones) { if (!z.leds) z.leds = z.led ? [z.led] : []; delete z.led; }
     for (const r of d.remotes) {
       if (!r.buttons) r.buttons = r.trigger ? [{ id: `${r.id}_b`, kind: r.kind, trigger: r.trigger, event_type: r.event_type, action: r.action || "toggle" }] : [];
       for (const b of r.buttons) b._dataText = b.trigger?.event_data ? JSON.stringify(b.trigger.event_data, null, 2) : "";
@@ -1279,7 +1283,7 @@ class SequencerPanel extends HTMLElement {
       const col = z.color || ZONE_COLORS[i % ZONE_COLORS.length];
       const n = zoneNeeds(cfg, z.id).size;
       return `<div class="card zone-card ${this._hl === z.id ? "hl" : ""}" data-zone="${esc(z.id)}" style="--zc:${col}">
-        <div class="zc-head"><ha-icon icon="${esc(z.icon || (z.standalone ? "mdi:playlist-play" : "mdi:speaker-multiple"))}"></ha-icon><span class="zc-name" translate="no">${esc(z.name)}</span>${z.led ? `<span class="led" data-zled="${esc(z.id)}" title="Status-LED"></span>` : ""}<span class="badge" data-zbadge="${esc(z.id)}"></span></div>
+        <div class="zc-head"><ha-icon icon="${esc(z.icon || (z.standalone ? "mdi:playlist-play" : "mdi:speaker-multiple"))}"></ha-icon><span class="zc-name" translate="no">${esc(z.name)}</span>${z.leds?.length ? `<span class="led" data-zled="${esc(z.id)}" title="Status-LED"></span>` : ""}<span class="badge" data-zbadge="${esc(z.id)}"></span></div>
         <div class="zc-info" data-zinfo="${esc(z.id)}" data-default="${T("{0} enheter", n)}"></div>
         <div class="btns"><button class="primary" data-act="zone" data-id="${esc(z.id)}" data-action="start">▶ ${T("Starta")}</button>
           <button data-act="zone" data-id="${esc(z.id)}" data-action="stop">■ ${T("Stäng av")}</button></div></div>`;
@@ -1504,10 +1508,10 @@ class SequencerPanel extends HTMLElement {
       ${cur === "confirm" ? `<label>${T("Bekräftelse (s)")}<input type="number" min="1" max="600" step="1" data-zf="led_confirm_seconds" value="${esc(z.led_confirm_seconds ?? 10)}" style="width:90px"></label>` : ""}`;
   }
 
-  _chips(list, ctx, domains = null) {
+  _chips(list, ctx, domains = null, placeholder = "Lägg till entitet…") {
     return `<div class="chips">${(list || []).map((e, i) => `<span class="chip">${esc(this._friendly(e))}
       <button data-act="del-entity" data-ctx="${ctx}" data-i="${i}" title="${esc(e)}">×</button></span>`).join("")}
-      ${this._entityField(`class="entity-input" data-ctx="${ctx}"`, "", { domains, placeholder: "Lägg till entitet…" })}</div>`;
+      ${this._entityField(`class="entity-input" data-ctx="${ctx}"`, "", { domains, placeholder })}</div>`;
   }
 
   _waitEditor(n, key, titleSv) {
@@ -1613,7 +1617,7 @@ class SequencerPanel extends HTMLElement {
           ${(IMAGES[n.image] || IMAGES.generic)[1]}<span>${esc(n.name || "?")}${auto ? `<small>${T("automatiskt")}</small>` : ""}${sh.length ? `<small>${T("delas med {0}", esc(sh.join(", ")))}</small>` : ""}</span></label>`;
       }).join("")}</div>
       <div class="lbl">${T("Status-LED (valfritt)")}</div>
-      <div class="row"><label class="grow">${T("LED-entitet (light/switch)")}${this._entityField('data-zf="led"', z.led, { domains: ["light", "switch"], placeholder: "Välj LED" })}</label>
+      <div class="row"><label class="grow">${T("LED-entiteter (light/switch)")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label>
         <label>${T("Släck efter start (min)")}<input type="number" min="0" step="1" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
       <div class="row">${this._ledAfterStop(z)}</div>
       <div class="hint">${T("Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.")}</div>
@@ -1660,7 +1664,7 @@ class SequencerPanel extends HTMLElement {
       head = `<div class="row"><label class="grow">${T("Namn")}<input data-zf="name" value="${esc(z.name)}" placeholder="${T("T.ex. Gudstjänst")}"></label>
           <label>${T("Ikon")}<input data-zf="icon" value="${esc(z.icon || "")}" placeholder="mdi:church"></label></div>
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
-        <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entitet")}${this._entityField('data-zf="led"', z.led, { domains: ["light", "switch"], placeholder: "Välj LED" })}</label>
+        <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label>
           <label>${T("Släck efter start (min)")}<input type="number" min="0" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
           <div class="row">${this._ledAfterStop(z)}</div></details>`;
     } else {
@@ -2185,7 +2189,7 @@ class SequencerPanel extends HTMLElement {
       case "goto-zone": this._tab = "zones"; this._sel.zone = btn.dataset.id; this._render(); window.scrollTo(0, 0); return;
       case "add-seq": {
         const z = { id: uid(), name: T("Sekvens {0}", d.zones.filter((x) => x.standalone).length + 1), icon: "", standalone: true, nodes: [],
-          color: ZONE_COLORS[d.zones.length % ZONE_COLORS.length], custom: { start: [], stop: [], base_start: [], base_stop: [] }, led: "", led_minutes: 30 };
+          color: ZONE_COLORS[d.zones.length % ZONE_COLORS.length], custom: { start: [], stop: [], base_start: [], base_stop: [] }, leds: [], led_minutes: 30 };
         d.zones.push(z); this._sel.seq = z.id; this._markDirty(); this._render(); return;
       }
       case "del-seq": {
@@ -2227,6 +2231,7 @@ class SequencerPanel extends HTMLElement {
 
   _entityList(ctx) {
     if (ctx === "node") return this._node(this._sel.node).entities;
+    if (ctx === "zled") { const z = this._curZone(); return z ? (z.leds ||= []) : []; }
     if (ctx === "step") { const st = this._openStepObj(); return st ? (st.entities ||= []) : []; }
     return [];
   }
@@ -2545,9 +2550,9 @@ class SequencerPanel extends HTMLElement {
           };
           const custom = z.custom ? { start: z.custom.start.map(step), stop: z.custom.stop.map(step), base_start: z.custom.base_start || [], base_stop: z.custom.base_stop || [] } : null;
           const extras = !z.custom && z.extras ? Object.fromEntries(["start", "stop"].map((w) => [w, (z.extras[w] || []).map((e) => ({ after: e.after || null, step: step(e.step) }))])) : null;
-          const led = (z.led || "").trim();
-          if (led && !ENTITY_RE.test(led)) throw new Error(T("{0}: ogiltig LED-entitet.", z.name));
-          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, led, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "confirm", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) };
+          const leds = [...new Set((z.leds || []).map((e) => e.trim()).filter(Boolean))];
+          if (leds.some((e) => !ENTITY_RE.test(e))) throw new Error(T("{0}: ogiltig LED-entitet.", z.name));
+          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, leds, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "confirm", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) };
         }),
         remotes: d.remotes.map((r) => ({
           id: r.id, name: r.name || "", enabled: r.enabled !== false, target: r.target,
