@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.4.2";
+const VERSION = "0.4.3";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -440,11 +440,13 @@ const EN = /*EN_DICT*/{
  "väntar på villkor först": "waits for conditions first",
  "väntar på {0}": "waiting for {0}",
  "växla": "toggle",
+ "{0} används också av gruppen {1}.": "{0} is also used by the group {1}.",
  "{0} enheter": "{0} units",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
  "{0} knappar": "{0} buttons",
  "{0} s sedan": "{0} s ago",
  "{0} steg": "{0} steps",
+ "{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.": "{0} is also controlled by {1}. Sequencer switches the LED on and off itself, so they may conflict – better choose another LED.",
  "{0} villkor": "{0} conditions",
  "{0} – körs ändå i din ordning": "{0} – runs in your order anyway",
  "{0}: ange dator och användare för Windows-avstängning.": "{0}: enter computer and user for Windows shutdown.",
@@ -685,6 +687,7 @@ input[type=checkbox], input[type=radio] { width:auto; }
 .empty { text-align:center; color:var(--secondary-text-color); padding:28px 16px; line-height:1.6; }
 .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .badge { font-size:12px; padding:3px 10px; border-radius:12px; background:var(--divider-color,#ddd); white-space:nowrap; }
+.warn-box { padding:8px 10px; border-radius:8px; font-size:13px; background:color-mix(in srgb, var(--warn) 15%, transparent); border:1px solid color-mix(in srgb, var(--warn) 50%, transparent); }
 .badge.on { background:var(--ok); color:#fff; } .badge.busy { background:var(--warn); color:#fff; }
 .err { color:var(--err); font-size:13px; }
 
@@ -1500,6 +1503,26 @@ class SequencerPanel extends HTMLElement {
     this._onChange({ target: el });
   }
 
+  /** Warn when a status LED is also controlled elsewhere: an automation/script or another group. */
+  _ledConflicts(z) {
+    this._related ||= {};
+    const msgs = [];
+    for (const e of z.leds || []) {
+      const others = this._draft.zones.filter((o) => o.id !== z.id && (o.leds || []).includes(e)).map((o) => o.name);
+      if (others.length) msgs.push(T("{0} används också av gruppen {1}.", esc(this._friendly(e)), esc(others.join(", "))));
+      const rel = this._related[e];
+      if (rel === undefined) {
+        this._related[e] = null;
+        this._hass.callWS({ type: "search/related", item_type: "entity", item_id: e })
+          .then((res) => { this._related[e] = [...(res?.automation || []), ...(res?.script || [])]; this._render(); })
+          .catch(() => { this._related[e] = []; });
+      } else if (rel && rel.length) {
+        msgs.push(T("{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.", esc(this._friendly(e)), rel.map((a) => `<b>${esc(this._friendly(a))}</b>`).join(", ")));
+      }
+    }
+    return msgs.map((m) => `<div class="warn-box" style="margin:6px 0">⚠ ${m}</div>`).join("");
+  }
+
   _ledAfterStop(z) {
     const cur = z.led_after_stop || "confirm";
     const opts = [["confirm", T("Lys en kort stund som bekräftelse, sedan släck")], ["direct", T("Släck direkt")],
@@ -1619,6 +1642,7 @@ class SequencerPanel extends HTMLElement {
       <div class="lbl">${T("Status-LED (valfritt)")}</div>
       <div class="row"><label class="grow">${T("LED-entiteter (light/switch)")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label>
         <label>${T("Släck efter start (min)")}<input type="number" min="0" step="1" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
+      ${this._ledConflicts(z)}
       <div class="row">${this._ledAfterStop(z)}</div>
       <div class="hint">${T("Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.")}</div>
       <div class="lbl">${T("Sekvens")}</div>
@@ -1666,6 +1690,7 @@ class SequencerPanel extends HTMLElement {
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
         <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label>
           <label>${T("Släck efter start (min)")}<input type="number" min="0" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
+          ${this._ledConflicts(z)}
           <div class="row">${this._ledAfterStop(z)}</div></details>`;
     } else {
       head = `<div class="row-between"><h2 style="margin:0">${esc(z.name)}</h2><button class="small" data-act="goto-zone" data-id="${esc(z.id)}">${T("Gruppens utrustning →")}</button></div>`;
