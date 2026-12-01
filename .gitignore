@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# ESP-IDF firmware build output
+firmware/*/build/
+firmware/*/sdkconfig
+firmware/*/sdkconfig.old
+firmware/*/managed_components/
+firmware/*/dependencies.lock
