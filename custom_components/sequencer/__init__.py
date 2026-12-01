@@ -42,6 +42,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SequencerConfigEntry) ->
     # Remote triggers (e.g. ZHA/Z2M device triggers) need their integrations loaded first.
     async def _start_remotes(_hass: HomeAssistant) -> None:
         await manager.async_setup_remotes()
+        manager.async_reset_leds()
 
     entry.async_on_unload(async_at_started(hass, _start_remotes))
     return True

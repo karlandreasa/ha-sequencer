@@ -218,9 +218,7 @@
  "delas med {0}": "shared with {0}",
  "Status-LED (valfritt)": "Status LED (optional)",
  "LED-entitet (light/switch)": "LED entity (light/switch)",
- "Släck efter (min)": "Turn off after (min)",
  "Välj LED": "Choose LED",
- "Blinkar långsamt medan sekvensen körs, lyser fast när allt gick bra (släcks efter angiven tid, 0 = lys tills nästa gång) och blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs, stays lit when everything went well (turns off after the given time, 0 = stay lit until next time) and blinks fast on errors until the group runs again.",
  "Sekvens": "Sequence",
  "Anpassad för hand": "Customised by hand",
  " – gruppen har ändrats sedan dess": " – the group has changed since then",
@@ -394,5 +392,11 @@
  "steg ner": "step down",
  "släpp": "release",
  "långt tryck": "long press",
- "enkeltryck": "single press"
+ "enkeltryck": "single press",
+ "Lys 10 s som bekräftelse, sedan släck": "Light 10 s as confirmation, then off",
+ "Släck direkt": "Turn off directly",
+ "Lys lika länge som efter start": "Stay lit as long as after a start",
+ "Efter lyckad avstängning": "After a successful turn-off",
+ "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
+ "Släck efter start (min)": "Turn off after start (min)"
 }

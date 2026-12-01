@@ -40,6 +40,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 ENTITY_STATE_ACTIONS = {"turn_on", "light", "wol"}
+LED_CONFIRM_SECONDS = 10
 
 EMPTY_CONFIG: dict[str, Any] = {"nodes": [], "edges": [], "zones": [], "remotes": []}
 
@@ -70,6 +71,7 @@ class SequencerManager:
         self.dmx = DmxEngine(hass)
         self._led_tasks: dict[str, asyncio.Task] = {}  # led entity -> blink/hold task
         self.led_modes: dict[str, str] = {}  # zone id -> slow | fast | on | off
+        self._led_until: dict[str, float | None] = {}  # zone id -> when a steady LED turns off (None = stays on)
 
     # ================================================================ storage
     async def async_load(self) -> None:
@@ -96,6 +98,7 @@ class SequencerManager:
 
     async def async_set_config(self, cfg: dict[str, Any]) -> dict[str, Any]:
         old_zones = {z["id"] for z in self.config["zones"]}
+        old_leds = {z["id"]: z.get("led") or "" for z in self.config["zones"]}
         self.config = cfg
         await self._store.async_save(cfg)
 
@@ -110,6 +113,7 @@ class SequencerManager:
         for zid in zone_ids - old_zones:
             async_dispatcher_send(self.hass, SIGNAL_ZONE_ADDED, zid)
         self._save_state()
+        self._reconcile_leds(old_leds)
 
         if self._started:
             await self.async_setup_remotes()
@@ -260,7 +264,7 @@ class SequencerManager:
         finally:
             if completed:
                 zones = [z["id"] for z in self.config["zones"]] if key == ALL_ZONES else [key]
-                self._led(zones, "fast" if errors else "on")
+                self._led(zones, "fast" if errors else "on", stopped=not starting)
             if key in self.ops:
                 self.ops[key].update(op=None, node=None, wait_until=None, waiting=None)
                 if key == ALL_ZONES and not self.ops[key].get("errors"):
@@ -488,32 +492,95 @@ class SequencerManager:
 
     # ============================================================ status LEDs
     @callback
-    def _led(self, zone_ids: list[str], mode: str) -> None:
-        """slow = running, on = finished OK (off after N minutes), fast = error."""
+    def _led(self, zone_ids: list[str], mode: str, stopped: bool = False) -> None:
+        """slow = running, on = finished OK, fast = error, off = dark.
+
+        After a successful start the LED stays lit for led_minutes (0 = until next run).
+        After a successful stop it follows led_after_stop: a short confirmation
+        (default), off directly, or the same time as after a start.
+        """
         for zid in zone_ids:
             zone = self.zone(zid)
             if not zone or not zone.get("led"):
                 continue
-            self.led_modes[zid] = mode
+            zone_mode = mode
+            seconds = float(zone.get("led_minutes", 30) or 0) * 60
+            if mode == "on" and stopped:
+                after = zone.get("led_after_stop") or "confirm"
+                if after == "direct":
+                    zone_mode = "off"
+                elif after == "confirm":
+                    seconds = LED_CONFIRM_SECONDS
+            self.led_modes[zid] = zone_mode
+            self._led_until[zid] = (time.time() + seconds) if zone_mode == "on" and seconds > 0 else None
             entity = zone["led"]
             old = self._led_tasks.pop(entity, None)
             if old and not old.done():
                 old.cancel()
-            minutes = float(zone.get("led_minutes", 30) or 0)
             self._led_tasks[entity] = self.hass.async_create_background_task(
-                self._async_led(zid, entity, mode, minutes), f"sequencer_led_{entity}"
+                self._async_led(zid, entity, zone_mode, seconds), f"sequencer_led_{entity}"
             )
         self._notify()
 
+    @callback
+    def _reconcile_leds(self, old_leds: dict[str, str]) -> None:
+        """After a config change: switch off LEDs no longer used, and show the
+        current status on LEDs that were newly assigned to a group."""
+        new_leds = {z["id"]: z.get("led") or "" for z in self.config["zones"]}
+        in_use = {e for e in new_leds.values() if e}
+        for zid, entity in old_leds.items():
+            if entity and new_leds.get(zid) != entity and entity not in in_use:
+                old = self._led_tasks.pop(entity, None)
+                if old and not old.done():
+                    old.cancel()
+                self._led_tasks[entity] = self.hass.async_create_background_task(
+                    self._led_set(entity, False), f"sequencer_led_{entity}"
+                )
+        for zid, entity in new_leds.items():
+            if not entity or old_leds.get(zid) == entity:
+                continue
+            op = (self.ops.get(zid) or {}).get("op") or (self.ops.get(ALL_ZONES) or {}).get("op")
+            mode = "slow" if op else self.led_modes.get(zid, "off")
+            if mode == "on":
+                until = self._led_until.get(zid)
+                remaining = None if until is None else until - time.time()
+                if remaining is not None and remaining <= 0:
+                    self._led([zid], "off")
+                else:
+                    self._led_resume_on(zid, entity, remaining)
+            else:
+                self._led([zid], mode)
+        for zid in [z for z in self.led_modes if z not in new_leds]:
+            self.led_modes.pop(zid, None)
+            self._led_until.pop(zid, None)
+        self._notify()
+
+    @callback
+    def _led_resume_on(self, zid: str, entity: str, remaining: float | None) -> None:
+        old = self._led_tasks.pop(entity, None)
+        if old and not old.done():
+            old.cancel()
+        self.led_modes[zid] = "on"
+        self._led_tasks[entity] = self.hass.async_create_background_task(
+            self._async_led(zid, entity, "on", remaining or 0), f"sequencer_led_{entity}"
+        )
+
+    @callback
+    def async_reset_leds(self) -> None:
+        """At startup: switch off LEDs of groups that are not running (their off-timer was lost)."""
+        self._led([z["id"] for z in self.config["zones"] if z.get("led") and z["id"] not in self.zones_active], "off")
+
     async def _led_set(self, entity: str, on: bool) -> None:
         try:
-            await self.hass.services.async_call(
-                "homeassistant", "turn_on" if on else "turn_off", {"entity_id": [entity]}, blocking=False
-            )
+            # Blocking (with a short timeout) so a cancelled blink can't land after the final state.
+            async with asyncio.timeout(3):
+                await self.hass.services.async_call(
+                    "homeassistant", "turn_on" if on else "turn_off", {"entity_id": [entity]}, blocking=True
+                )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("LED %s: %s", entity, err)
 
-    async def _async_led(self, zone_id: str, entity: str, mode: str, minutes: float) -> None:
+    async def _async_led(self, zone_id: str, entity: str, mode: str, seconds: float) -> None:
         if mode in ("slow", "fast"):
             half = 0.7 if mode == "slow" else 0.18
             state = True
@@ -523,8 +590,8 @@ class SequencerManager:
                 await asyncio.sleep(half)
         elif mode == "on":
             await self._led_set(entity, True)
-            if minutes > 0:
-                await asyncio.sleep(minutes * 60)
+            if seconds > 0:
+                await asyncio.sleep(seconds)
                 await self._led_set(entity, False)
                 self.led_modes[zone_id] = "off"
                 self._notify()

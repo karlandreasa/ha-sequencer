@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "2.5.1";
+const VERSION = "2.5.2";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -101,7 +101,7 @@ const EN = /*EN_DICT*/{
  "Behåll min version": "Keep my version",
  "Bevaka status": "Watch status",
  "Bild": "Image",
- "Blinkar långsamt medan sekvensen körs, lyser fast när allt gick bra (släcks efter angiven tid, 0 = lys tills nästa gång) och blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs, stays lit when everything went well (turns off after the given time, 0 = stay lit until next time) and blinks fast on errors until the group runs again.",
+ "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
  "Broadcast-adress (valfritt)": "Broadcast address (optional)",
  "Börja lyssna": "Start listening",
  "DMX (Art-Net / sACN)": "DMX (Art-Net / sACN)",
@@ -129,6 +129,7 @@ const EN = /*EN_DICT*/{
  "Dra i en enhet för att flytta den. Tryck på den för att ändra inställningar och kopplingar.": "Drag a unit to move it. Tap it to change settings and connections.",
  "Dra till en annan enhet för att koppla": "Drag to another unit to connect",
  "Du har osparade ändringar": "You have unsaved changes",
+ "Efter lyckad avstängning": "After a successful turn-off",
  "Efter {0}": "After {0}",
  "Egen sekvens": "Own sequence",
  "Egna": "Own",
@@ -202,6 +203,8 @@ const EN = /*EN_DICT*/{
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
+ "Lys 10 s som bekräftelse, sedan släck": "Light 10 s as confirmation, then off",
+ "Lys lika länge som efter start": "Stay lit as long as after a start",
  "Lyssna": "Listen",
  "Lyssna – tryck på knappen på enheten": "Listen – press the button on the device",
  "Lyssnar… {0} s": "Listening… {0} s",
@@ -262,7 +265,8 @@ const EN = /*EN_DICT*/{
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
  "Slutsteg": "Amplifier",
  "Släck / dimma ner ljus": "Turn off / dim down light",
- "Släck efter (min)": "Turn off after (min)",
+ "Släck direkt": "Turn off directly",
+ "Släck efter start (min)": "Turn off after start (min)",
  "Släcker kanalerna som påslaget tänder.": "Turns off the channels that turning on lights up.",
  "Slå på": "Turn on",
  "Slå på entiteterna": "Turn on the entities",
@@ -1464,6 +1468,13 @@ class SequencerPanel extends HTMLElement {
     this._onChange({ target: el });
   }
 
+  _ledAfterStop(z) {
+    const cur = z.led_after_stop || "confirm";
+    const opts = [["confirm", T("Lys 10 s som bekräftelse, sedan släck")], ["direct", T("Släck direkt")],
+      ["same", T("Lys lika länge som efter start")]];
+    return `<label class="grow">${T("Efter lyckad avstängning")}<select data-zf="led_after_stop">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+  }
+
   _chips(list, ctx, domains = null) {
     return `<div class="chips">${(list || []).map((e, i) => `<span class="chip">${esc(this._friendly(e))}
       <button data-act="del-entity" data-ctx="${ctx}" data-i="${i}" title="${esc(e)}">×</button></span>`).join("")}
@@ -1574,8 +1585,9 @@ class SequencerPanel extends HTMLElement {
       }).join("")}</div>
       <div class="lbl">${T("Status-LED (valfritt)")}</div>
       <div class="row"><label class="grow">${T("LED-entitet (light/switch)")}${this._entityField('data-zf="led"', z.led, { domains: ["light", "switch"], placeholder: "Välj LED" })}</label>
-        <label>${T("Släck efter (min)")}<input type="number" min="0" step="1" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
-      <div class="hint">${T("Blinkar långsamt medan sekvensen körs, lyser fast när allt gick bra (släcks efter angiven tid, 0 = lys tills nästa gång) och blinkar snabbt vid fel tills gruppen körs igen.")}</div>
+        <label>${T("Släck efter start (min)")}<input type="number" min="0" step="1" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
+      <div class="row">${this._ledAfterStop(z)}</div>
+      <div class="hint">${T("Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.")}</div>
       <div class="lbl">${T("Sekvens")}</div>
       <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen har ändrats sedan dess") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}
@@ -1620,7 +1632,8 @@ class SequencerPanel extends HTMLElement {
           <label>${T("Ikon")}<input data-zf="icon" value="${esc(z.icon || "")}" placeholder="mdi:church"></label></div>
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
         <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entitet")}${this._entityField('data-zf="led"', z.led, { domains: ["light", "switch"], placeholder: "Välj LED" })}</label>
-          <label>${T("Släck efter (min)")}<input type="number" min="0" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div></details>`;
+          <label>${T("Släck efter start (min)")}<input type="number" min="0" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
+          <div class="row">${this._ledAfterStop(z)}</div></details>`;
     } else {
       head = `<div class="row-between"><h2 style="margin:0">${esc(z.name)}</h2><button class="small" data-act="goto-zone" data-id="${esc(z.id)}">${T("Gruppens utrustning →")}</button></div>`;
       if (!z.custom) head += `<div class="banner" style="background:var(--secondary-background-color)">${T("<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.")}</div>`;
@@ -2449,7 +2462,7 @@ class SequencerPanel extends HTMLElement {
           const extras = !z.custom && z.extras ? Object.fromEntries(["start", "stop"].map((w) => [w, (z.extras[w] || []).map((e) => ({ after: e.after || null, step: step(e.step) }))])) : null;
           const led = (z.led || "").trim();
           if (led && !ENTITY_RE.test(led)) throw new Error(T("{0}: ogiltig LED-entitet.", z.name));
-          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, led, led_minutes: Number(z.led_minutes ?? 30) };
+          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, led, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "confirm" };
         }),
         remotes: d.remotes.map((r) => {
           if (r.kind === "event" || r.trigger?.platform === "event") {
