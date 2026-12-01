@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.6.4";
+const VERSION = "0.6.5";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -1686,7 +1686,7 @@ class SequencerPanel extends HTMLElement {
 
   _ledAfterStop(z) {
     const cur = z.led_after_stop || "direct";
-    const opts = [["confirm", T("Lys en kort stund som bekräftelse, sedan släck")], ["direct", T("Släck direkt")],
+    const opts = [["direct", T("Släck direkt")], ["confirm", T("Lys en kort stund som bekräftelse, sedan släck")],
       ["same", T("Lys lika länge som efter start")]];
     return `<label class="grow">${T("Efter lyckad avstängning")}<select data-zf="led_after_stop">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       ${cur === "confirm" ? `<label>${T("Bekräftelse (s)")}<input type="number" min="1" max="600" step="1" data-zf="led_confirm_seconds" value="${esc(z.led_confirm_seconds ?? 10)}" style="width:90px"></label>` : ""}`;
