@@ -380,7 +380,6 @@
  "fall": "drop",
  "vridning": "rotate",
  "knapp {0}": "button {0}",
- "Detaljer": "Details",
  "antal gånger": "number of times",
  "nyss": "just now",
  "{0} s sedan": "{0} s ago",
@@ -398,5 +397,8 @@
  "Lys lika länge som efter start": "Stay lit as long as after a start",
  "Efter lyckad avstängning": "After a successful turn-off",
  "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
- "Släck efter start (min)": "Turn off after start (min)"
+ "Släck efter start (min)": "Turn off after start (min)",
+ "Avancerat": "Advanced",
+ "Byt knapp – lyssna igen": "Change button – listen again",
+ "Okänd enhet": "Unknown device"
 }

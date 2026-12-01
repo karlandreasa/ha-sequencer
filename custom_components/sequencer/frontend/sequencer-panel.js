@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "2.5.2";
+const VERSION = "2.5.4";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -94,6 +94,7 @@ const EN = /*EN_DICT*/{
  "Art-Net": "Art-Net",
  "Attribut": "Attribute",
  "Av": "Off",
+ "Avancerat": "Advanced",
  "Avbryt sekvensen": "Abort the sequence",
  "Avstängning": "Turning off",
  "Avstängning (allt):": "Turn-off order (everything):",
@@ -103,6 +104,7 @@ const EN = /*EN_DICT*/{
  "Bild": "Image",
  "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
  "Broadcast-adress (valfritt)": "Broadcast address (optional)",
+ "Byt knapp – lyssna igen": "Change button – listen again",
  "Börja lyssna": "Start listening",
  "DMX (Art-Net / sACN)": "DMX (Art-Net / sACN)",
  "DMX – egna värden": "DMX – own values",
@@ -121,7 +123,6 @@ const EN = /*EN_DICT*/{
  "Det skulle skapa en loop.": "That would create a loop.",
  "Det som redan är igång (t.ex. från ett annat rum) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.": "Anything already running (e.g. from another room) is skipped and the sequence continues straight away. Empty wait field = the equipment's default.",
  "Det som redan är igång hoppas över vid start. Switch i HA: {0} (ungefär) när gruppen sparats.": "Anything already running is skipped at start. Switch in HA: {0} (roughly) once the group is saved.",
- "Detaljer": "Details",
  "Dimmerrack": "Dimmer rack",
  "Direkt": "Instant",
  "Domän (valfritt)": "Domain (optional)",
@@ -235,6 +236,7 @@ const EN = /*EN_DICT*/{
  "När läget blir (tomt = varje ändring)": "When the state becomes (empty = every change)",
  "Nätverk": "Network",
  "Något (X eller Y)": "Any (X or Y)",
+ "Okänd enhet": "Unknown device",
  "Om tiden går ut": "On timeout",
  "Ordning": "Order",
  "PAR-lampa": "PAR can",
@@ -554,7 +556,7 @@ const DECONZ_ACTIONS = { 0: "tryck", 1: "håll", 2: "kort tryck", 3: "släpp eft
 const CMD_NAMES = { on: "på", off: "av", toggle: "växla", move_with_on_off: "håll (upp)", move: "håll (ner)", step_with_on_off: "steg upp", step: "steg ner",
   stop: "släpp", stop_with_on_off: "släpp", press: "tryck", hold: "håll", release: "släpp", initial_press: "tryck", repeat: "håll",
   short_release: "kort tryck", long_release: "släpp efter håll", long_press: "långt tryck", double_press: "dubbeltryck", single: "enkeltryck", double: "dubbeltryck" };
-const cmdName = (raw) => (raw == null ? "" : CMD_NAMES[raw] ? `${T(CMD_NAMES[raw])} (${raw})` : pretty(raw));
+const cmdName = (raw) => (raw == null ? "" : CMD_NAMES[raw] ? T(CMD_NAMES[raw]) : pretty(raw));
 function pickKeys(data, keys) {
   if (!keys) return data;
   const out = {};
@@ -785,8 +787,7 @@ table.rules input[type=number] { width:76px; }
 ha-icon.bi { --mdc-icon-size:18px; vertical-align:-4px; margin-right:6px; }
 .learnbox .cand { padding:6px 4px; }
 .cand.fresh { animation:flash 2s ease-out; border-radius:8px; }
-.cand-raw summary { font-size:11px; padding:0; }
-.cand-raw code { display:block; white-space:pre-wrap; word-break:break-all; font-size:11px; max-height:180px; overflow:auto; }
+
 .learn-on { animation:pulseb 1.4s ease-in-out infinite; }
 @keyframes pulseb { 50% { box-shadow:0 0 0 4px color-mix(in srgb, var(--primary-color) 30%, transparent); } }
 .zoom { display:flex; gap:4px; margin-left:auto; }
@@ -1769,7 +1770,7 @@ class SequencerPanel extends HTMLElement {
     const r = cfg.remotes.find((x) => x.id === this._sel.remote);
     const zname = (id) => id === ALL ? T("Alla grupper") : esc(cfg.zones.find((z) => z.id === id)?.name || "?");
     const list = cfg.remotes.map((x) => `<div class="list-item ${x.id === this._sel.remote ? "sel" : ""}" data-act-item="remote" data-id="${esc(x.id)}">
-      <span class="t">${esc(x.name || T("Namnlös knapp"))}${x.enabled === false ? ` <small style='display:inline'>(${T("av")})</small>` : ""}
+      <span class="t">${esc(x.name || (x.trigger ? this._triggerText(x) : T("Namnlös knapp")))}${x.enabled === false ? ` <small style='display:inline'>(${T("av")})</small>` : ""}
       <small>${T(ZONE_ACTION_LABEL[x.action] || "")} ${zname(x.target)}</small><small data-rstat="${esc(x.id)}"></small></span></div>`).join("");
     if (this._mobile) {
       return `<div class="content"><div class="card"><h2>${T("Fjärrkontroller")}</h2>${list || `<div class="hint">${T("Inga knappar kopplade ännu. Koppla knappar på fjärrkontroller direkt till grupperna – tryck på Lyssna och sedan på knappen.")}</div>`}
@@ -1788,13 +1789,13 @@ class SequencerPanel extends HTMLElement {
 
   _remoteEditor(r) {
     const cfg = this._draft;
-    const kind = this._rkind || r.kind || "learn";
+    const kind = this._rkind || (r.kind === "device" ? "device" : "learn");
     const t = r.trigger;
-    const kinds = [["learn", `${ICON_PRESS}${T("Lyssna")}`], ["device", T("Enhet")], ["entity", T("Entitet")], ["event", T("Händelse")]];
+    const kinds = [["learn", `${ICON_PRESS}${T("Lyssna")}`], ["device", T("Enhet")], ["entity", T("Entitet")], ["event", T("Avancerat")]];
     let body = "";
     if (kind === "learn") {
       const on = this._learn?.target === "remote";
-      body = `<button class="primary ${on ? "learn-on" : ""}" data-act="learn-toggle" data-target="remote">${on ? T("Lyssnar… {0} s – klicka för att sluta", "<span data-learn-left></span>") : T("Börja lyssna")}</button>
+      body = `<button class="primary ${on ? "learn-on" : ""}" data-act="learn-toggle" data-target="remote">${on ? T("Lyssnar… {0} s – klicka för att sluta", "<span data-learn-left></span>") : t ? T("Byt knapp – lyssna igen") : T("Börja lyssna")}</button>
         ${on ? this._learnList("Tryck på knappen på fjärrkontrollen. Allt som händer visas nedan – välj rätt rad.", "Använd") : ""}`;
     } else if (kind === "device") {
       const devs = Object.values(this._hass.devices || {}).filter((d) => !d.disabled_by)
@@ -1847,21 +1848,32 @@ class SequencerPanel extends HTMLElement {
     }
     if (p === "state") {
       const id = [].concat(t.entity_id)[0];
-      return `${this._friendly(id)}${r.event_type ? ` → ${r.event_type}` : t.to != null ? ` = ${t.to}` : T(" (varje ändring)")}`;
+      return `${this._friendly(id)}${r.event_type ? ` – ${cmdName(r.event_type)}` : t.to != null ? ` – ${cmdName(t.to)}` : T(" (varje ändring)")}`;
     }
-    if (p === "event") return `${T("Händelse")} ${t.event_type} ${t.event_data && Object.keys(t.event_data).length ? JSON.stringify(t.event_data) : ""}`;
+    if (p === "event") {
+      const { who, what } = this._eventInfo({ event_type: t.event_type, event_data: t.event_data || {} });
+      return what ? `${who} – ${what}` : who;
+    }
     return JSON.stringify(t);
+  }
+
+  _deviceFor(d) {
+    const devs = this._hass.devices || {};
+    if (d.device_id && devs[d.device_id]) return devs[d.device_id];
+    const key = d.device_ieee || d.ieee || d.unique_id?.split(":").slice(0, 8).join(":");
+    if (!key) return null;
+    return Object.values(devs).find((x) => (x.connections || []).some((c) => c[1] === key) || (x.identifiers || []).some((i) => i[1] === key)) || null;
   }
 
   /** Human description of a learned event: { who, what } */
   _eventInfo(c) {
     const d = c.event_data || {};
-    const dev = d.device_id ? this._hass.devices?.[d.device_id] : null;
+    const dev = this._deviceFor(d);
     const who = dev ? dev.name_by_user || dev.name : d.device_ieee || d.id || d.device || d.node_id || d.device_id || "";
     const args = (v) => (Array.isArray(v) && v.length ? `(${v.join(", ")})` : "");
     let parts = [];
     if (c.event_type === "zha_event") {
-      parts = [cmdName(d.command), args(d.args), d.endpoint_id > 1 ? T("knapp {0}", d.endpoint_id) : ""];
+      parts = [cmdName(d.command), CMD_NAMES[d.command] ? "" : args(d.args), d.endpoint_id > 1 ? T("knapp {0}", d.endpoint_id) : ""];
     } else if (c.event_type === "deconz_event" && Number.isFinite(Number(d.event))) {
       const code = Number(d.event); const btn = Math.floor(code / 1000); const act = DECONZ_ACTIONS[code % 1000];
       parts = [btn ? T("knapp {0}", btn) : "", act ? T(act) : String(code)];
@@ -1872,18 +1884,16 @@ class SequencerPanel extends HTMLElement {
     } else {
       parts = ["command", "action", "click_type", "button", "button_number", "subtype", "type", "event", "value"].filter((k) => d[k] !== undefined && typeof d[k] !== "object").map((k) => cmdName(d[k]));
     }
-    return { who: who || c.event_type, what: parts.filter((x) => x !== "" && x != null).map(String).join(" · ") };
+    return { who: who || T("Okänd enhet"), what: parts.filter((x) => x !== "" && x != null).map(String).join(" · ") };
   }
 
   _candLabel(c) {
-    if (c.kind === "entity") return `<b>${esc(c.name)}</b> <small>${esc(c.entity_id)}</small><br><small>${esc(c.from)} → ${esc(c.to)}</small>`;
-    if (c.kind === "event_entity") return `<b>${esc(c.name)}</b> → ${esc(c.event_type || T("händelse"))}`;
+    if (c.kind === "entity") return `<b>${esc(c.name)}</b><br><small>${esc(c.from)} → ${esc(c.to)}</small>`;
+    if (c.kind === "event_entity") return `<b>${esc(c.name)}</b> · <b style="color:var(--primary-color)">${esc(cmdName(c.event_type) || T("händelse"))}</b>`;
     if (c.kind === "button") return `<b>${esc(c.name)}</b> ${T("tryckt")}`;
-    if (c.kind === "state") return `<b>${esc(c.name)}</b> = ${esc(c.to)}`;
+    if (c.kind === "state") return `<b>${esc(c.name)}</b> · <b style="color:var(--primary-color)">${esc(cmdName(c.to))}</b>`;
     const { who, what } = this._eventInfo(c);
-    return `<b>${esc(who)}</b>${what ? ` · <b style="color:var(--primary-color)">${esc(what)}</b>` : ""}
-      <br><small>${esc(c.event_type)}</small>
-      <details class="cand-raw"><summary>${T("Detaljer")}</summary><code>${esc(JSON.stringify(c.event_data, null, 1))}</code></details>`;
+    return `<b>${esc(who)}</b>${what ? ` · <b style="color:var(--primary-color)">${esc(what)}</b>` : ""}`;
   }
 
   async _loadDevTriggers(devId) {
@@ -1960,7 +1970,7 @@ class SequencerPanel extends HTMLElement {
     }
     if (!r.name) {
       if (c.kind === "event") { const { who, what } = this._eventInfo(c); r.name = what ? `${who} – ${what}` : who; }
-      else r.name = c.name ? `${c.name}${c.event_type ? " " + c.event_type : c.to ? " " + c.to : ""}` : c.event_type;
+      else r.name = c.name ? `${c.name}${c.event_type ? " – " + cmdName(c.event_type) : c.to ? " – " + cmdName(c.to) : ""}` : c.event_type;
     }
     this._rkind = r.kind;
     this._stopLearn();
