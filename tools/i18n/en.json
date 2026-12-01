@@ -419,5 +419,7 @@
  "+ Lägg till manuellt (avancerat)": "+ Add manually (advanced)",
  "Ta bort fjärrkontrollen": "Remove the remote",
  "Senast tryckt {0}": "Last pressed {0}",
- "1 knapp": "1 button"
+ "1 knapp": "1 button",
+ "Lys en kort stund som bekräftelse, sedan släck": "Light briefly as confirmation, then off",
+ "Bekräftelse (s)": "Confirmation (s)"
 }

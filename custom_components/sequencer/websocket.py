@@ -178,6 +178,7 @@ CONFIG_SCHEMA = vol.Schema(
                     vol.Optional("led", default=""): vol.Any(None, "", cv.entity_id),
                     vol.Optional("led_minutes", default=30): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
                     vol.Optional("led_after_stop", default="confirm"): vol.In(["confirm", "direct", "same"]),
+                    vol.Optional("led_confirm_seconds", default=10): vol.All(vol.Coerce(float), vol.Range(min=1, max=600)),
                 },
                 extra=vol.REMOVE_EXTRA,
             )

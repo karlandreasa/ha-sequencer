@@ -552,7 +552,7 @@ class SequencerManager:
                 if after == "direct":
                     zone_mode = "off"
                 elif after == "confirm":
-                    seconds = LED_CONFIRM_SECONDS
+                    seconds = float(zone.get("led_confirm_seconds") or LED_CONFIRM_SECONDS)
             self.led_modes[zid] = zone_mode
             self._led_until[zid] = (time.time() + seconds) if zone_mode == "on" and seconds > 0 else None
             entity = zone["led"]

@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -104,6 +104,7 @@ const EN = /*EN_DICT*/{
  "Avstängning (allt):": "Turn-off order (everything):",
  "Behåll": "Keep",
  "Behåll min version": "Keep my version",
+ "Bekräftelse (s)": "Confirmation (s)",
  "Bevaka status": "Watch status",
  "Bild": "Image",
  "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
@@ -216,6 +217,7 @@ const EN = /*EN_DICT*/{
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
  "Lys 10 s som bekräftelse, sedan släck": "Light 10 s as confirmation, then off",
+ "Lys en kort stund som bekräftelse, sedan släck": "Light briefly as confirmation, then off",
  "Lys lika länge som efter start": "Stay lit as long as after a start",
  "Lyssna": "Listen",
  "Lyssna – tryck på knappen på enheten": "Listen – press the button on the device",
@@ -1496,9 +1498,10 @@ class SequencerPanel extends HTMLElement {
 
   _ledAfterStop(z) {
     const cur = z.led_after_stop || "confirm";
-    const opts = [["confirm", T("Lys 10 s som bekräftelse, sedan släck")], ["direct", T("Släck direkt")],
+    const opts = [["confirm", T("Lys en kort stund som bekräftelse, sedan släck")], ["direct", T("Släck direkt")],
       ["same", T("Lys lika länge som efter start")]];
-    return `<label class="grow">${T("Efter lyckad avstängning")}<select data-zf="led_after_stop">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+    return `<label class="grow">${T("Efter lyckad avstängning")}<select data-zf="led_after_stop">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      ${cur === "confirm" ? `<label>${T("Bekräftelse (s)")}<input type="number" min="1" max="600" step="1" data-zf="led_confirm_seconds" value="${esc(z.led_confirm_seconds ?? 10)}" style="width:90px"></label>` : ""}`;
   }
 
   _chips(list, ctx, domains = null) {
@@ -2285,7 +2288,7 @@ class SequencerPanel extends HTMLElement {
     } else if (t.dataset.rr && t.type === "number") {
       const n = this._node(t.closest("[data-rowid]").dataset.rowid); n[t.dataset.rr] = Number(t.value || 0); this._markDirty();
     } else if (t.dataset.zf) {
-      this._curZone()[t.dataset.zf] = t.dataset.zf === "led_minutes" ? Number(t.value || 0) : t.value; this._markDirty();
+      this._curZone()[t.dataset.zf] = t.dataset.zf === "led_minutes" ? Number(t.value || 0) : t.dataset.zf === "led_confirm_seconds" ? Number(t.value || 10) : t.value; this._markDirty();
     } else if (t.dataset.sd) {
       const row = t.closest("[data-which]"); const z = this._curZone();
       const val = t.value === "" ? null : Number(t.value);
@@ -2332,7 +2335,7 @@ class SequencerPanel extends HTMLElement {
     if (t.dataset.wf && t.tagName === "SELECT") { this._node(this._sel.node)[t.dataset.wpath][t.dataset.wf] = t.value; this._markDirty(); return; }
     if (t.dataset.rr === "rank") { this._node(t.closest("[data-rowid]").dataset.rowid).rank = t.value; this._markDirty(); this._render(); return; }
     if (t.dataset.rr) { this._render(); return; }
-    if (t.dataset.zf === "name" || t.dataset.sd) { this._render(); return; }
+    if (t.dataset.zf === "name" || t.dataset.zf === "led_after_stop" || t.dataset.sd) { this._render(); return; }
     if (t.dataset.sforce) {
       const row = t.closest("[data-which]"); const z = this._curZone(); this._ensureCustom(z);
       z.custom[row.dataset.which][Number(row.dataset.i)].force = t.checked; this._markDirty(); this._render(); return;
@@ -2544,7 +2547,7 @@ class SequencerPanel extends HTMLElement {
           const extras = !z.custom && z.extras ? Object.fromEntries(["start", "stop"].map((w) => [w, (z.extras[w] || []).map((e) => ({ after: e.after || null, step: step(e.step) }))])) : null;
           const led = (z.led || "").trim();
           if (led && !ENTITY_RE.test(led)) throw new Error(T("{0}: ogiltig LED-entitet.", z.name));
-          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, led, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "confirm" };
+          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, led, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "confirm", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) };
         }),
         remotes: d.remotes.map((r) => ({
           id: r.id, name: r.name || "", enabled: r.enabled !== false, target: r.target,
