@@ -149,6 +149,7 @@ NODE_SCHEMA = vol.Schema(
         vol.Optional("off", default={}): _action_spec(NODE_OFF_ACTIONS),
         vol.Optional("delay_on", default=0): _delay,
         vol.Optional("delay_off", default=0): _delay,
+        vol.Optional("verify_on", default=None): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=3600))),
         vol.Optional("rank", default="normal"): vol.In(RANKS),
         vol.Optional("wait_on", default=None): WAIT_SCHEMA,
         vol.Optional("wait_off", default=None): WAIT_SCHEMA,

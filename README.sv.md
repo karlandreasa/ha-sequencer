@@ -48,6 +48,8 @@ Om Vardagsrum och Kök delar samma mixer gäller följande:
 - **Påslag och avstängning:** slå på/stäng av entiteterna, valfri tjänst med JSON-data, eller *ingen åtgärd*. Det sista passar passiva högtalare som bara ska synas i schemat.
 - **Vänta efter påslag / avstängning** i sekunder.
 - **Vänta tills …** en eller flera entiteter (eventuellt ett attribut) har ett visst värde, till exempel `sensor.slutsteg_status = ready`. Du väljer *alla* (X och Y) eller *något* (X eller Y), en maxtid, och om sekvensen ska fortsätta eller avbrytas när tiden går ut.
+- **Kontroll att den startat:** efter påslag kontrollerar Sequencer att entiteterna verkligen visar *på*, inom 10 s som standard (180 s för Wake on LAN). Tiden går att ändra per enhet, och 0 stänger av kontrollen. Sekvensen fortsätter under tiden, men gruppens resultat och LED väntar tills kontrollen är klar. Startade enheten inte, eller är den offline, räknas det som fel (snabbt blinkande LED).
+- **Offline:** enheter vars entiteter är otillgängliga får en röd *offline*-etikett i schemat. Vid avstängning skickas kommandot alltid, även till enheter som är offline.
 - **Prioritet:** *Alltid först* betyder att enheten startas före allt annat i samma körning och stängs av sist. *Alltid sist* betyder tvärtom. Prioritet påverkar bara ordningen. Den gör inte att enheten följer med i en grupp, det gör pilarna och gruppvalet.
 - **Testa:** knappar för att slå på eller stänga av en enhet direkt.
 

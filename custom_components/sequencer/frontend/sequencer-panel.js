@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.4.4";
+const VERSION = "0.5.0";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -204,6 +204,7 @@ const EN = /*EN_DICT*/{
  "Knappar": "Buttons",
  "Kom igång": "Get started",
  "Konfigurationen ändrades någon annanstans. Spara skriver över den.": "The configuration was changed elsewhere. Saving will overwrite it.",
+ "Kontrollera att den startat inom (s)": "Check that it started within (s)",
  "Koppla knappar på fjärrkontroller (Zigbee, Z-Wave, Hue, Shelly, IKEA …) direkt till grupperna. Enklast är <b>Lyssna</b>: tryck på knappen så hittar panelen den åt dig.": "Link remote buttons (Zigbee, Z-Wave, Hue, Shelly, IKEA …) directly to the groups. The easiest way is <b>Listen</b>: press the button and the panel finds it for you.",
  "Kopplingar": "Connections",
  "Kopplingen finns redan.": "The connection already exists.",
@@ -253,6 +254,7 @@ const EN = /*EN_DICT*/{
  "När läget blir (tomt = varje ändring)": "When the state becomes (empty = every change)",
  "Nätverk": "Network",
  "Något (X eller Y)": "Any (X or Y)",
+ "Offline: {0}": "Offline: {0}",
  "Okänd enhet": "Unknown device",
  "Om tiden går ut": "On timeout",
  "Ordning": "Order",
@@ -278,6 +280,7 @@ const EN = /*EN_DICT*/{
  "Sekvens": "Sequence",
  "Sekvens {0}": "Sequence {0}",
  "Sekvens: ": "Sequence: ",
+ "Sekvensen fortsätter direkt. Har den inte startat när tiden gått blir det ett fel (snabbt blinkande LED). Tomt = standard, 0 = ingen kontroll.": "The sequence continues straight away. If it has not started when the time is up, it counts as an error (fast blinking LED). Empty = default, 0 = no check.",
  "Sekvenser": "Sequences",
  "Sekvensstyrning": "Sequencer",
  "Senast tryckt {0}": "Last pressed {0}",
@@ -417,6 +420,7 @@ const EN = /*EN_DICT*/{
  "nyss": "just now",
  "något": "anything",
  "och": "and",
+ "offline": "offline",
  "på": "on",
  "sACN (E1.31)": "sACN (E1.31)",
  "sist ⑨": "last ⑨",
@@ -729,6 +733,8 @@ input[type=checkbox], input[type=radio] { width:auto; }
 .node.st-on { border-color:var(--ok); box-shadow:0 0 10px color-mix(in srgb, var(--ok) 45%, transparent); }
 .node.st-on .img { color:var(--ok); }
 .node.st-partial { border-color:var(--warn); border-style:dashed; }
+.node.offline::after { content:attr(data-offline); position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); white-space:nowrap;
+  background:var(--err); color:#fff; font-size:10px; font-weight:600; padding:1px 7px; border-radius:8px; }
 .node.st-starting, .node.st-stopping { border-color:var(--warn); animation:pulse 1s ease-in-out infinite; }
 .node.st-starting .img, .node.st-stopping .img { color:var(--warn); }
 @keyframes pulse { 50% { box-shadow:0 0 16px color-mix(in srgb, var(--warn) 70%, transparent); } }
@@ -1122,6 +1128,10 @@ class SequencerPanel extends HTMLElement {
         const n = map[el.dataset.id]; if (!n) return;
         const st = this._nodeState(n); states[n.id] = st;
         for (const s of ["on", "off", "partial", "starting", "stopping"]) el.classList.toggle(`st-${s}`, st === s);
+        const off = (n.entities || []).filter((e) => ["unavailable", "unknown"].includes(this._hass.states[e]?.state ?? "unavailable"));
+        el.classList.toggle("offline", off.length > 0);
+        el.dataset.offline = T("offline");
+        if (off.length) el.title = T("Offline: {0}", off.map((e) => this._friendly(e)).join(", ")); else el.removeAttribute("title");
       });
       canvas.querySelectorAll("[data-from]").forEach((el) => {
         el.classList.toggle("active", states[el.dataset.from] === "on" && ["on", "starting"].includes(states[el.dataset.to]));
@@ -1348,7 +1358,9 @@ class SequencerPanel extends HTMLElement {
       ${this._chips(n.entities, "node")}
       ${this._learnBox("node", `${ICON_PRESS}${T("Lyssna – tryck på knappen på enheten")}`, "Lägg till")}
       <div class="lbl">${T("Påslag")}</div>${spec("on")}
-      <div class="row" style="margin-top:8px"><label>${T("Vänta efter påslag (s)")}<input type="number" min="0" step="0.5" data-nf="delay_on" value="${esc(n.delay_on || 0)}"></label></div>
+      <div class="row" style="margin-top:8px"><label>${T("Vänta efter påslag (s)")}<input type="number" min="0" step="0.5" data-nf="delay_on" value="${esc(n.delay_on || 0)}"></label>
+        ${entityBased(n) ? `<label>${T("Kontrollera att den startat inom (s)")}<input type="number" min="0" step="1" data-nf="verify_on" value="${esc(n.verify_on ?? "")}" placeholder="${(n.on || {}).action === "wol" ? 180 : 10}"></label>` : ""}</div>
+      ${entityBased(n) ? `<div class="hint">${T("Sekvensen fortsätter direkt. Har den inte startat när tiden gått blir det ett fel (snabbt blinkande LED). Tomt = standard, 0 = ingen kontroll.")}</div>` : ""}
       ${this._waitEditor(n, "wait_on", "Vänta innan påslag tills…")}
       <div class="lbl">${T("Avstängning")}</div>${spec("off")}
       <div class="row" style="margin-top:8px"><label>${T("Vänta efter avstängning (s)")}<input type="number" min="0" step="0.5" data-nf="delay_off" value="${esc(n.delay_off || 0)}"></label></div>
@@ -2552,6 +2564,7 @@ class SequencerPanel extends HTMLElement {
       id: n.id, name: n.name || "", image: n.image || "generic", entities: n.entities || [],
       on: spec(n.on, "turn_on"), off: spec(n.off, "turn_off"),
       delay_on: Number(n.delay_on || 0), delay_off: Number(n.delay_off || 0), rank: n.rank || "normal",
+      verify_on: n.verify_on === "" || n.verify_on == null ? null : Math.max(0, Number(n.verify_on) || 0),
       wait_on: wait(n.wait_on), wait_off: wait(n.wait_off), x: n.x, y: n.y,
     };
   }

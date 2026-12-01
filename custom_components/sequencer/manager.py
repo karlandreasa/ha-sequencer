@@ -40,6 +40,8 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 ENTITY_STATE_ACTIONS = {"turn_on", "light", "wol"}
+VERIFY_SECONDS = 10
+VERIFY_WOL_SECONDS = 180
 LED_CONFIRM_SECONDS = 10
 
 EMPTY_CONFIG: dict[str, Any] = {"nodes": [], "edges": [], "zones": [], "remotes": []}
@@ -290,6 +292,7 @@ class SequencerManager:
         name = zone["name"] if zone else tr(self.hass, "Alla")
         errors: list[str] = []
         completed = False
+        verifies: list[asyncio.Task] = []
         try:
             async with self._lock:
                 if starting:
@@ -300,7 +303,15 @@ class SequencerManager:
                     EVENT_SEQUENCER,
                     {"zone_id": key, "name": name, "action": "start" if starting else "stop", "type": "started"},
                 )
-                errors = await self._run_nodes(key, seq, starting)
+                errors = await self._run_nodes(key, seq, starting, verifies)
+            if verifies:
+                # Start checks run outside the lock, so other groups are not held up.
+                # The result (and the LED) waits until we know for sure.
+                self._set_op(key, node=None, wait_until=None, waiting=tr(self.hass, "bekräftelse att allt startat"))
+                for res in await asyncio.gather(*verifies):
+                    if res:
+                        errors.append(res)
+                        self._set_op(key, errors=list(errors))
             completed = True
             self.hass.bus.async_fire(
                 EVENT_SEQUENCER,
@@ -313,6 +324,9 @@ class SequencerManager:
                 },
             )
         finally:
+            for task in verifies:
+                if not task.done():
+                    task.cancel()
             if completed:
                 zones = [z["id"] for z in self.config["zones"]] if key == ALL_ZONES else [key]
                 self._led(zones, "fast" if errors else "on", stopped=not starting)
@@ -324,7 +338,7 @@ class SequencerManager:
                 self._tasks.pop(key, None)
             self._notify()
 
-    async def _run_nodes(self, key: str, steps: list[dict[str, Any]], on: bool) -> list[str]:
+    async def _run_nodes(self, key: str, steps: list[dict[str, Any]], on: bool, verifies: list | None = None) -> list[str]:
         """Run steps in order. Equipment that is already in the right state is skipped
         (including its wait and delay), so a room never gets stuck on something another
         room already started."""
@@ -354,6 +368,8 @@ class SequencerManager:
         self._save_state()
         self._notify()
 
+        if verifies is None:
+            verifies = []
         for idx, (node, step) in enumerate(todo):
             nid = node["id"]
             label = node.get("name") or "?"
@@ -387,6 +403,10 @@ class SequencerManager:
                     _LOGGER.error("'%s' failed: %s", label, err)
                     errors.append(f"{label}: {err}")
                     self._set_op(key, errors=list(errors))
+                else:
+                    secs = self._verify_seconds(node) if on and not moment else 0
+                    if secs > 0:
+                        verifies.append(asyncio.create_task(self._async_verify_on(node, secs)))
                 if not moment:
                     self.tracked[nid] = on
                     self._save_state()
@@ -401,6 +421,31 @@ class SequencerManager:
                 self.transient.pop(nid, None)
                 self._notify()
         return errors
+
+    @staticmethod
+    def _verify_seconds(node: dict[str, Any]) -> float:
+        """How long to wait for confirmation that the equipment really started (0 = no check)."""
+        if not node.get("entities") or (node.get("on") or {}).get("action", "turn_on") not in ENTITY_STATE_ACTIONS:
+            return 0
+        value = node.get("verify_on")
+        if value is None:
+            return VERIFY_WOL_SECONDS if (node.get("on") or {}).get("action") == "wol" else VERIFY_SECONDS
+        return float(value)
+
+    async def _async_verify_on(self, node: dict[str, Any], seconds: float) -> str | None:
+        """Wait (without holding up the sequence) until all entities report on."""
+        label = node.get("name") or "?"
+        deadline = time.monotonic() + seconds
+        while True:
+            if not any(self._is_off(e) for e in node["entities"]):
+                return None
+            if time.monotonic() >= deadline:
+                break
+            await asyncio.sleep(0.5)
+        offline = [e for e in node["entities"] if (st := self.hass.states.get(e)) is None or st.state in ("unavailable", "unknown")]
+        if offline:
+            return tr(self.hass, "{label}: är offline", label=label)
+        return tr(self.hass, "{label}: startade inte inom {seconds} s", label=label, seconds=f"{seconds:g}")
 
     def _skip_now(self, key: str, node: dict[str, Any], step: dict[str, Any], on: bool) -> bool:
         """Re-check right before a step: things may have changed while earlier steps ran

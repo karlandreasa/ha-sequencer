@@ -48,6 +48,8 @@ If the living room and the kitchen share the same mixer:
 - **Turning on and off:** turn the entities on/off, any service with JSON data, or *no action* – the latter suits passive speakers that should only appear in the diagram.
 - **Wait after turning on / off** in seconds.
 - **Wait until …** one or more entities (optionally an attribute) have a certain value, e.g. `sensor.amp_status = ready`. Choose *all* (X and Y) or *any* (X or Y), a maximum time, and whether the sequence should continue or abort when the time runs out.
+- **Check that it started:** after turning on, Sequencer checks that the entities really report *on* – within 10 s by default (180 s for Wake on LAN), adjustable per unit, 0 = off. The sequence carries on meanwhile; the group's result and LED wait until the check is done. If the unit didn't start or is offline, it counts as an error (fast blinking LED).
+- **Offline:** units whose entities are unavailable get a red *offline* label in the diagram. When turning off, the off command is always sent, even to offline units.
 - **Priority:** *Always first* means the unit starts before everything else in the same run and turns off last. *Always last* is the opposite. Priority only affects the order – it doesn't pull the unit into a group; the arrows and group selection do that.
 - **Test:** buttons to turn a unit on or off right away.
 
