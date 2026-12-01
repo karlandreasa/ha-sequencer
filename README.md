@@ -12,7 +12,7 @@ Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer â
 | **Equipment & rules** | *Diagram:* add equipment with a picture and draw arrows between units. An arrow means **started before** and **turned off after**. *Rules:* the same order as text, plus priority (always first / always last), delays and wait conditions. The rules apply to the whole system. |
 | **Groups** | Choose the equipment a group needs. Whatever is required before it is included automatically. This is also where you choose the group's status LED. |
 | **Sequences** | Every group gets a sequence automatically. It can be adjusted by hand, and you can also make your own sequences without any groups. See below. |
-| **Remotes** | Link buttons to groups and sequences with the action *Start*, *Turn off* or *Toggle*. Listen mode finds the button for you. |
+| **Remotes** | One remote per group or sequence, with as many buttons as you like, each set to *Start*, *Turn off* or *Toggle*. Listen mode finds the button for you. |
 
 ## Sequences
 
@@ -76,6 +76,8 @@ Choose a light or switch entity, e.g. a GPIO LED:
 - **Fast blinking** on errors, until the group runs again.
 
 ## Remotes
+
+A remote controls one group or sequence and can have any number of buttons. Each button has its own action, so the on and off buttons live in the same window, and several buttons can do the same thing. Click **+ Button to start / turn off / toggle**, then press the button on the remote. **Edit** on a button lets you change it or use the modes below; âœ• removes it. Remotes from older versions are converted automatically.
 
 - **Listen:** press the button within 60 s and choose the right row. Works with ZHA, deCONZ, Hue, Z-Wave, Zigbee2MQTT (action sensors), event entities and buttons.
 - **Device:** choose device and button, just like in HA's automation editor.

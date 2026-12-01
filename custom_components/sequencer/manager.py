@@ -45,6 +45,30 @@ LED_CONFIRM_SECONDS = 10
 EMPTY_CONFIG: dict[str, Any] = {"nodes": [], "edges": [], "zones": [], "remotes": []}
 
 
+def migrate_remotes(remotes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Old format: one trigger per remote. New: remote = target + list of buttons."""
+    out = []
+    for r in remotes:
+        if "buttons" in r:
+            out.append(r)
+            continue
+        button = {
+            "id": f"{r['id']}_b",
+            "kind": r.get("kind") or "event",
+            "trigger": r.get("trigger"),
+            "event_type": r.get("event_type"),
+            "action": r.get("action") or "toggle",
+        }
+        out.append({
+            "id": r["id"],
+            "name": r.get("name") or "",
+            "enabled": r.get("enabled", True),
+            "target": r.get("target") or ALL_ZONES,
+            "buttons": [button] if r.get("trigger") else [],
+        })
+    return out
+
+
 class SequenceAborted(Exception):
     """A wait condition timed out with on_timeout = abort."""
 
@@ -83,6 +107,7 @@ class SequencerManager:
                 await self._store.async_save(data)
                 _LOGGER.info("Migrated %d sequences to the new group model", len(old["sequences"]))
         self.config = {**deepcopy(EMPTY_CONFIG), **(data or {})}
+        self.config["remotes"] = migrate_remotes(self.config.get("remotes", []))
 
         state = await self._state_store.async_load() or {}
         zone_ids = {z["id"] for z in self.config["zones"]}
@@ -623,61 +648,70 @@ class SequencerManager:
         self._remote_unsubs.clear()
 
     async def async_setup_remotes(self) -> None:
+        """One trigger per button. Status is kept per button and per remote."""
         self._started = True
         self._unsub_remotes()
         self.remote_status = {}
         for remote in self.config.get("remotes", []):
             rid = remote["id"]
-            status: dict[str, Any] = {"error": None, "last": None}
-            self.remote_status[rid] = status
-            if not remote.get("enabled", True) or not remote.get("trigger"):
-                continue
-            name = f"Sequencer: {remote.get('name') or rid}"
-            try:
-                conf = await async_validate_trigger_config(self.hass, [deepcopy(remote["trigger"])])
-                unsub = await async_initialize_triggers(
-                    self.hass,
-                    conf,
-                    partial(self._async_remote_fired, rid),
-                    "sequencer",
-                    name,
-                    partial(self._log_trigger, name),
-                )
-            except Exception as err:  # noqa: BLE001
-                status["error"] = str(err)
-                _LOGGER.warning("Could not set up remote '%s': %s", name, err)
-                continue
-            if unsub is None:
-                status["error"] = tr(self.hass, "Kunde inte starta utlösaren")
-            else:
-                self._remote_unsubs.append(unsub)
+            self.remote_status[rid] = {"error": None, "last": None}
+            for button in remote.get("buttons", []):
+                bid = button["id"]
+                status: dict[str, Any] = {"error": None, "last": None}
+                self.remote_status[bid] = status
+                if not remote.get("enabled", True) or not button.get("trigger"):
+                    continue
+                name = f"Sequencer: {remote.get('name') or rid} ({button.get('action')})"
+                try:
+                    conf = await async_validate_trigger_config(self.hass, [deepcopy(button["trigger"])])
+                    unsub = await async_initialize_triggers(
+                        self.hass,
+                        conf,
+                        partial(self._async_remote_fired, rid, bid),
+                        "sequencer",
+                        name,
+                        partial(self._log_trigger, name),
+                    )
+                except Exception as err:  # noqa: BLE001
+                    status["error"] = str(err)
+                    _LOGGER.warning("Could not set up remote '%s': %s", name, err)
+                    continue
+                if unsub is None:
+                    status["error"] = tr(self.hass, "Kunde inte starta utlösaren")
+                else:
+                    self._remote_unsubs.append(unsub)
+            errors = [self.remote_status[b["id"]]["error"] for b in remote.get("buttons", []) if self.remote_status.get(b["id"], {}).get("error")]
+            self.remote_status[rid]["error"] = errors[0] if errors else None
         self._notify()
 
     @staticmethod
     def _log_trigger(name: str, level: int, msg: str, **kwargs: Any) -> None:
         _LOGGER.log(level, "%s: %s", name, msg)
 
-    async def _async_remote_fired(self, rid: str, run_variables: dict[str, Any], context=None) -> None:
+    async def _async_remote_fired(self, rid: str, bid: str, run_variables: dict[str, Any], context=None) -> None:
         remote = next((r for r in self.config.get("remotes", []) if r["id"] == rid), None)
-        if remote is None:
+        button = next((b for b in (remote or {}).get("buttons", []) if b["id"] == bid), None)
+        if remote is None or button is None:
             return
         trig = (run_variables or {}).get("trigger") or {}
         to_state = trig.get("to_state")
         if to_state is not None and to_state.state in ("unavailable", "unknown"):
             return
-        wanted_event = remote.get("event_type")
+        wanted_event = button.get("event_type")
         if wanted_event and (to_state is None or to_state.attributes.get("event_type") != wanted_event):
             return
 
         now = time.monotonic()
-        if now - self._remote_last.get(rid, 0) < REMOTE_DEBOUNCE:
+        if now - self._remote_last.get(bid, 0) < REMOTE_DEBOUNCE:
             return
-        self._remote_last[rid] = now
-        self.remote_status.setdefault(rid, {"error": None})["last"] = time.time()
+        self._remote_last[bid] = now
+        stamp = time.time()
+        self.remote_status.setdefault(bid, {"error": None})["last"] = stamp
+        self.remote_status.setdefault(rid, {"error": None})["last"] = stamp
         self._notify()
 
         try:
-            await self.async_zone(remote.get("target") or ALL_ZONES, remote.get("action") or "toggle")
+            await self.async_zone(remote.get("target") or ALL_ZONES, button.get("action") or "toggle")
         except KeyError:
             self.remote_status[rid]["error"] = tr(self.hass, "Gruppen finns inte längre")
             self._notify()

@@ -12,7 +12,7 @@ Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning
 | **Utrustning & regler** | *Schema:* lägg till utrustning med en bild och dra pilar mellan enheterna. En pil betyder **startas före** och **stängs av efter**. *Regler:* samma ordning i textform, plus prioritet (alltid först / alltid sist), fördröjningar och väntevillkor. Reglerna gäller hela anläggningen. |
 | **Grupper** | Välj vilken utrustning en grupp behöver. Det som krävs före tas med automatiskt. Här väljer du också gruppens status-LED. |
 | **Sekvenser** | Varje grupp får en sekvens automatiskt. Den kan justeras för hand, och du kan också göra egna sekvenser helt utan grupper. Se nedan. |
-| **Fjärrkontroller** | Koppla knappar till grupper och sekvenser med åtgärden *Starta*, *Stäng av* eller *Växla*. Lyssna-läget hittar knappen åt dig. |
+| **Fjärrkontroller** | En fjärrkontroll per grupp eller sekvens, med valfritt antal knappar som var och en *Startar*, *Stänger av* eller *Växlar*. Lyssna-läget hittar knappen åt dig. |
 
 ## Sekvenser
 
@@ -76,6 +76,8 @@ Välj en light- eller switch-entitet, t.ex. en GPIO-LED:
 - **Snabb blinkning** vid fel. Fortsätter tills gruppen körs igen.
 
 ## Fjärrkontroller
+
+En fjärrkontroll styr en grupp eller sekvens och kan ha hur många knappar som helst. Varje knapp har en egen åtgärd, så på- och av-knappen ställs in i samma fönster, och flera knappar kan göra samma sak. Klicka på **+ Knapp för starta / stäng av / växla** och tryck sedan på knappen på fjärrkontrollen. **Ändra** på en knapp låter dig byta den eller använda lägena nedan, och ✕ tar bort den. Fjärrkontroller från äldre versioner konverteras automatiskt.
 
 - **Lyssna:** tryck på knappen inom 60 s och välj rätt rad. Det fungerar med ZHA, deCONZ, Hue, Z-Wave, Zigbee2MQTT (action-sensorer), event-entiteter och knappar.
 - **Enhet:** välj enhet och knapp, på samma sätt som i HA:s automationsredigerare.

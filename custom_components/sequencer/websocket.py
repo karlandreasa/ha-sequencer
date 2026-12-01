@@ -18,7 +18,7 @@ from . import graph, netcontrol
 from .dmx import parse_channels
 from .const import ALL_ZONES, DOMAIN, NODE_OFF_ACTIONS, NODE_ON_ACTIONS, RANKS, ZONE_ACTIONS
 from .i18n import identity, tr, translator
-from .manager import SequencerManager
+from .manager import SequencerManager, migrate_remotes
 
 LEARN_SECONDS = 60
 
@@ -188,11 +188,19 @@ CONFIG_SCHEMA = vol.Schema(
                     vol.Required("id"): cv.string,
                     vol.Optional("name", default=""): vol.Any(None, cv.string),
                     vol.Optional("enabled", default=True): bool,
-                    vol.Optional("kind", default="event"): cv.string,
-                    vol.Optional("trigger", default=None): vol.Any(None, dict),
-                    vol.Optional("event_type", default=None): vol.Any(None, cv.string),
                     vol.Optional("target", default=ALL_ZONES): cv.string,
-                    vol.Optional("action", default="toggle"): vol.In(ZONE_ACTIONS),
+                    vol.Optional("buttons", default=[]): [
+                        vol.Schema(
+                            {
+                                vol.Required("id"): cv.string,
+                                vol.Optional("kind", default="event"): cv.string,
+                                vol.Optional("trigger", default=None): vol.Any(None, dict),
+                                vol.Optional("event_type", default=None): vol.Any(None, cv.string),
+                                vol.Optional("action", default="toggle"): vol.In(ZONE_ACTIONS),
+                            },
+                            extra=vol.REMOVE_EXTRA,
+                        )
+                    ],
                 },
                 extra=vol.REMOVE_EXTRA,
             )
@@ -203,6 +211,7 @@ CONFIG_SCHEMA = vol.Schema(
 
 
 def _validate_config(raw: dict[str, Any]) -> dict[str, Any]:
+    raw = {**raw, "remotes": migrate_remotes(raw.get("remotes", []))}
     cfg = CONFIG_SCHEMA(raw)
     node_ids = [n["id"] for n in cfg["nodes"]]
     if len(node_ids) != len(set(node_ids)):
