@@ -620,7 +620,7 @@ class SequencerManager:
             zone_mode = mode
             seconds = float(zone.get("led_minutes", 30) or 0) * 60
             if mode == "on" and stopped:
-                after = zone.get("led_after_stop") or "confirm"
+                after = zone.get("led_after_stop") or "direct"
                 if after == "direct":
                     zone_mode = "off"
                 elif after == "confirm":

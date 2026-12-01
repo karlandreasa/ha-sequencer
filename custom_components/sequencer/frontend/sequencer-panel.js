@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 const PANEL_PATH = "sequencer";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
@@ -1630,7 +1630,7 @@ class SequencerPanel extends HTMLElement {
   }
 
   _ledAfterStop(z) {
-    const cur = z.led_after_stop || "confirm";
+    const cur = z.led_after_stop || "direct";
     const opts = [["confirm", T("Lys en kort stund som bekräftelse, sedan släck")], ["direct", T("Släck direkt")],
       ["same", T("Lys lika länge som efter start")]];
     return `<label class="grow">${T("Efter lyckad avstängning")}<select data-zf="led_after_stop">${opts.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -2323,7 +2323,7 @@ class SequencerPanel extends HTMLElement {
       case "goto-zone": this._tab = "zones"; this._sel.zone = btn.dataset.id; this._render(); window.scrollTo(0, 0); return;
       case "add-seq": {
         const z = { id: uid(), name: T("Sekvens {0}", d.zones.filter((x) => x.standalone).length + 1), icon: "", standalone: true, nodes: [],
-          color: ZONE_COLORS[d.zones.length % ZONE_COLORS.length], custom: { start: [], stop: [], base_start: [], base_stop: [] }, leds: [], led_minutes: 30 };
+          color: ZONE_COLORS[d.zones.length % ZONE_COLORS.length], custom: { start: [], stop: [], base_start: [], base_stop: [] }, leds: [], led_minutes: 30, led_after_stop: "direct" };
         d.zones.push(z); this._sel.seq = z.id; this._markDirty(); this._render(); return;
       }
       case "del-seq": {
@@ -2687,7 +2687,7 @@ class SequencerPanel extends HTMLElement {
           const extras = !z.custom && z.extras ? Object.fromEntries(["start", "stop"].map((w) => [w, (z.extras[w] || []).map((e) => ({ after: e.after || null, step: step(e.step) }))])) : null;
           const leds = [...new Set((z.leds || []).map((e) => e.trim()).filter(Boolean))];
           if (leds.some((e) => !ENTITY_RE.test(e))) throw new Error(T("{0}: ogiltig LED-entitet.", z.name));
-          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, leds, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "confirm", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) };
+          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, leds, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "direct", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) };
         }),
         remotes: d.remotes.map((r) => ({
           id: r.id, name: r.name || "", enabled: r.enabled !== false, target: r.target,

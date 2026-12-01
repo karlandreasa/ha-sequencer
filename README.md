@@ -73,7 +73,7 @@ There are pictures for mixer, amplifier, DSP, speakers, lighting console, spotli
 Choose one or more light or switch entities, e.g. GPIO LEDs. All of them show the same status:
 
 - **Slow blinking** while the sequence runs.
-- **Steady light** after a successful start, for 30 min (adjustable). After a successful turn-off: a short confirmation (10 s by default, any number of seconds), then off (or *off directly* / *same as after start*).
+- **Steady light** after a successful start, for 30 min (adjustable). After a successful turn-off: off directly by default (or a short confirmation of any number of seconds, or *same as after start*).
 - If you change or remove a group's LED, the old LED is switched off and the new one shows the current status straight away. LEDs of groups that are not running are switched off when HA starts.
 - **Fast blinking** on errors, until the group runs again.
 
