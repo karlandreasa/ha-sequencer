@@ -328,7 +328,12 @@ class SequencerManager:
                 if not task.done():
                     task.cancel()
             if completed:
-                zones = [z["id"] for z in self.config["zones"]] if key == ALL_ZONES else [key]
+                if key == ALL_ZONES:
+                    # Don't overwrite the LED of a group that was started while "all off" ran –
+                    # that group's own run sets its LED.
+                    zones = [z["id"] for z in self.config["zones"] if not ((t := self._tasks.get(z["id"])) and not t.done())]
+                else:
+                    zones = [key]
                 self._led(zones, "fast" if errors else "on", stopped=not starting)
             if key in self.ops:
                 self.ops[key].update(op=None, node=None, wait_until=None, waiting=None)
