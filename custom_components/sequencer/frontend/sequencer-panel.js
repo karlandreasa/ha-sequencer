@@ -1,7 +1,23 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.6.1";
+const VERSION = "0.6.2";
 const PANEL_PATH = "sequencer";
+/** Icons offered in the group icon chooser: [mdi name, search words]. */
+const GROUP_ICONS = [
+  ["mdi:speaker-multiple", "ljud högtalare speakers sound audio"], ["mdi:speaker", "högtalare speaker"], ["mdi:speaker-wireless", "trådlös högtalare wireless"],
+  ["mdi:amplifier", "förstärkare slutsteg amplifier"], ["mdi:tune-vertical", "mixer ljudbord mixing"], ["mdi:knob", "ratt volym knob volume"],
+  ["mdi:microphone", "mikrofon microphone"], ["mdi:microphone-variant", "mikrofon sång vocal"], ["mdi:music", "musik music"], ["mdi:music-note", "musik not music note"],
+  ["mdi:piano", "piano orgel organ keyboard"], ["mdi:guitar-electric", "gitarr band guitar"], ["mdi:playlist-play", "sekvens spellista playlist sequence"], ["mdi:play-circle", "start play"],
+  ["mdi:church", "kyrka church"], ["mdi:cross", "kors cross"], ["mdi:candle", "ljus candle"], ["mdi:book-cross", "bibel bible"],
+  ["mdi:sofa", "vardagsrum soffa living room"], ["mdi:television", "tv television"], ["mdi:theater", "teater bio scen theater cinema stage"], ["mdi:projector", "projektor projector"],
+  ["mdi:presentation", "presentation konferens conference"], ["mdi:video", "video kamera camera"], ["mdi:broadcast", "sändning stream broadcast"], ["mdi:record-rec", "inspelning recording"],
+  ["mdi:lightbulb", "ljus lampa light lamp"], ["mdi:lightbulb-group", "belysning lighting"], ["mdi:spotlight-beam", "strålkastare spotlight"], ["mdi:ceiling-light", "taklampa ceiling"],
+  ["mdi:stove", "kök kitchen"], ["mdi:silverware-fork-knife", "matsal restaurang dining"], ["mdi:coffee", "kafé fika café coffee"], ["mdi:bed", "sovrum bedroom"],
+  ["mdi:desk", "kontor skrivbord office desk"], ["mdi:school", "skola klassrum school classroom"], ["mdi:account-group", "möte grupp meeting group"], ["mdi:party-popper", "fest party"],
+  ["mdi:home", "hem home house"], ["mdi:home-group", "byggnad building"], ["mdi:office-building", "kontor office"], ["mdi:door", "entré dörr entrance door"],
+  ["mdi:stairs", "trappa stairs"], ["mdi:garage", "garage"], ["mdi:tree", "trädgård ute garden outdoor"], ["mdi:pool", "pool"],
+  ["mdi:power", "ström power"], ["mdi:power-plug", "uttag plug"], ["mdi:server", "server rack"], ["mdi:monitor", "dator computer"],
+];
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -85,11 +101,13 @@ const EN = /*EN_DICT*/{
  "Alla": "All",
  "Alla (X och Y)": "All (X and Y)",
  "Alla grupper": "All groups",
+ "Alla ikoner finns på pictogrammers.com/library/mdi.": "All icons are listed at pictogrammers.com/library/mdi.",
  "Alltid först": "Always first",
  "Alltid först – startas först, stängs av sist": "Always first – starts first, turns off last",
  "Alltid sist": "Always last",
  "Alltid sist – startas sist, stängs av först": "Always last – starts last, turns off first",
  "Anläggningen just nu": "System right now",
+ "Annan ikon (mdi-namn)": "Other icon (mdi name)",
  "Anpassa": "Fit",
  "Anpassad för hand": "Customised by hand",
  "Anropa tjänst…": "Call service…",
@@ -193,6 +211,7 @@ const EN = /*EN_DICT*/{
  "Inga knappar än – lägg till nedan.": "No buttons yet – add below.",
  "Inga regler ännu.": "No rules yet.",
  "Inga steg.": "No steps.",
+ "Inga träffar bland förslagen.": "No matches among the suggestions.",
  "Ingen grupp ännu": "No group yet",
  "Ingen knapp vald än": "No button chosen yet",
  "Ingen utrustning ännu.": "No equipment yet.",
@@ -308,6 +327,7 @@ const EN = /*EN_DICT*/{
  "Snabbt 1 s": "Fast 1 s",
  "Spara": "Save",
  "Sparat ✓": "Saved ✓",
+ "Standardikon": "Default icon",
  "Start": "Start",
  "Start:": "Start:",
  "Starta": "Start",
@@ -336,6 +356,7 @@ const EN = /*EN_DICT*/{
  "Stänger av…": "Turning off…",
  "Subwoofer": "Subwoofer",
  "Så förbereder du Windows-datorn": "How to prepare the Windows PC",
+ "Sök, t.ex. kyrka, ljud, kök …": "Search, e.g. church, sound, kitchen …",
  "T.ex. Fjärr vardagsrum": "E.g. Living room remote",
  "T.ex. Fjärr vardagsrum – PÅ": "E.g. Living room remote – ON",
  "T.ex. Gudstjänst": "E.g. Sunday service",
@@ -381,6 +402,7 @@ const EN = /*EN_DICT*/{
  "Välj enhet…": "Choose device…",
  "Välj entitet…": "Choose entity…",
  "Välj färg": "Choose colour",
+ "Välj ikon": "Choose icon",
  "Välj knapp, event eller action-sensor": "Choose button, event or action sensor",
  "Välj två olika utrustningar.": "Choose two different pieces of equipment.",
  "Välj utrustning ovan.": "Choose equipment above.",
@@ -672,6 +694,13 @@ const STYLE = `
   background:var(--app-header-background-color, var(--primary-color)); color:var(--app-header-text-color,#fff); font-size:20px; gap:8px; }
 .toolbar .title { flex:1; margin-left:8px; }
 .toolbar .ver { font-size:12px; opacity:.7; margin-right:4px; }
+.icon-btn { display:flex; align-items:center; gap:4px; padding:6px 10px; min-height:38px; }
+.icon-btn.sel { border-color:var(--primary-color); }
+.icon-chooser { border:1px solid var(--divider-color,#ddd); border-radius:10px; padding:10px; margin:4px 0 10px; }
+.icon-chooser input[data-iconsearch] { width:100%; box-sizing:border-box; margin-bottom:8px; }
+.icon-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:6px; margin-bottom:8px; }
+.icon-grid button { height:44px; display:flex; align-items:center; justify-content:center; padding:0; }
+.icon-grid button.sel { border-color:var(--primary-color); background:color-mix(in srgb, var(--primary-color) 15%, transparent); color:var(--primary-color); }
 .toolbar .tb-btn { background:none; border:0; color:inherit; cursor:pointer; padding:8px; border-radius:50%; display:flex; }
 .toolbar .tb-btn:hover, .toolbar .tb-btn.sel { background:rgba(255,255,255,.18); }
 .tabs { display:flex; gap:4px; padding:0 12px; overflow-x:auto; background:var(--app-header-background-color, var(--primary-color)); }
@@ -1609,6 +1638,24 @@ class SequencerPanel extends HTMLElement {
     this._onChange({ target: el });
   }
 
+  _iconButton(z) {
+    const icon = z.icon || (z.standalone ? "mdi:playlist-play" : "mdi:speaker-multiple");
+    return `<label>${T("Ikon")}<button class="icon-btn ${this._iconOpen ? "sel" : ""}" data-act="icon-open" title="${T("Välj ikon")}"><ha-icon icon="${esc(icon)}"></ha-icon><span>▾</span></button></label>`;
+  }
+
+  _iconChooser(z) {
+    if (!this._iconOpen) return "";
+    const q = (this._iconQuery || "").trim().toLowerCase();
+    const list = GROUP_ICONS.filter(([i, words]) => !q || i.includes(q) || words.includes(q));
+    return `<div class="icon-chooser">
+      <input data-iconsearch value="${esc(this._iconQuery || "")}" placeholder="${T("Sök, t.ex. kyrka, ljud, kök …")}">
+      <div class="icon-grid">${list.map(([i]) => `<button class="${z.icon === i ? "sel" : ""}" data-act="icon-set" data-icon="${esc(i)}" title="${esc(i.slice(4))}"><ha-icon icon="${esc(i)}"></ha-icon></button>`).join("") || `<span class="hint">${T("Inga träffar bland förslagen.")}</span>`}</div>
+      <details ${z.icon && !GROUP_ICONS.some(([i]) => i === z.icon) ? "open" : ""}><summary>${T("Annan ikon (mdi-namn)")}</summary>
+        <input data-zf="icon" value="${esc(z.icon || "")}" placeholder="mdi:…"><div class="hint">${T("Alla ikoner finns på pictogrammers.com/library/mdi.")}</div></details>
+      <div class="btns"><button class="small" data-act="icon-set" data-icon="">${T("Standardikon")}</button><span style="flex:1"></span><button class="small primary" data-act="icon-open">${T("Klar")}</button></div>
+    </div>`;
+  }
+
   /** Warn when a status LED is also controlled elsewhere: an automation/script or another group. */
   _ledConflicts(z) {
     this._related ||= {};
@@ -1735,7 +1782,8 @@ class SequencerPanel extends HTMLElement {
     const startTxt = seq.map((id) => esc(nodes[id].name || "?")).join(" → ");
     return `<div class="card">
       <div class="row"><label class="grow">${T("Namn")}<input data-zf="name" value="${esc(z.name)}" placeholder="${T("T.ex. Vardagsrum")}"></label>
-        <label>${T("Ikon")}<input data-zf="icon" value="${esc(z.icon || "")}" placeholder="mdi:sofa"></label></div>
+        ${this._iconButton(z)}</div>
+      ${this._iconChooser(z)}
       <div class="lbl">${T("Färg")}</div>
       <div class="swatches">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
       <div class="lbl">${T("Utrustning som gruppen behöver")}</div>
@@ -1792,7 +1840,8 @@ class SequencerPanel extends HTMLElement {
     let head = "";
     if (z.standalone) {
       head = `<div class="row"><label class="grow">${T("Namn")}<input data-zf="name" value="${esc(z.name)}" placeholder="${T("T.ex. Gudstjänst")}"></label>
-          <label>${T("Ikon")}<input data-zf="icon" value="${esc(z.icon || "")}" placeholder="mdi:church"></label></div>
+          ${this._iconButton(z)}</div>
+        ${this._iconChooser(z)}
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
         <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label>
           <label>${T("Släck efter start (min)")}<input type="number" min="0" data-zf="led_minutes" value="${esc(z.led_minutes ?? 30)}" style="width:90px"></label></div>
@@ -2167,7 +2216,7 @@ class SequencerPanel extends HTMLElement {
     const item = t.closest("[data-act-item]");
     if (item) {
       const kind = item.dataset.actItem;
-      if (kind === "zone") this._sel.zone = item.dataset.id;
+      if (kind === "zone") { this._sel.zone = item.dataset.id; this._iconOpen = false; }
       if (kind === "seq") this._sel.seq = item.dataset.id;
       if (kind === "remote") { this._sel.remote = item.dataset.id; this._sel.btn = null; this._rkind = null; this._devTriggers = null; this._pendingDevice = null; this._stopLearn(); }
       this._render(); return;
@@ -2267,6 +2316,8 @@ class SequencerPanel extends HTMLElement {
         this._sel.zone = null; this._markDirty(); this._render(); return;
       }
       case "zone-color": this._curZone().color = btn.dataset.color; this._markDirty(); this._render(); return;
+      case "icon-open": this._iconOpen = !this._iconOpen; this._iconQuery = ""; this._render(); return;
+      case "icon-set": this._curZone().icon = btn.dataset.icon; this._markDirty(); this._render(); return;
 
       case "add-remote": {
         const r = { id: uid(), name: "", enabled: true, target: d.zones[0]?.id || ALL, buttons: [] };
@@ -2410,6 +2461,7 @@ class SequencerPanel extends HTMLElement {
   _onInput(ev) {
     const t = ev.target; const d = this._draft;
     if (!d) return;
+    if (t.hasAttribute?.("data-iconsearch")) { this._iconQuery = t.value; this._render(); return; }
     if (t.dataset.nf) {
       const n = this._node(this._sel.node); if (!n) return;
       if (t.type === "checkbox" || t.type === "color") return; // handled on change

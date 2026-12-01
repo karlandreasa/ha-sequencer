@@ -443,5 +443,11 @@
  "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
  "Bara startsida": "Start page only",
  "Återställ som innan": "Restore as before",
- "Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.": "You can also show or hide individual pages yourself: press and hold the title at the top of the sidebar."
+ "Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.": "You can also show or hide individual pages yourself: press and hold the title at the top of the sidebar.",
+ "Välj ikon": "Choose icon",
+ "Sök, t.ex. kyrka, ljud, kök …": "Search, e.g. church, sound, kitchen …",
+ "Inga träffar bland förslagen.": "No matches among the suggestions.",
+ "Annan ikon (mdi-namn)": "Other icon (mdi name)",
+ "Alla ikoner finns på pictogrammers.com/library/mdi.": "All icons are listed at pictogrammers.com/library/mdi.",
+ "Standardikon": "Default icon"
 }
