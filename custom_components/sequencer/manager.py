@@ -307,6 +307,8 @@ class SequencerManager:
             nid = node["id"]
             label = node.get("name") or "?"
             moment = node.get("_moment", False)
+            if not moment and self._skip_now(key, node, step, on):
+                continue
             if not moment:
                 self.transient[nid] = "starting" if on else "stopping"
             self._set_op(key, node=label, wait_until=None, waiting=None)
@@ -324,6 +326,10 @@ class SequencerManager:
                         errors.append(tr(self.hass, "{label}: väntade för länge, fortsätter", label=label))
                         self._set_op(key, errors=list(errors))
 
+                if not moment:
+                    # Count it as switched as soon as the command goes out, so an interrupted
+                    # run is still undone correctly (e.g. a Wake-on-LAN packet that was sent).
+                    self.tracked[nid] = on
                 try:
                     await self._async_execute(node, True if moment else on)
                 except Exception as err:  # noqa: BLE001
@@ -344,6 +350,17 @@ class SequencerManager:
                 self.transient.pop(nid, None)
                 self._notify()
         return errors
+
+    def _skip_now(self, key: str, node: dict[str, Any], step: dict[str, Any], on: bool) -> bool:
+        """Re-check right before a step: things may have changed while earlier steps ran
+        (another group started, someone switched the device manually …)."""
+        if on:
+            return not self._needs_on(node)
+        if not step.get("force"):
+            others = [z for z in self.zones_active if z != key]
+            if node["id"] in graph.needs_of(self.config, others):
+                return True  # another group now needs it – don't cycle it off and on
+        return not self._needs_off(node)
 
     def _conditions_met(self, wait: dict[str, Any]) -> bool:
         results = []
