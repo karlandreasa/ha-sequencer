@@ -105,6 +105,10 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 - **Windows-avstängning** använder protokollet [MS-RSP], som Microsoft har publicerat som en Open Specification. Funktionen använder biblioteket **[Impacket](https://github.com/fortra/impacket)** ("This product includes software developed by SecureAuth Corporation"). Impacket ingår inte i det här repot. Home Assistant installerar det från PyPI först när funktionen används, och då gäller Impackets egen licens (en modifierad Apache Software License 1.1).
 - Bilderna på utrustning är egna, enkla SVG-ritningar.
 
+## Startsida och sidomeny
+
+Vid installationen kan du välja att göra Sekvensstyrning till startsida och dölja övriga sidor högst upp i sidomenyn (Översikt, Karta, Energi …). Det görs första gången varje användare öppnar Sekvensstyrning, och bara en gång. Sidor som du själv visar igen förblir synliga. Inställningar och Utvecklarverktyg döljs aldrig. Under **Inställningar** (kugghjulet uppe till höger i panelen) kan du göra det igen, välja *bara startsida* eller återställa sidomenyn som den var. Inställningen gäller per användare och följer med till alla enheter. Eftersom panelen kräver administratör påverkar det bara administratörer.
+
 ## Språk
 
 Panelen visas på svenska om ditt HA-språk är svenska, annars på engelska. Utvecklare: nya texter skrivs på svenska i koden med `T("…")` och får en engelsk översättning i `tools/i18n/en.json`. Kör `python3 tools/i18n/build.py` (och `tools/i18n/check_backend.py`), så förs översättningarna in och kontrolleras.

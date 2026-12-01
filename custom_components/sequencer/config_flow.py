@@ -1,9 +1,10 @@
-"""Config flow – just a single confirm step."""
+"""Config flow – a single step: optionally make Sequencer the start page."""
 
 from __future__ import annotations
 
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 
 from .const import DOMAIN
@@ -17,5 +18,11 @@ class SequencerConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         if user_input is not None:
-            return self.async_create_entry(title=tr(self.hass, "Sekvensstyrning"), data={})
-        return self.async_show_form(step_id="user")
+            return self.async_create_entry(
+                title=tr(self.hass, "Sekvensstyrning"),
+                data={"start_page": bool(user_input.get("start_page", True))},
+            )
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema({vol.Optional("start_page", default=True): bool}),
+        )

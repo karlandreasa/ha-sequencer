@@ -430,5 +430,18 @@
  "offline": "offline",
  "Offline: {0}": "Offline: {0}",
  "Kontrollera att den startat inom (s)": "Check that it started within (s)",
- "Sekvensen fortsätter direkt. Har den inte startat när tiden gått blir det ett fel (snabbt blinkande LED). Tomt = standard, 0 = ingen kontroll.": "The sequence continues straight away. If it has not started when the time is up, it counts as an error (fast blinking LED). Empty = default, 0 = no check."
+ "Sekvensen fortsätter direkt. Har den inte startat när tiden gått blir det ett fel (snabbt blinkande LED). Tomt = standard, 0 = ingen kontroll.": "The sequence continues straight away. If it has not started when the time is up, it counts as an error (fast blinking LED). Empty = default, 0 = no check.",
+ "Inställningar": "Settings",
+ "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
+ "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
+ "Sidomenyn är återställd.": "The sidebar has been restored.",
+ "Sequencer är din startsida.": "Sequencer is your start page.",
+ "Sequencer är inte din startsida.": "Sequencer is not your start page.",
+ "{0} sidor är dolda i sidomenyn.": "{0} pages are hidden in the sidebar.",
+ "Startsida och sidomeny": "Start page and sidebar",
+ "Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.": "Applies to your user and follows you to all your devices. Settings and Developer tools are never hidden.",
+ "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
+ "Bara startsida": "Start page only",
+ "Återställ som innan": "Restore as before",
+ "Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.": "You can also show or hide individual pages yourself: press and hold the title at the top of the sidebar."
 }

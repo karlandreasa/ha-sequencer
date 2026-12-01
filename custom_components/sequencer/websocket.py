@@ -259,7 +259,10 @@ def _manager(hass: HomeAssistant, connection, msg) -> SequencerManager | None:
 def ws_config(hass: HomeAssistant, connection, msg) -> None:
     if (m := _manager(hass, connection, msg)) is None:
         return
-    connection.send_result(msg["id"], {"config": m.config, "state": m.snapshot()})
+    connection.send_result(
+        msg["id"],
+        {"config": m.config, "state": m.snapshot(), "setup": {"start_page": getattr(m, "start_page", False)}},
+    )
 
 
 @websocket_api.require_admin

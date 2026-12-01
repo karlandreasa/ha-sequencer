@@ -3,7 +3,10 @@
     "step": {
       "user": {
         "title": "Sequencer",
-        "description": "Adds a 'Sequences' tab to the sidebar where you build start/stop sequences."
+        "description": "Adds a 'Sequences' tab to the sidebar where you build start/stop sequences. The start page setting is applied the first time each user opens Sequencer and can be undone under Settings (cog) in the panel.",
+        "data": {
+          "start_page": "Make Sequencer the start page and hide other pages in the sidebar"
+        }
       }
     },
     "abort": {

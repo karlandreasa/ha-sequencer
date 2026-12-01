@@ -32,6 +32,8 @@ type SequencerConfigEntry = ConfigEntry[SequencerManager]
 async def async_setup_entry(hass: HomeAssistant, entry: SequencerConfigEntry) -> bool:
     manager = SequencerManager(hass)
     await manager.async_load()
+    # Older installs have no choice stored: treat as "yes" (applied once per user, can be undone in the panel).
+    manager.start_page = entry.data.get("start_page", True)
     entry.runtime_data = manager
     hass.data[DOMAIN] = manager
 

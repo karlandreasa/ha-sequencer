@@ -1,6 +1,7 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
+const PANEL_PATH = "sequencer";
 const ALL = "__all__";
 const OFF = ["off", "unavailable", "unknown", "standby"];
 const NODE_W = 150;
@@ -102,6 +103,7 @@ const EN = /*EN_DICT*/{
  "Avbryt sekvensen": "Abort the sequence",
  "Avstängning": "Turning off",
  "Avstängning (allt):": "Turn-off order (everything):",
+ "Bara startsida": "Start page only",
  "Behåll": "Keep",
  "Behåll min version": "Keep my version",
  "Bekräftelse (s)": "Confirmation (s)",
@@ -147,6 +149,7 @@ const EN = /*EN_DICT*/{
  "En sekvens saknar namn.": "A sequence has no name.",
  "Enhet": "Device",
  "Enheten har inga knapphändelser. Prova Lyssna eller Entitet.": "The device has no button events. Try Listen or Entity.",
+ "Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.": "You can also show or hide individual pages yourself: press and hold the title at the top of the sidebar.",
  "Entitet": "Entity",
  "Entiteter": "Entities",
  "Entiteter som styrs": "Controlled entities",
@@ -170,7 +173,9 @@ const EN = /*EN_DICT*/{
  "Gruppen har ändrats": "The group has changed",
  "Gruppens utrustning →": "The group's equipment →",
  "Grupper": "Groups",
+ "Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.": "Applies to your user and follows you to all your devices. Settings and Developer tools are never hidden.",
  "Gör": "Do",
+ "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
  "Hämtar…": "Loading…",
  "Händelse": "Event",
  "Händelsedata som ska matcha (JSON)": "Event data to match (JSON)",
@@ -193,6 +198,7 @@ const EN = /*EN_DICT*/{
  "Ingen utrustning ännu.": "No equipment yet.",
  "Ingen åtgärd": "No action",
  "Ingår inte längre automatiskt: {0}": "No longer included automatically: {0}",
+ "Inställningar": "Settings",
  "Kan inte tolka \"{0}\" – skriv t.ex. 1=255, 2-4=50%": "Cannot parse \"{0}\" – write e.g. 1=255, 2-4=50%",
  "Kanal utanför 1–512 i \"{0}\"": "Channel outside 1–512 in \"{0}\"",
  "Kanaler och värden": "Channels and values",
@@ -212,6 +218,7 @@ const EN = /*EN_DICT*/{
  "Krav": "Require",
  "Kunde inte ladda: {0}": "Could not load: {0}",
  "Kunde inte spara: {0}": "Could not save: {0}",
+ "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
  "LED-entitet": "LED entity",
  "LED-entitet (light/switch)": "LED entity (light/switch)",
  "LED-entiteter": "LED entities",
@@ -284,6 +291,10 @@ const EN = /*EN_DICT*/{
  "Sekvenser": "Sequences",
  "Sekvensstyrning": "Sequencer",
  "Senast tryckt {0}": "Last pressed {0}",
+ "Sequencer är din startsida.": "Sequencer is your start page.",
+ "Sequencer är inte din startsida.": "Sequencer is not your start page.",
+ "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
+ "Sidomenyn är återställd.": "The sidebar has been restored.",
  "Skapa en grupp först.": "Create a group first.",
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
  "Slutsteg": "Amplifier",
@@ -306,6 +317,7 @@ const EN = /*EN_DICT*/{
  "Startas <b>efter</b> (och stängs av före):": "Starts <b>after</b> (and turns off before):",
  "Startas <b>före</b> (och stängs av efter):": "Starts <b>before</b> (and turns off after):",
  "Startordning (allt):": "Start order (everything):",
+ "Startsida och sidomeny": "Start page and sidebar",
  "Status-LED": "Status LED",
  "Status-LED (valfritt)": "Status LED (optional)",
  "Streamer / spelare": "Streamer / player",
@@ -449,6 +461,7 @@ const EN = /*EN_DICT*/{
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
  "{0} knappar": "{0} buttons",
  "{0} s sedan": "{0} s ago",
+ "{0} sidor är dolda i sidomenyn.": "{0} pages are hidden in the sidebar.",
  "{0} steg": "{0} steps",
  "{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.": "{0} is also controlled by {1}. Sequencer switches the LED on and off itself, so they may conflict – better choose another LED.",
  "{0} villkor": "{0} conditions",
@@ -465,6 +478,7 @@ const EN = /*EN_DICT*/{
  "Ändra": "Edit",
  "Ändringar börjar gälla när du sparar.": "Changes take effect when you save.",
  "Ångra": "Undo",
+ "Återställ som innan": "Restore as before",
  "Återställ till automatisk": "Reset to automatic",
  "Återställa till den automatiska sekvensen? Dina ändringar försvinner.": "Reset to the automatic sequence? Your changes will be lost.",
  "Öppna flödesschemat": "Open the flow chart",
@@ -658,6 +672,8 @@ const STYLE = `
   background:var(--app-header-background-color, var(--primary-color)); color:var(--app-header-text-color,#fff); font-size:20px; gap:8px; }
 .toolbar .title { flex:1; margin-left:8px; }
 .toolbar .ver { font-size:12px; opacity:.7; margin-right:4px; }
+.toolbar .tb-btn { background:none; border:0; color:inherit; cursor:pointer; padding:8px; border-radius:50%; display:flex; }
+.toolbar .tb-btn:hover, .toolbar .tb-btn.sel { background:rgba(255,255,255,.18); }
 .tabs { display:flex; gap:4px; padding:0 12px; overflow-x:auto; background:var(--app-header-background-color, var(--primary-color)); }
 .tab { color:var(--app-header-text-color,#fff); opacity:.75; background:none; border:none; border-bottom:3px solid transparent;
   border-radius:0; padding:10px 14px; font-size:14px; white-space:nowrap; cursor:pointer; }
@@ -919,7 +935,7 @@ class SequencerPanel extends HTMLElement {
   _build() {
     const root = this.shadowRoot;
     root.innerHTML = `<style>${STYLE}</style>
-      <div class="toolbar"><span id="menu"></span><div class="title">Sekvensstyrning</div><span class="ver" translate="no"></span></div>
+      <div class="toolbar"><span id="menu"></span><div class="title">Sekvensstyrning</div><span class="ver" translate="no"></span><button class="tb-btn" data-act="tab" data-tab="settings" id="settings-btn"><ha-icon icon="mdi:cog-outline"></ha-icon></button></div>
       <div class="tabs" id="tabs"></div>
       <div id="main"></div>
       <div class="savebar" id="savebar"></div>
@@ -963,7 +979,83 @@ class SequencerPanel extends HTMLElement {
       this._live = res.state;
       if (!this._dirty) this._resetDraft();
       this._render();
+      this._maybeApplyStartPage(res.setup);
     } catch (err) { this._toast(T("Kunde inte ladda: {0}", err.message || err), true); }
+  }
+
+  /* -------------------------------------------- start page & sidebar */
+  async _userData(key) {
+    try { return (await this._hass.callWS({ type: "frontend/get_user_data", key }))?.value || null; } catch (e) { return null; }
+  }
+  _setUserData(key, value) { return this._hass.callWS({ type: "frontend/set_user_data", key, value }); }
+
+  /** Sidebar panels to hide: everything at the top except Sequencer (settings, developer tools etc. stay). */
+  _panelsToHide() {
+    const keep = new Set([PANEL_PATH, "config", "developer-tools", "profile", "notifications"]);
+    return Object.entries(this._hass.panels || {}).filter(([k, p]) => p.title && !keep.has(k)).map(([k]) => k);
+  }
+
+  /** First time the panel is opened after installation (if chosen during setup). Only once per user. */
+  async _maybeApplyStartPage(setup) {
+    if (this._startChecked || !setup?.start_page) return;
+    this._startChecked = true;
+    const mine = await this._userData("sequencer");
+    if (mine?.applied) return;
+    await this._applyStartPage(true, true);
+  }
+
+  async _applyStartPage(start, hide) {
+    try {
+      const core = (await this._userData("core")) || {};
+      const sidebar = (await this._userData("sidebar")) || {};
+      const mine = (await this._userData("sequencer")) || {};
+      const prev = mine.prev || { default_panel: core.default_panel ?? null, hiddenPanels: sidebar.hiddenPanels || [], panelOrder: sidebar.panelOrder || [] };
+      if (start) await this._setUserData("core", { ...core, default_panel: PANEL_PATH });
+      if (hide) {
+        const order = [PANEL_PATH, ...(sidebar.panelOrder || []).filter((p) => p !== PANEL_PATH)];
+        await this._setUserData("sidebar", { ...sidebar, hiddenPanels: [...new Set([...(sidebar.hiddenPanels || []), ...this._panelsToHide()])].filter((p) => p !== PANEL_PATH), panelOrder: order });
+      }
+      await this._setUserData("sequencer", { ...mine, applied: true, prev });
+      this._toast(T("Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet)."));
+      if (this._tab === "settings") this._render();
+    } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", e.message || e), true); }
+  }
+
+  async _restoreStartPage() {
+    try {
+      const mine = (await this._userData("sequencer")) || {};
+      const prev = mine.prev || { default_panel: null, hiddenPanels: [], panelOrder: [] };
+      const core = (await this._userData("core")) || {};
+      const sidebar = (await this._userData("sidebar")) || {};
+      const newCore = { ...core, default_panel: prev.default_panel || undefined };
+      if (!prev.default_panel) delete newCore.default_panel;
+      await this._setUserData("core", newCore);
+      await this._setUserData("sidebar", { ...sidebar, hiddenPanels: prev.hiddenPanels || [], panelOrder: prev.panelOrder || [] });
+      await this._setUserData("sequencer", { applied: true, prev: null });
+      this._toast(T("Sidomenyn är återställd."));
+      this._render();
+    } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", e.message || e), true); }
+  }
+
+  _settingsTab() {
+    if (!this._startInfo) {
+      this._startInfo = "loading";
+      Promise.all([this._userData("core"), this._userData("sidebar")]).then(([core, sidebar]) => {
+        this._startInfo = { start: core?.default_panel === PANEL_PATH, hidden: (sidebar?.hiddenPanels || []).length };
+        this._render();
+      });
+    }
+    const info = this._startInfo === "loading" ? null : this._startInfo;
+    const status = !info ? T("Hämtar…") : `${info.start ? T("Sequencer är din startsida.") : T("Sequencer är inte din startsida.")} ${T("{0} sidor är dolda i sidomenyn.", info.hidden)}`;
+    return `<div class="content"><div class="card"><h2>${T("Startsida och sidomeny")}</h2>
+      <div class="hint">${T("Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.")}</div>
+      <p>${status}</p>
+      <div class="btns">
+        <button class="primary" data-act="start-apply">${T("Gör Sequencer till startsida och dölj övriga sidor")}</button>
+        <button data-act="start-only">${T("Bara startsida")}</button>
+        <button data-act="start-restore">${T("Återställ som innan")}</button>
+      </div>
+      <div class="hint" style="margin-top:12px">${T("Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.")}</div></div></div>`;
   }
 
   _onEvent(ev) {
@@ -1053,6 +1145,8 @@ class SequencerPanel extends HTMLElement {
     if (title) title.textContent = T("Sekvensstyrning");
     const ver = this.shadowRoot.querySelector(".toolbar .ver");
     if (ver) ver.textContent = `v${VERSION}`;
+    const sb = this.shadowRoot.getElementById("settings-btn");
+    if (sb) { sb.title = T("Inställningar"); sb.classList.toggle("sel", this._tab === "settings"); }
     const tabs = [["control", T("Styrning"), T("Styrning"), "mdi:play-circle-outline"], ["flow", T("Utrustning & regler"), T("Utrustning"), "mdi:sitemap-outline"],
       ["zones", T("Grupper"), T("Grupper"), "mdi:speaker-multiple"], ["seqs", T("Sekvenser"), T("Sekvenser"), "mdi:playlist-play"], ["remotes", T("Fjärrkontroller"), T("Fjärrar"), "mdi:remote"]];
     this.shadowRoot.getElementById("tabs").innerHTML = tabs
@@ -1065,7 +1159,7 @@ class SequencerPanel extends HTMLElement {
 
     if (this._tab !== "control" && !this._draft) this._resetDraft();
     if (this._tab !== "control") this._fillDatalistsOnce();
-    const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab() }[this._tab]();
+    const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab(), settings: () => this._settingsTab() }[this._tab]();
     this._main.innerHTML = html;
     this.toggleAttribute("sheet", !!this._main.querySelector(".sheet"));
 
@@ -2096,7 +2190,10 @@ class SequencerPanel extends HTMLElement {
     const act = btn.dataset.act;
     const d = this._draft;
     switch (act) {
-      case "tab": this._tab = btn.dataset.tab; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
+      case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
+      case "start-only": this._startInfo = null; this._applyStartPage(true, false); return;
+      case "start-restore": this._startInfo = null; this._restoreStartPage(); return;
+      case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") this._startInfo = null; this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
       case "zone":
         try { await this._hass.callWS({ type: "sequencer/zone", zone_id: btn.dataset.id, action: btn.dataset.action }); }
         catch (e) { this._toast(e.message || String(e), true); }

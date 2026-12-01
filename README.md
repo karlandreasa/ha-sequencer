@@ -96,6 +96,10 @@ A remote controls one group or sequence and can have any number of buttons. Each
 
 Sequences from version 1 are converted to equipment and groups automatically.
 
+## Start page and sidebar
+
+During installation you can choose to make Sequencer the start page and hide the other pages at the top of the sidebar (Overview, Map, Energy …). It is applied the first time each user opens Sequencer, and only once – pages you show again yourself stay visible. Settings and Developer tools are never hidden. Under **Settings** (the cog at the top right of the panel) you can apply it again, choose *start page only*, or restore the sidebar as it was. It is a per-user setting that follows the user to all devices. Since the panel requires an administrator, it only affects admin users.
+
 ## Language
 
 The panel is shown in Swedish if your HA language is Swedish, otherwise in English. Developers: new texts are written in Swedish in the code with `T("…")` and get an English translation in `tools/i18n/en.json`. Run `python3 tools/i18n/build.py` (and `tools/i18n/check_backend.py`) to inject and check the translations.

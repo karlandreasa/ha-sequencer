@@ -3,7 +3,10 @@
     "step": {
       "user": {
         "title": "Sekvensstyrning",
-        "description": "Lägger till fliken 'Sekvenser' i sidomenyn där du bygger start- och stoppsekvenser."
+        "description": "Lägger till fliken 'Sekvenser' i sidomenyn där du bygger start- och stoppsekvenser. Startsidan ställs in första gången varje användare öppnar Sekvensstyrning och kan ångras under Inställningar (kugghjulet) i panelen.",
+        "data": {
+          "start_page": "Gör Sekvensstyrning till startsida och dölj övriga sidor i sidomenyn"
+        }
       }
     },
     "abort": {
