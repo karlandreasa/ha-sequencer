@@ -211,6 +211,10 @@ class SequencerManager:
         st = self.hass.states.get(entity_id)
         return st is None or st.state in OFF_STATES
 
+    def _maybe_on(self, entity_id: str) -> bool:
+        st = self.hass.states.get(entity_id)
+        return st is not None and st.state not in ("off", "standby")
+
     @staticmethod
     def _entity_based(node: dict[str, Any]) -> bool:
         """Running state is read from the entities (switches, lights, a ping sensor for WoL …)."""
@@ -227,7 +231,8 @@ class SequencerManager:
         if (node.get("off") or {}).get("action", "turn_off") == "none":
             return False
         if self._entity_based(node):
-            return any(not self._is_off(e) for e in node["entities"])
+            # Offline/unknown counts as "maybe on": sending off does no harm.
+            return any(self._maybe_on(e) for e in node["entities"])
         return self.tracked.get(node["id"], False)
 
     # ============================================================== execution
