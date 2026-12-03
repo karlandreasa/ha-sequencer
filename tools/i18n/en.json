@@ -452,5 +452,6 @@
  "Standardikon": "Default icon",
  " – gruppen eller reglerna har ändrats efter att du ändrade sekvensen": " – the group or the rules have changed after you edited the sequence",
  "sekvensen är ändrad för hand": "the sequence has been edited by hand",
- "ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen": "edited by hand, but the group or the rules have changed since – check the sequence"
+ "ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen": "edited by hand, but the group or the rules have changed since – check the sequence",
+ "Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång.": "Blinks slowly while the sequence runs and stays lit as long as the group is on. After a successful turn-off as chosen above. Blinks fast on errors until the group runs again. If several groups share an LED, it stays lit as long as any of them is on."
 }

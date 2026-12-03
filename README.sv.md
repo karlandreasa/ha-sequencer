@@ -73,8 +73,9 @@ Det finns bilder för bland annat mixer, slutsteg, DSP, högtalare, ljusbord, st
 Välj en eller flera light- eller switch-entiteter, t.ex. GPIO-LED:er. Alla visar samma status:
 
 - **Långsam blinkning** medan sekvensen körs.
-- **Fast sken** efter lyckad start, i 30 min (går att ändra). Efter lyckad avstängning: släcks direkt som standard (eller kort bekräftelse i valfritt antal sekunder, eller *lika länge som efter start*).
-- Byter eller tar du bort en grupps LED släcks den gamla, och den nya visar aktuell status direkt. När HA startar släcks LED:er för grupper som inte är igång.
+- **Fast sken** så länge gruppen är igång. Efter lyckad avstängning: släcks direkt som standard, eller kort bekräftelse i valfritt antal sekunder.
+- **Delad LED:** använder flera grupper samma LED lyser den så länge någon av dem är igång. I övrigt gäller det senaste som hänt, t.ex. blinkar den när en grupp startar även om en annan redan är igång.
+- Byter eller tar du bort en grupps LED släcks den gamla, och den nya visar aktuell status direkt. När HA startar tänds LED:er för grupper som är igång och övriga släcks.
 - **Snabb blinkning** vid fel. Fortsätter tills gruppen körs igen.
 
 ## Fjärrkontroller
