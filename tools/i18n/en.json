@@ -529,5 +529,9 @@
  "Du har osparade ändringar som försvinner. Fortsätta?": "You have unsaved changes that will be lost. Continue?",
  "Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia.": "Restore this backup? Your current settings are saved as a new backup first.",
  "Säkerhetskopian är återställd.": "The backup has been restored.",
- "säkert läge": "safe mode"
+ "säkert läge": "safe mode",
+ "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
+ "<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "<b>There is an update for Sequencer</b> ({0}). It may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
+ "Kommer det en uppdatering av Sequencer kan den ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "If an update for Sequencer comes out, it may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
+ "Ladda ned felrapport": "Download debug report"
 }

@@ -173,10 +173,12 @@ class SequencerManager:
                 await self.safety.async_store_safe_backup(raw, tr(self.hass, "Inställningarna som Sequencer inte kunde starta med"))
             info = self.safety.info() or {}
             if self.reports is not None:
-                self.reports.create(
+                report = self.reports.create(
                     tr(self.hass, "Säkert läge: Sequencer kunde inte starta {n} gånger i rad med dina inställningar", n=info.get("attempts") or "?"),
                     source="safe",
                 )
+                self.safety.boot["safe_report"] = report["id"]
+                await self.safety.async_save_boot()
         _LOGGER.warning("Sequencer started in SAFE MODE with empty settings")
 
     @callback

@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.13.0";
+const VERSION = "0.13.1";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -96,8 +96,10 @@ const EN = /*EN_DICT*/{
  "<b>Anpassad för hand.</b> Uppdateras inte längre automatiskt.": "<b>Customised by hand.</b> No longer updated automatically.",
  "<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.": "<b>Automatic.</b> Built from the rules and the group's equipment and updates itself. If you change anything below it becomes customised.",
  "<b>Automatisk</b> – byggs av reglerna": "<b>Automatic</b> – built from the rules",
+ "<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "<b>There is an update for Sequencer</b> ({0}). It may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
  "<b>Gruppen eller reglerna har ändrats</b> sedan du anpassade sekvensen.": "<b>The group or the rules have changed</b> since you customised the sequence.",
  "<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.": "<b>What does this mean?</b> If Sequencer works now, something in your settings is probably causing the problem. Had Sequencer not been able to start even now, the fault would be in Sequencer itself.",
+ "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
  "<b>stängs alltid av</b>": "<b>always turned off</b>",
  "<b>{0}</b> startas före <b>{1}</b> och stängs av efter": "<b>{0}</b> starts before <b>{1}</b> and turns off after",
  "= värde": "= value",
@@ -251,6 +253,7 @@ const EN = /*EN_DICT*/{
  "Knapp / händelse": "Button / event",
  "Knappar": "Buttons",
  "Kom igång": "Get started",
+ "Kommer det en uppdatering av Sequencer kan den ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "If an update for Sequencer comes out, it may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
  "Konfigurationen ändrades någon annanstans. Spara skriver över den.": "The configuration was changed elsewhere. Saving will overwrite it.",
  "Kontrollera att den startat inom (s)": "Check that it started within (s)",
  "Kopiera": "Copy",
@@ -272,6 +275,7 @@ const EN = /*EN_DICT*/{
  "Ladda ned": "Download",
  "Ladda ned (.txt)": "Download (.txt)",
  "Ladda ned (.zip)": "Download (.zip)",
+ "Ladda ned felrapport": "Download debug report",
  "Ladda ned mina inställningar": "Download my settings",
  "Ladda ned nuvarande inställningar": "Download current settings",
  "Ljus": "Light",
@@ -818,6 +822,7 @@ const STYLE = `
 pre.report { max-height:50vh; overflow:auto; font-size:11px; line-height:1.35; background:var(--secondary-background-color,#f5f5f5); padding:8px 10px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-word; }
 .safe-banner { border:2px solid var(--err); background:color-mix(in srgb, var(--err) 6%, var(--card-background-color,#fff)); }
 .safe-banner h2 { color:var(--err); }
+.safe-banner .update-note { background:color-mix(in srgb, var(--ok) 12%, transparent); border:1px solid var(--ok); border-radius:8px; padding:8px 10px; }
 .safe-banner code { font-size:12px; word-break:break-word; }
 .icon-btn { display:flex; align-items:center; gap:4px; padding:6px 10px; min-height:38px; }
 .icon-btn.sel { border-color:var(--primary-color); }
@@ -1238,15 +1243,22 @@ class SequencerPanel extends HTMLElement {
   _safeBanner() {
     const s = this._safe;
     if (!s) return "";
+    // Is there an update for Sequencer (Marketplace / HACS update entity)?
+    const updEnt = Object.entries(this._hass.states || {}).find(([id, st]) => id.startsWith("update.") && st?.state === "on"
+      && (/sequencer/i.test(id) || /sequencer|sekvens/i.test(st.attributes?.title || st.attributes?.friendly_name || "")));
+    const upd = updEnt ? `v${updEnt[1].attributes?.latest_version || "?"}` : "";
     const when = s.since ? new Date(s.since * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" }) : "";
     return `<div class="content" style="padding-bottom:0"><div class="card safe-banner">
       <h2>⚠ ${T("Säkert läge – Sequencer har startat utan dina inställningar")}</h2>
       <p>${T("Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.", s.attempts || "?", esc(when))}</p>
-      <p>${T("<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.")}</p>
+      <p>${T("<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.")}</p>
+      ${upd ? `<p class="update-note">⬆ ${T("<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.", esc(upd))}</p>`
+        : `<p>${T("Kommer det en uppdatering av Sequencer kan den ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.")}</p>`}
       ${s.reason ? `<p class="hint">${T("Senaste felet:")} <code>${esc(s.reason)}</code></p>` : ""}
       <div class="btns">
         <button class="primary" data-act="safe-retry">${T("Försök igen med mina inställningar")}</button>
         ${s.backup_id ? `<button data-act="backup-dl" data-id="${esc(s.backup_id)}">⬇ ${T("Ladda ned mina inställningar")}</button>` : ""}
+        ${s.report_id ? `<button data-act="report-dl-id" data-id="${esc(s.report_id)}">⬇ ${T("Ladda ned felrapport")}</button>` : ""}
         <button data-act="tab" data-tab="settings">${T("Visa felrapport")}</button>
         <button data-act="safe-keep">${T("Fortsätt utan mina inställningar")}</button>
       </div>
@@ -2608,6 +2620,10 @@ class SequencerPanel extends HTMLElement {
       case "settings-import": { const inp = this.shadowRoot.getElementById("settings-file"); inp.value = ""; inp.click(); return; }
       case "report-open": this._openReport(btn.closest("[data-rid]").dataset.rid); return;
       case "report-dl": if (this._reportOpen) this._downloadReport(this._reportOpen); return;
+      case "report-dl-id":
+        this._hass.callWS({ type: "sequencer/reports/get", id: btn.dataset.id })
+          .then((r) => this._downloadReport(r)).catch((e) => this._toast(e.message || String(e), true));
+        return;
       case "report-dl-row":
         this._hass.callWS({ type: "sequencer/reports/get", id: btn.closest("[data-rid]").dataset.rid })
           .then((r) => this._downloadReport(r)).catch((e) => this._toast(e.message || String(e), true));

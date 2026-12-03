@@ -91,6 +91,9 @@ class Safety:
             self.boot.pop("last_error", None)
             await self._boot.async_save(self.boot)
 
+    async def async_save_boot(self) -> None:
+        await self._boot.async_save(self.boot)
+
     async def async_leave_safe_mode(self) -> None:
         self.boot = {"unfinished": 0}
         await self._boot.async_save(self.boot)
@@ -103,6 +106,7 @@ class Safety:
             "attempts": self.boot.get("safe_attempts"),
             "reason": self.boot.get("safe_reason"),
             "backup_id": self.boot.get("safe_backup"),
+            "report_id": self.boot.get("safe_report"),
         }
 
     # ------------------------------------------------------------- backups
