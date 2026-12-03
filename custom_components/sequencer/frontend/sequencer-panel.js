@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.13.2";
+const VERSION = "0.13.3";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
