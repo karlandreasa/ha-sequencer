@@ -112,7 +112,7 @@ Vid installationen kan du välja att göra Sekvensstyrning till startsida och d�
 
 ## Språk
 
-Panelen visas på svenska om ditt HA-språk är svenska, annars på engelska. Utvecklare: nya texter skrivs på svenska i koden med `T("…")` och får en engelsk översättning i `tools/i18n/en.json`. Kör `python3 tools/i18n/build.py` (och `tools/i18n/check_backend.py`), så förs översättningarna in och kontrolleras.
+Panelen visas på svenska om ditt HA-språk är svenska, annars på engelska. Varje användare kan välja svenska eller engelska under **Inställningar** (kugghjulet) – felmeddelanden från Home Assistant följer fortfarande HA:s språk. Utvecklare: nya texter skrivs på svenska i koden med `T("…")` och får en engelsk översättning i `tools/i18n/en.json`. Kör `python3 tools/i18n/build.py` (och `tools/i18n/check_backend.py`), så förs översättningarna in och kontrolleras.
 
 ## Licens
 

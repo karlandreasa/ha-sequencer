@@ -103,7 +103,7 @@ During installation you can choose to make Sequencer the start page and hide the
 
 ## Language
 
-The panel is shown in Swedish if your HA language is Swedish, otherwise in English. Developers: new texts are written in Swedish in the code with `T("…")` and get an English translation in `tools/i18n/en.json`. Run `python3 tools/i18n/build.py` (and `tools/i18n/check_backend.py`) to inject and check the translations.
+The panel is shown in Swedish if your HA language is Swedish, otherwise in English. Each user can choose Swedish or English under **Settings** (the cog) – error messages from Home Assistant still follow HA's language. Developers: new texts are written in Swedish in the code with `T("…")` and get an English translation in `tools/i18n/en.json`. Run `python3 tools/i18n/build.py` (and `tools/i18n/check_backend.py`) to inject and check the translations.
 
 ## Third party and acknowledgements
 

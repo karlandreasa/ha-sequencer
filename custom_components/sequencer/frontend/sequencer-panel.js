@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.10";
+const VERSION = "0.8.0";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -197,6 +197,7 @@ const EN = /*EN_DICT*/{
  "Gruppens utrustning →": "The group's equipment →",
  "Grupper": "Groups",
  "Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.": "Applies to your user and follows you to all your devices. Settings and Developer tools are never hidden.",
+ "Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.": "Applies to the panel for your user. Error messages from Home Assistant follow HA's language.",
  "Gör": "Do",
  "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
  "Hjälp": "Help",
@@ -331,8 +332,10 @@ const EN = /*EN_DICT*/{
  "Slå på entiteterna": "Turn on the entities",
  "Slå på nu": "Turn on now",
  "Snabbt 1 s": "Fast 1 s",
+ "Som Home Assistant": "Same as Home Assistant",
  "Spara": "Save",
  "Sparat ✓": "Saved ✓",
+ "Språk": "Language",
  "Standardikon": "Default icon",
  "Start": "Start",
  "Start:": "Start:",
@@ -539,7 +542,10 @@ function T(sv, ...args) {
   if (args.length) s = s.replace(/\{(\d+)\}/g, (m, i) => (args[i] ?? ""));
   return s;
 }
+/** Per-user choice in Sequencer's settings ("sv" | "en"), or null = follow Home Assistant. */
+let LANG_CHOICE = null;
 function langFromHass(hass) {
+  if (LANG_CHOICE) return LANG_CHOICE;
   const l = String(hass?.locale?.language || hass?.language || "en").toLowerCase();
   return l.startsWith("sv") ? "sv" : "en";
 }
@@ -1042,6 +1048,7 @@ class SequencerPanel extends HTMLElement {
       this._live = res.state;
       if (!this._dirty) this._resetDraft();
       this._render();
+      this._loadLangChoice();
       this._maybeApplyStartPage(res.setup);
     } catch (err) { this._toast(T("Kunde inte ladda: {0}", err.message || err), true); }
   }
@@ -1059,6 +1066,31 @@ class SequencerPanel extends HTMLElement {
   }
 
   /** First time the panel is opened after installation (if chosen during setup). Only once per user. */
+  async _loadLangChoice() {
+    if (this._langLoaded) return;
+    this._langLoaded = true;
+    const mine = await this._userData("sequencer");
+    this._setLang(mine?.lang || null);
+  }
+
+  _setLang(choice) {
+    LANG_CHOICE = choice === "sv" || choice === "en" ? choice : null;
+    const lang = langFromHass(this._hass);
+    const changed = lang !== LANG;
+    LANG = lang;
+    this.setAttribute("lang", LANG);
+    if (changed) this._render();
+  }
+
+  async _saveLangChoice(choice) {
+    this._setLang(choice);
+    try {
+      const mine = (await this._userData("sequencer")) || {};
+      await this._setUserData("sequencer", { ...mine, lang: LANG_CHOICE });
+    } catch (e) { this._toast(e.message || String(e), true); }
+    this._render();
+  }
+
   async _maybeApplyStartPage(setup) {
     if (this._startChecked || !setup?.start_page) return;
     this._startChecked = true;
@@ -1110,7 +1142,12 @@ class SequencerPanel extends HTMLElement {
     }
     const info = this._startInfo === "loading" ? null : this._startInfo;
     const status = !info ? T("Hämtar…") : `${info.start ? T("Sequencer är din startsida.") : T("Sequencer är inte din startsida.")} ${T("{0} sidor är dolda i sidomenyn.", info.hidden)}`;
-    return `<div class="content"><div class="card"><h2>${T("Startsida och sidomeny")}</h2>
+    const lc = LANG_CHOICE || "auto";
+    const langCard = `<div class="card"><h2>${T("Språk")} <span class="hint" style="font-weight:400">· Language</span></h2>
+      <div class="seg" style="margin-top:0">${[["auto", T("Som Home Assistant")], ["sv", "Svenska"], ["en", "English"]].map(([k, l]) =>
+        `<button class="${lc === k ? "sel" : ""}" data-act="set-lang" data-lang="${k}">${l}</button>`).join("")}</div>
+      <div class="hint" style="margin-top:8px">${T("Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.")}</div></div>`;
+    return `<div class="content">${langCard}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
       <div class="hint">${T("Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.")}</div>
       <p>${status}</p>
       <div class="btns">
@@ -2294,6 +2331,7 @@ class SequencerPanel extends HTMLElement {
     const act = btn.dataset.act;
     const d = this._draft;
     switch (act) {
+      case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
       case "start-only": this._startInfo = null; this._applyStartPage(true, false); return;
       case "start-restore": this._startInfo = null; this._restoreStartPage(); return;
