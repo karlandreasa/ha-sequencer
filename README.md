@@ -86,6 +86,8 @@ A remote controls one group or sequence and can have any number of buttons. Each
 - **Device:** choose device and button, just like in HA's automation editor.
 - **Entity** or **Event:** manual modes for advanced cases.
 
+**Build your own:** [`firmware/zb-remote`](firmware/zb-remote/README.md) is firmware for a DIY Zigbee remote on an ESP32-H2. It has 1–4 buttons (short, double and long press) and up to 8 status LEDs.
+
 ## In Home Assistant
 
 - `switch.<group>`: on starts the group, off turns it off. Attributes show status, current step, what it is waiting for and any errors. Created for both groups and own sequences.

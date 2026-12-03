@@ -86,6 +86,8 @@ En fjärrkontroll styr en grupp eller sekvens och kan ha hur många knappar som 
 - **Enhet:** välj enhet och knapp, på samma sätt som i HA:s automationsredigerare.
 - **Entitet** eller **Händelse:** manuellt läge för avancerade fall.
 
+**Bygg en egen:** [`firmware/zb-remote`](firmware/zb-remote/README.sv.md) är firmware för en hemmabyggd Zigbee-fjärrkontroll på ESP32-H2. Den har 1–4 knappar (kort, dubbel och långt tryck) och upp till 8 status-LED:ar.
+
 ## I Home Assistant
 
 - `switch.<grupp>`: på startar gruppen och av stänger den. Attributen visar status, aktuellt steg, vad den väntar på och eventuella fel.
