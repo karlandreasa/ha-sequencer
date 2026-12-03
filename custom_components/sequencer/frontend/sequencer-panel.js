@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.1";
+const VERSION = "0.7.2";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -483,6 +483,7 @@ const EN = /*EN_DICT*/{
  "väntar på {0}": "waiting for {0}",
  "växla": "toggle",
  "{0} används också av gruppen {1}.": "{0} is also used by the group {1}.",
+ "{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.": "{0} is already used by {1}. The LED is then shared: it stays lit as long as any of the groups is on, and errors are shown first.",
  "{0} enheter": "{0} units",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
  "{0} knappar": "{0} buttons",
@@ -1672,7 +1673,7 @@ class SequencerPanel extends HTMLElement {
     const msgs = [];
     for (const e of z.leds || []) {
       const others = this._draft.zones.filter((o) => o.id !== z.id && (o.leds || []).includes(e)).map((o) => o.name);
-      if (others.length) msgs.push(T("{0} används också av gruppen {1}.", esc(this._friendly(e)), esc(others.join(", "))));
+      if (others.length) msgs.push(T("{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.", esc(this._friendly(e)), `<b>${esc(others.join(", "))}</b>`));
       const rel = this._related[e];
       if (rel === undefined) {
         this._related[e] = null;
