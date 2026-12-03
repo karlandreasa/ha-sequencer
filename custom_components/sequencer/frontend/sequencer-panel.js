@@ -83,6 +83,7 @@ const EN = /*EN_DICT*/{
  "+ Ny grupp": "+ New group",
  "+ Villkor": "+ Condition",
  "1 knapp": "1 button",
+ "1 sida är dold i sidomenyn.": "1 page is hidden in the sidebar.",
  "1. Kontot ska vara administratör på datorn.": "1. The account must be an administrator on the PC.",
  "2. Tillåt <i>Fil- och skrivardelning</i> i Windows-brandväggen (port 445).": "2. Allow <i>File and Printer Sharing</i> in Windows Firewall (port 445).",
  "3. För ett <b>lokalt</b> konto (inte domän/Microsoft-konto): kör som admin": "3. For a <b>local</b> account (not domain/Microsoft account): run as admin",
@@ -1499,7 +1500,7 @@ class SequencerPanel extends HTMLElement {
       });
     }
     const info = this._startInfo === "loading" ? null : this._startInfo;
-    const status = !info ? T("Hämtar…") : `${info.start ? T("Sequencer är din startsida.") : T("Sequencer är inte din startsida.")} ${T("{0} sidor är dolda i sidomenyn.", info.hidden)}`;
+    const status = !info ? T("Hämtar…") : `${info.start ? T("Sequencer är din startsida.") : T("Sequencer är inte din startsida.")} ${(info.hidden === 1 ? T("1 sida är dold i sidomenyn.") : T("{0} sidor är dolda i sidomenyn.", info.hidden))}`;
     const lc = LANG_CHOICE || "auto";
     const langCard = `<div class="card"><h2>${T("Språk")} <span class="hint" style="font-weight:400">· Language</span></h2>
       <div class="seg" style="margin-top:0">${[["auto", T("Som Home Assistant")], ["sv", "Svenska"], ["en", "English"]].map(([k, l]) =>

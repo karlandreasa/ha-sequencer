@@ -552,5 +552,6 @@
  "Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.": "Restoring is done on HA's own backup page – there you choose what to restore and enter the encryption key. HA restarts afterwards.",
  "Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden.": "Create a backup of the whole of Home Assistant now? It can take a few minutes; HA works as usual meanwhile.",
  "Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar.": "The backup has started. You will see it under Restore / show all when it is done.",
- "Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.": "Could not create the backup: {0}. Set up automatic backups in HA first."
+ "Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.": "Could not create the backup: {0}. Set up automatic backups in HA first.",
+ "1 sida är dold i sidomenyn.": "1 page is hidden in the sidebar."
 }
