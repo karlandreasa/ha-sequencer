@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.11.0";
+const VERSION = "0.11.1";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -361,6 +361,7 @@ const EN = /*EN_DICT*/{
  "Startordning (allt):": "Start order (everything):",
  "Startsida och sidomeny": "Start page and sidebar",
  "Status": "Status",
+ "Status och konfiguration (rådata)": "State and configuration (raw data)",
  "Status-LED": "Status LED",
  "Status-LED (valfritt)": "Status LED (optional)",
  "Streamer / spelare": "Streamer / player",
@@ -415,6 +416,7 @@ const EN = /*EN_DICT*/{
  "Tvinga stängning av öppna program": "Force-close open programs",
  "Tänd / dimma ljus": "Light up / dim",
  "Universum": "Universe",
+ "Uppsättning": "Setup",
  "Utrustning": "Equipment",
  "Utrustning & regler": "Equipment & rules",
  "Utrustning som en annan grupp eller sekvens fortfarande använder hoppas över – om du inte kryssar i ”stäng alltid av”.": "Equipment still used by another group or sequence is skipped – unless you tick ”always turn off”.",
@@ -1167,11 +1169,13 @@ class SequencerPanel extends HTMLElement {
     const lines = [`Sequencer – ${T("felrapport")}`, `${T("Orsak")}: ${r.reason}`, `${T("Tid")}: ${ts(r.time)}`,
       `Sequencer ${r.version} · Home Assistant ${r.ha_version} · ${r.language}`, `${T("Källa")}: ${({ setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand") })[r.source] || r.source}`, ""];
     if (r.traceback) lines.push(`== Traceback ==`, r.traceback, "");
+    if (r.state?.setup_text) lines.push(`== ${T("Uppsättning")} ==`, r.state.setup_text, "");
     lines.push(`== ${T("Händelser")} (${r.journal.length}) ==`);
     for (const e of r.journal) lines.push(`${ts(e.t)}  ${(e.kind || "").padEnd(8)} ${e.msg}`);
     lines.push("", `== ${T("Logg")} (${r.log.length}) ==`);
     for (const e of r.log) { lines.push(`${ts(e.t)}  ${e.level.padEnd(8)} ${e.logger}: ${e.msg}`); if (e.exc) lines.push(e.exc); }
-    lines.push("", `== ${T("Status")} ==`, JSON.stringify(r.state, null, 2));
+    const { setup_text, ...raw } = r.state || {};
+    lines.push("", `== ${T("Status och konfiguration (rådata)")} ==`, JSON.stringify(raw, null, 2));
     return lines.join("\n");
   }
 
@@ -1200,6 +1204,7 @@ class SequencerPanel extends HTMLElement {
     const rows = list.map((r) => `<div class="step" data-rid="${esc(r.id)}">
         <span class="t"><b>${esc(r.reason)}</b><small>${ts(r.time)} · ${esc(src[r.source] || r.source)} · v${esc(r.version)}</small></span>
         <button class="small ${this._reportOpen?.id === r.id ? "primary" : ""}" data-act="report-open">${this._reportOpen?.id === r.id ? T("Dölj") : T("Visa")}</button>
+        <button class="small" data-act="report-dl-row" title="${T("Ladda ned (.txt)")}">⬇ .txt</button>
         <button class="icon" data-act="report-del" title="${T("Ta bort")}">✕</button></div>
       ${this._reportOpen?.id === r.id ? `<div class="step" style="display:block"><div class="btns" style="margin:0 0 6px"><button class="small" data-act="report-dl">${T("Ladda ned (.txt)")}</button><button class="small" data-act="report-copy">${T("Kopiera")}</button></div>
         <pre class="report">${esc(this._reportText(this._reportOpen))}</pre></div>` : ""}`).join("");
@@ -2413,6 +2418,10 @@ class SequencerPanel extends HTMLElement {
     switch (act) {
       case "report-open": this._openReport(btn.closest("[data-rid]").dataset.rid); return;
       case "report-dl": if (this._reportOpen) this._downloadReport(this._reportOpen); return;
+      case "report-dl-row":
+        this._hass.callWS({ type: "sequencer/reports/get", id: btn.closest("[data-rid]").dataset.rid })
+          .then((r) => this._downloadReport(r)).catch((e) => this._toast(e.message || String(e), true));
+        return;
       case "report-copy": if (this._reportOpen) navigator.clipboard?.writeText(this._reportText(this._reportOpen)).then(() => this._toast(T("Kopierat"))); return;
       case "report-del": {
         const id = btn.closest("[data-rid]").dataset.rid;

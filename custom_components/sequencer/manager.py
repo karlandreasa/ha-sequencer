@@ -222,13 +222,85 @@ class SequencerManager:
         nodes = graph.node_map(self.config)
         entities = {e: (st.state if (st := self.hass.states.get(e)) else None)
                     for n in nodes.values() for e in n.get("entities", [])}
+        safe_cfg = redact(deepcopy(self.config))
         return {
+            "setup_text": self._setup_text(safe_cfg),
             "snapshot": deepcopy(self.snapshot()),
             "entity_states": entities,
             "started": self._started,
             "running_tasks": [k for k, t in self._tasks.items() if not t.done()],
-            "config": redact(deepcopy(self.config)),
+            "config": safe_cfg,
         }
+
+    def _setup_text(self, cfg: dict[str, Any]) -> str:
+        """The whole setup as readable text, for debug reports."""
+        t = partial(tr, self.hass)
+        nodes = graph.node_map(cfg)
+        name = lambda nid: (nodes.get(nid) or {}).get("name") or nid  # noqa: E731
+        zname = lambda zid: next((z["name"] for z in cfg["zones"] if z["id"] == zid), t("Alla grupper") if zid == ALL_ZONES else zid)  # noqa: E731
+
+        def spec(sp: dict[str, Any] | None) -> str:
+            sp = dict(sp or {})
+            act = sp.pop("action", "-")
+            rest = ", ".join(f"{k}={v}" for k, v in sp.items() if v not in (None, "", [], {}))
+            return f"{act}" + (f" ({rest})" if rest else "")
+
+        def wait(w: Any) -> str:
+            return f" · {t('vänta')}: {w}" if w else ""
+
+        def step(s: dict[str, Any]) -> str:
+            if graph.is_moment(s):
+                ents = ", ".join(s.get("entities") or [])
+                return f"[{t('moment')}] {s.get('name') or ''} {spec(s.get('spec'))}{(' → ' + ents) if ents else ''}" + (
+                    f" · {s['delay']} s" if s.get("delay") else "") + wait(s.get("wait"))
+            return name(s.get("node")) + (f" ({t('stängs alltid av')})" if s.get("force") else "")
+
+        out: list[str] = []
+        out.append(f"{t('UTRUSTNING')} ({len(cfg['nodes'])})")
+        for nid in graph.order(cfg):
+            n = nodes[nid]
+            ents = ", ".join(f"{e} [{(st.state if (st := self.hass.states.get(e)) else '?')}]" for e in n.get("entities", [])) or "-"
+            out.append(f"- {n.get('name') or nid}  ({t('prioritet')}: {n.get('rank') or 'normal'})")
+            out.append(f"    {t('entiteter')}: {ents}")
+            out.append(f"    {t('på')}: {spec(n.get('on'))} · {t('fördröjning')} {n.get('delay_on', 0)} s{wait(n.get('wait_on'))}"
+                       + (f" · {t('kontroll')} {n['verify_on']} s" if n.get("verify_on") is not None else ""))
+            out.append(f"    {t('av')}: {spec(n.get('off'))} · {t('fördröjning')} {n.get('delay_off', 0)} s{wait(n.get('wait_off'))}")
+        out.append("")
+        out.append(f"{t('PILAR')} ({len(cfg.get('edges', []))}) – {t('före vid start, efter vid avstängning')}")
+        for e in cfg.get("edges", []):
+            out.append(f"- {name(e['from'])} → {name(e['to'])}")
+        for standalone in (False, True):
+            zones = [z for z in cfg["zones"] if bool(z.get("standalone")) == standalone]
+            out.append("")
+            out.append(f"{t('EGNA SEKVENSER') if standalone else t('GRUPPER')} ({len(zones)})")
+            for z in zones:
+                zid = z["id"]
+                state = t("igång") if zid in self.zones_active else t("av")
+                kind = t("anpassad för hand") if z.get("custom") else t("automatisk")
+                out.append(f"- {z['name']}  [{state}] · {t('sekvens')}: {kind}")
+                if not standalone:
+                    chosen = [name(n) for n in z.get("nodes", [])]
+                    auto = [name(n) for n in graph.zone_needs(cfg, zid) if n not in z.get("nodes", [])]
+                    out.append(f"    {t('vald utrustning')}: {', '.join(chosen) or '-'}" + (f" · {t('automatiskt')}: {', '.join(auto)}" if auto else ""))
+                leds = ", ".join(zone_leds(z))
+                if leds:
+                    after = z.get("led_after_stop") or "direct"
+                    out.append(f"    LED: {leds} · {t('efter avstängning')}: {after}" + (f" ({z.get('led_confirm_seconds', LED_CONFIRM_SECONDS)} s)" if after != "direct" else ""))
+                out.append(f"    {t('start')}: " + " → ".join(step(s) for s in graph.start_steps(cfg, zid)))
+                out.append(f"    {t('stopp')}: " + " → ".join(step(s) for s in graph.stop_steps(cfg, zid, [])))
+        remotes = cfg.get("remotes", [])
+        out.append("")
+        out.append(f"{t('FJÄRRKONTROLLER')} ({len(remotes)})")
+        for r in remotes:
+            out.append(f"- {r.get('name') or r['id']} → {zname(r.get('target'))}" + ("" if r.get("enabled", True) else f" ({t('avstängd')})"))
+            for b in r.get("buttons", []):
+                trig = b.get("trigger") or {}
+                desc = ", ".join(f"{k}={v}" for k, v in trig.items() if k not in ("platform", "trigger") and v not in (None, "", {}))
+                st = self.remote_status.get(b["id"]) or {}
+                out.append(f"    {b.get('action')}: {trig.get('platform') or trig.get('trigger') or '?'} {desc}"
+                           + (f" · event_type={b['event_type']}" if b.get("event_type") else "")
+                           + (f" · {t('fel')}: {st['error']}" if st.get("error") else ""))
+        return "\n".join(out)
 
     def snapshot(self) -> dict[str, Any]:
         return {
