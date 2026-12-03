@@ -68,7 +68,13 @@ Varje utrustning har ett *påslag* och en *avstängning*:
 
 Det finns bilder för bland annat mixer, slutsteg, DSP, högtalare, ljusbord, strålkastare, PAR-lampa, moving head, dimmerrack, DMX-nod, kors, dator och projektor.
 
-## Status-LED per grupp
+## Status-LED och statuslampa per grupp
+
+**Status-LED:er** väljs med kryssrutor: Raspberry Pi:ns GPIO-LED:er som heter *Led 1*, *Led 2* … och LED:erna på Sequencers Zigbee-fjärrkontroll. En annan entitet kan fortfarande väljas under *Annan entitet (avancerat)*.
+
+**Statuslampa (valfritt):** en vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den **orange** medan den startar/stänger av, **grönt** när den är på och **rött** om något misslyckades (rött ligger kvar tills gruppen körs igen). De tre färgerna går att ändra, och efter vald tid byter grönt till vanligt vitt ljus (0 = behåll grönt).
+
+### Status-LED:ens beteende
 
 Välj en eller flera light- eller switch-entiteter, t.ex. GPIO-LED:er. Alla visar samma status:
 
@@ -116,6 +122,10 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 **Hela Home Assistant:** under **Inställningar** kan du också starta en säkerhetskopia av hela HA (inställningar, integrationer från Marketplace inkl. Sequencer, och på HA OS appar och deras data) med ett klick – den använder HA:s inställningar för automatiska säkerhetskopior (plats, kryptering). Senaste och nästa automatiska säkerhetskopia visas. Återställning görs i HA:s egen säkerhetskopiesida, som knappen öppnar. För att återställa från en fil: tryck på de tre prickarna ⋮ uppe till höger på den sidan → *Ladda upp säkerhetskopia*.
 
 **Säkerhetskopior:** under **Inställningar** → *Säkerhetskopior av inställningar*. En kopia sparas automatiskt varje gång du sparar en ändring, före en återställning och när säkert läge startar (15 sparas, komprimerade). Du kan också göra en kopia själv med valfritt namn – de sparas tills du tar bort dem. Varje kopia kan byta namn, återställas, laddas ned eller tas bort. Du kan också ladda ned nuvarande inställningar som fil och läsa in inställningar från fil – bra inför större ändringar eller vid flytt till en annan HA.
+
+## Rekommenderade automationer
+
+Under **Inställningar** → *Rekommenderade automationer* visar Sequencer om de tre automationerna som hör till Sequencer-lådan finns och är aktuella – *Wifi vid snabbtryck*, *Led fel* och *Sequencer vakthund* – med *Öppna*, *Kopiera YAML* och *Visa*. Sequencer varnar aldrig för dem.
 
 ## Automationer som stör
 

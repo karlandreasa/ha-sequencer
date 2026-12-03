@@ -180,6 +180,13 @@ CONFIG_SCHEMA = vol.Schema(
                     vol.Optional("led_minutes", default=30): vol.All(vol.Coerce(float), vol.Range(min=0, max=1440)),
                     vol.Optional("led_after_stop", default="direct"): vol.In(["confirm", "direct", "same"]),
                     vol.Optional("led_confirm_seconds", default=10): vol.All(vol.Coerce(float), vol.Range(min=1, max=600)),
+                    vol.Optional("status_light", default=None): vol.Any(None, vol.Schema({
+                        vol.Required("entity_id"): cv.entity_id,
+                        vol.Optional("busy", default=[255, 140, 0]): vol.All([vol.All(vol.Coerce(int), vol.Range(min=0, max=255))], vol.Length(min=3, max=3)),
+                        vol.Optional("ok", default=[0, 200, 0]): vol.All([vol.All(vol.Coerce(int), vol.Range(min=0, max=255))], vol.Length(min=3, max=3)),
+                        vol.Optional("fail", default=[255, 0, 0]): vol.All([vol.All(vol.Coerce(int), vol.Range(min=0, max=255))], vol.Length(min=3, max=3)),
+                        vol.Optional("timeout", default=0): vol.All(vol.Coerce(float), vol.Range(min=0, max=86400)),
+                    }, extra=vol.REMOVE_EXTRA)),
                 },
                 extra=vol.REMOVE_EXTRA,
             )
@@ -246,7 +253,8 @@ def async_register(hass: HomeAssistant) -> None:
     for handler in (ws_config, ws_save, ws_subscribe, ws_zone, ws_test_node, ws_learn,
                     ws_reports, ws_report_get, ws_report_delete, ws_report_create,
                     ws_backups, ws_backup_get, ws_backup_restore, ws_backup_delete, ws_backup_import,
-                    ws_safe_retry, ws_safe_keep, ws_backup_create, ws_backup_rename, ws_conflicts):
+                    ws_safe_retry, ws_safe_keep, ws_backup_create, ws_backup_rename, ws_conflicts,
+                    ws_led_candidates):
         websocket_api.async_register_command(hass, handler)
 
 
@@ -488,6 +496,37 @@ def ws_backup_rename(hass: HomeAssistant, connection, msg) -> None:
     connection.send_result(msg["id"])
 
 
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/led_candidates"})
+@websocket_api.require_admin
+@callback
+def ws_led_candidates(hass: HomeAssistant, connection, msg) -> None:
+    """The LEDs that make sense as status LEDs: the Pi's GPIO LEDs named "Led <n>" and the
+    LEDs of Sequencer's own Zigbee remote (model seq-remote)."""
+    import re
+
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    ent_reg = er.async_get(hass)
+    dev_reg = dr.async_get(hass)
+    out = []
+    for entry in ent_reg.entities.values():
+        if entry.domain not in ("switch", "light") or entry.disabled_by:
+            continue
+        name = entry.name or entry.original_name or ""
+        st = hass.states.get(entry.entity_id)
+        shown = name or (st.attributes.get("friendly_name") if st else "") or entry.entity_id
+        kind = None
+        if entry.platform in ("rpi_gpio", "rpi_gpio_pwm", "remote_rpi_gpio") and re.fullmatch(r"\s*led[\s_-]*\d+\s*", shown, re.I):
+            kind = "gpio"
+        elif entry.device_id and (dev := dev_reg.async_get(entry.device_id)) and (dev.model or "").lower() == "seq-remote":
+            kind = "remote"
+            shown = f"{dev.name_by_user or dev.name} – {shown}" if shown else (dev.name_by_user or dev.name)
+        if kind:
+            out.append({"entity_id": entry.entity_id, "name": shown, "kind": kind})
+    out.sort(key=lambda x: (x["kind"], x["name"].lower()))
+    connection.send_result(msg["id"], {"leds": out})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sequencer/conflicts"})
 @websocket_api.require_admin
 @callback
@@ -505,12 +544,17 @@ def ws_conflicts(hass: HomeAssistant, connection, msg) -> None:
     for z in m.config.get("zones", []):
         for e in zone_leds(z):
             controlled.setdefault(e, tr(hass, "Status-LED för {name}", name=z.get("name") or z["id"]))
+    from .conflicts import recommended_status
+
     try:
         items = find_conflicts(hass, controlled)
+        recommended = recommended_status(hass)
     except Exception as err:  # noqa: BLE001
         connection.send_error(msg["id"], "failed", str(err))
         return
-    connection.send_result(msg["id"], {"conflicts": items})
+    # The recommended automations are wanted – never warn about them.
+    wanted = {r["entity_id"] for r in recommended.values()}
+    connection.send_result(msg["id"], {"conflicts": [c for c in items if c["entity_id"] not in wanted], "recommended": recommended})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sequencer/safe_mode/retry"})

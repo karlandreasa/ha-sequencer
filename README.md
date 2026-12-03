@@ -68,7 +68,13 @@ Each piece of equipment has a *turn-on* and a *turn-off* action:
 
 There are pictures for mixer, amplifier, DSP, speakers, lighting console, spotlight, PAR can, moving head, dimmer rack, DMX node, cross, computer, projector and more.
 
-## Status LED per group
+## Status LED and status lamp per group
+
+**Status LEDs** are chosen with checkboxes: the Raspberry Pi's GPIO LEDs named *Led 1*, *Led 2* … and the LEDs on Sequencer's Zigbee remote. Another entity can still be chosen under *Other entity (advanced)*.
+
+**Status lamp (optional):** an ordinary lamp, e.g. a ceiling light, that is switched on last when the group has started and off last when it has been turned off. If it has colour it shows **orange** while starting/turning off, **green** when on and **red** if something failed (red stays until the group runs again). The three colours can be changed, and after a chosen time green changes to normal white light (0 = keep green).
+
+### Status LED behaviour
 
 Choose one or more light or switch entities, e.g. GPIO LEDs. All of them show the same status:
 
@@ -107,6 +113,10 @@ Sequences from version 1 are converted to equipment and groups automatically.
 **Whole of Home Assistant:** under **Settings** you can also start a backup of all of HA (settings, Marketplace integrations incl. Sequencer, and on HA OS apps and their data) with one click – it uses HA's automatic backup settings (location, encryption). The latest and next automatic backup are shown. Restoring is done on HA's own backup page, which the button opens. To restore from a backup file, tap the three dots ⋮ at the top right of that page → *Upload backup*.
 
 **Backups:** under **Settings** → *Backups of the settings*. A copy is saved automatically every time you save a change, before a restore and when safe mode starts (15 kept, compressed). You can also make a copy yourself with a name of your choice – those are kept until you remove them. Each copy can be renamed, restored, downloaded or removed. You can also download the current settings as a file and load settings from a file – handy before larger changes or when moving to another HA.
+
+## Recommended automations
+
+Under **Settings** → *Recommended automations* Sequencer shows whether the three automations belonging to the Sequencer box exist and are up to date – *Wifi on short press*, *Error LED* (Led fel) and *Sequencer watchdog* – with *Open*, *Copy YAML* and *Show*. Sequencer never warns about them.
 
 ## Automations that interfere
 

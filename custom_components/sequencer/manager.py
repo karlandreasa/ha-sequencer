@@ -133,6 +133,8 @@ class SequencerManager:
         self._led_seq = 0
         self._led_timers: dict[str, Any] = {}  # zone id -> cancel confirmation timer
         self._led_shown: dict[str, str] = {}  # led entity -> mode currently shown
+        self._light_timers: dict[str, Any] = {}  # zone id -> cancel "back to white" timer
+        self._light_phase: dict[str, str] = {}  # zone id -> busy | ok | fail | off
 
     # ================================================================ storage
     async def async_load(self, safe_mode: bool = False) -> None:
@@ -452,6 +454,7 @@ class SequencerManager:
         self.health.pop(zone_id, None)
         self._health_fixed = {x for x in self._health_fixed if x[0] != zone_id}
         self._led([zone_id], "slow")
+        self._status_light(zone_id, "busy")
         self._health_watch()
         self._tasks[zone_id] = self.hass.async_create_background_task(
             self._async_run(zone_id, starting), f"sequencer_{zone_id}_{action}"
@@ -476,6 +479,8 @@ class SequencerManager:
         self._health_watch()
         self._set_op(ALL_ZONES, op="stopping", node=None, wait_until=None, waiting=None, errors=[])
         self._led([z["id"] for z in self.config["zones"]], "slow")
+        for z in self.config["zones"]:
+            self._status_light(z["id"], "busy", only_if_on=True)
         self._tasks[ALL_ZONES] = self.hass.async_create_background_task(
             self._async_run(ALL_ZONES, False), "sequencer_all_off"
         )
@@ -528,6 +533,8 @@ class SequencerManager:
                 else:
                     zones = [key]
                 self._led(zones, "fast" if errors else "on", stopped=not starting)
+                for zid in zones:
+                    self._status_light(zid, "fail" if errors else ("ok" if starting else "off"))
                 self._j("result", f"{name}: {'started' if starting else 'stopped'} – {'errors: ' + '; '.join(errors) if errors else 'OK'}", zone=key)
                 if starting and zone:
                     self._health_schedule(key, HEALTH_DELAY)
@@ -804,9 +811,10 @@ class SequencerManager:
         for unsub in self._health_timers.values():
             unsub()
         self._health_timers.clear()
-        for unsub in self._led_timers.values():
+        for unsub in [*self._led_timers.values(), *self._light_timers.values()]:
             unsub()
         self._led_timers.clear()
+        self._light_timers.clear()
         for task in self._led_tasks.values():
             task.cancel()
         self._led_tasks.clear()
@@ -851,6 +859,54 @@ class SequencerManager:
         for entity in touched:
             self._led_apply(entity)
         self._notify()
+
+    # ---------------------------------------------------------- status lamp
+    @callback
+    def _status_light(self, zid: str, phase: str, only_if_on: bool = False, dedupe: bool = False) -> None:
+        """An ordinary lamp as status indicator: on last at start, off last at stop.
+        Colour lamps show busy (orange) → OK (green) / failed (red); after the timeout
+        the OK colour changes to normal white light. Errors stay until the next run."""
+        spec = (self.zone(zid) or {}).get("status_light")
+        if not spec or not spec.get("entity_id"):
+            return
+        eid = spec["entity_id"]
+        st = self.hass.states.get(eid)
+        if only_if_on and (st is None or st.state != "on"):
+            return
+        if dedupe and self._light_phase.get(zid) == phase:
+            return
+        self._light_phase[zid] = phase
+        modes = set((st.attributes.get("supported_color_modes") or []) if st else [])
+        color = bool(modes & {"rgb", "rgbw", "rgbww", "hs", "xy"})
+        if unsub := self._light_timers.pop(zid, None):
+            unsub()
+        data: dict[str, Any] | None = None
+        if phase == "off":
+            data = None
+        elif color:
+            data = {"rgb_color": list(spec.get({"busy": "busy", "ok": "ok", "fail": "fail"}[phase]) or [255, 255, 255])}
+        elif phase == "ok":
+            data = {}
+        else:
+            return  # a plain lamp only shows on/off: on when the start succeeded
+        self._j("lamp", f"{(self.zone(zid) or {}).get('name', zid)}: {eid} {phase}")
+        self.hass.async_create_background_task(self._async_light(eid, data), f"sequencer_lamp_{eid}")
+        timeout = float(spec.get("timeout") or 0)
+        if color and phase == "ok" and timeout > 0:
+            white = {"color_temp_kelvin": 2700} if modes & {"color_temp", "rgbww"} else {"rgb_color": [255, 255, 255]}
+            self._light_timers[zid] = async_call_later(
+                self.hass, timeout, lambda _now: self.hass.async_create_background_task(self._async_light(eid, white), f"sequencer_lamp_{eid}"))
+
+    async def _async_light(self, eid: str, data: dict[str, Any] | None) -> None:
+        try:
+            if data is None:
+                await self.hass.services.async_call("homeassistant", "turn_off", {"entity_id": eid}, blocking=True)
+            elif eid.startswith("light."):
+                await self.hass.services.async_call("light", "turn_on", {"entity_id": eid, **data}, blocking=True)
+            else:
+                await self.hass.services.async_call("homeassistant", "turn_on", {"entity_id": eid}, blocking=True)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Status lamp %s: %s", eid, err)
 
     @callback
     def _led_expired(self, zid: str, token: int, _now=None) -> None:
@@ -1034,6 +1090,7 @@ class SequencerManager:
         want = "fast" if has_errors else "on"
         if self.led_modes.get(zid) != want:
             self._led([zid], want)
+        self._status_light(zid, "fail" if has_errors else "ok", dedupe=True)
         self._notify()
 
     async def _led_set(self, entity: str, on: bool) -> None:

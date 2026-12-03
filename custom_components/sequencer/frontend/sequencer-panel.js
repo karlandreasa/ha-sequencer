@@ -1,8 +1,14 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.15.0";
+const VERSION = "0.16.0";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
+/** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
+const RECOMMENDED = [
+  { key: "wifi", title: "Wifi vid snabbtryck", text: "Ett kort tryck på strömknappen startar eller stänger av wifi-accesspunkten.", yaml: "alias: Starta wifi vid snabbtryck\ndescription: \"\"\ntriggers:\n  - trigger: event\n    event_type: power_button\n    event_data:\n      state: short_press\nconditions: []\nactions:\n  - if:\n      - condition: state\n        entity_id: input_boolean.wifi_pa\n        state: \"off\"\n    then:\n      - action: hassio.addon_start\n        data:\n          addon: 4f175a34_hassio-access-point\n      - action: input_boolean.turn_on\n        target:\n          entity_id: input_boolean.wifi_pa\n    else:\n      - action: hassio.addon_stop\n        data:\n          addon: 4f175a34_hassio-access-point\n      - action: input_boolean.turn_off\n        target:\n          entity_id: input_boolean.wifi_pa\nmode: single\n" },
+  { key: "led_fel", title: "Led fel", text: "Led Fel lyser vid fel i Sequencer (tills HA startas om) och blinkar i wifi-läge.", yaml: "alias: Led fel\ndescription: \"Sequencer-fel = konstant p\u00e5 tills HA startas om, wifi = blinkm\u00f6nster, annars sl\u00e4ckt\"\ntriggers:\n  - trigger: state\n    entity_id: input_boolean.wifi_pa\n  - trigger: homeassistant\n    event: start\n  - trigger: template\n    value_template: >-\n      {% set e = 'binary_sensor.sequencer_ok' %}\n      {% set st = states[e] %}\n      {% set hb = state_attr(e, 'last_heartbeat') %}\n      {% set since = (now() - st.last_changed).total_seconds() if st else 0 %}\n      {% set age = (now() - as_datetime(hb)).total_seconds() if hb else 0 %}\n      {{ (states(e) != 'on' and since > 180) or (states(e) == 'on' and age > 180)\n         or state_attr(e, 'fault_since_ha_start') == true }}\nactions:\n  - if:\n      - condition: template\n        value_template: >-\n          {% set e = 'binary_sensor.sequencer_ok' %}\n          {% set st = states[e] %}\n          {% set hb = state_attr(e, 'last_heartbeat') %}\n          {% set since = (now() - st.last_changed).total_seconds() if st else 0 %}\n          {% set age = (now() - as_datetime(hb)).total_seconds() if hb else 0 %}\n          {{ (states(e) != 'on' and since > 180) or (states(e) == 'on' and age > 180)\n             or state_attr(e, 'fault_since_ha_start') == true }}\n    then:\n      - action: switch.turn_on\n        target:\n          entity_id: switch.led_fel\n      - stop: \"Sequencer-fel \u2013 lyser tills HA startas om\"\n  - if:\n      - condition: state\n        entity_id: input_boolean.wifi_pa\n        state: \"on\"\n    then:\n      - repeat:\n          while:\n            - condition: state\n              entity_id: input_boolean.wifi_pa\n              state: \"on\"\n          sequence:\n            - action: switch.turn_on\n              target:\n                entity_id: switch.led_fel\n            - delay: \"00:00:01\"\n            - action: switch.turn_off\n              target:\n                entity_id: switch.led_fel\n            - delay: \"00:00:01\"\n  - action: switch.turn_off\n    target:\n      entity_id: switch.led_fel\nmode: restart\n" },
+  { key: "watchdog", title: "Sequencer vakthund", text: "Laddar om Sequencer om den slutat fungera och skapar en felrapport.", yaml: "alias: Sequencer vakthund\ndescription: \"Laddar om Sequencer tills den fungerar, skapar sedan en felrapport\"\ntriggers:\n  - trigger: template\n    value_template: >-\n      {% set e = 'binary_sensor.sequencer_ok' %}\n      {% set st = states[e] %}\n      {% set hb = state_attr(e, 'last_heartbeat') %}\n      {% set since = (now() - st.last_changed).total_seconds() if st else 0 %}\n      {% set age = (now() - as_datetime(hb)).total_seconds() if hb else 0 %}\n      {{ (states(e) != 'on' and since > 60) or (states(e) == 'on' and age > 60) }}\nactions:\n  - repeat:\n      sequence:\n        - action: homeassistant.reload_config_entry\n          target:\n            entity_id: binary_sensor.sequencer_ok\n          continue_on_error: true\n        - delay: \"00:02:00\"\n      until:\n        - condition: state\n          entity_id: binary_sensor.sequencer_ok\n          state: \"on\"\n  - action: sequencer.create_report\n    data:\n      reason: \"Vakthunden: Sequencer slutade fungera och laddades om\"\nmode: single\n" },
+];
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
   ["mdi:speaker-multiple", "ljud högtalare speakers sound audio"], ["mdi:speaker", "högtalare speaker"], ["mdi:speaker-wireless", "trådlös högtalare wireless"],
@@ -116,7 +122,9 @@ const EN = /*EN_DICT*/{
  "Alltid sist": "Always last",
  "Alltid sist – startas sist, stängs av först": "Always last – starts last, turns off first",
  "Andra integrationer – varningar och fel som rör uppsättningen": "Other integrations – warnings and errors concerning the setup",
+ "Andra valda": "Other chosen",
  "Anläggningen just nu": "System right now",
+ "Annan entitet (avancerat)": "Other entity (advanced)",
  "Annan ikon (mdi-namn)": "Other icon (mdi name)",
  "Anpassa": "Fit",
  "Anpassad för hand": "Customised by hand",
@@ -160,6 +168,7 @@ const EN = /*EN_DICT*/{
  "Dator": "Computer",
  "Dator (IP eller namn)": "Computer (IP or name)",
  "De här automationerna och skripten slår på, stänger av eller ändrar utrustning som Sequencer styr. Det kan störa sekvenserna – t.ex. att något stängs av mitt i, eller att bevakningen visar fel och slår på det igen. <b>Användning av sådana automationer sker på egen risk.</b>": "These automations and scripts turn on, turn off or change equipment that Sequencer controls. This can interfere with the sequences – e.g. something being turned off midway, or the monitoring showing an error and switching it on again. <b>Using such automations is at your own risk.</b>",
+ "De här tre automationerna hör till Sequencer-lådan: wifi-knappen, fel-LED:en och vakthunden. Sequencer varnar aldrig för dem. Saknas eller är någon gammal: kopiera YAML, skapa en ny automation i HA, välj ⋮ → Redigera i YAML och klistra in.": "These three automations belong to the Sequencer box: the wifi button, the error LED and the watchdog. Sequencer never warns about them. If one is missing or old: copy the YAML, create a new automation in HA, choose ⋮ → Edit in YAML and paste.",
  "Delas med {0}": "Shared with {0}",
  "Den automatiska ordningen har ändrats.": "The automatic order has changed.",
  "Den regeln finns redan.": "That rule already exists.",
@@ -178,6 +187,7 @@ const EN = /*EN_DICT*/{
  "Du har osparade ändringar som försvinner. Fortsätta?": "You have unsaved changes that will be lost. Continue?",
  "Dölj": "Hide",
  "Efter lyckad avstängning": "After a successful turn-off",
+ "Efter tiden byter lampan till vanligt vitt ljus (0 = behåll färgen). Rött ligger kvar tills gruppen körs igen.": "After that time the lamp changes to normal white light (0 = keep the colour). Red stays until the group runs again.",
  "Efter {0}": "After {0}",
  "Egen sekvens": "Own sequence",
  "Egna": "Own",
@@ -189,12 +199,14 @@ const EN = /*EN_DICT*/{
  "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode. The 15 latest are kept.",
  "En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.": "A local backup is being created. Automatic backups are not set up in HA, so it is only stored on this device.",
  "En sekvens saknar namn.": "A sequence has no name.",
+ "En vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.": "An ordinary lamp, e.g. a ceiling light, that is switched on last when the group has started and off last when it has been turned off. If it has colour, it also shows what is happening.",
  "Enhet": "Device",
  "Enheten har inga knapphändelser. Prova Lyssna eller Entitet.": "The device has no button events. Try Listen or Entity.",
  "Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.": "You can also show or hide individual pages yourself: press and hold the title at the top of the sidebar.",
  "Entitet": "Entity",
  "Entiteter": "Entities",
  "Entiteter som styrs": "Controlled entities",
+ "Ett kort tryck på strömknappen startar eller stänger av wifi-accesspunkten.": "A short press on the power button starts or stops the wifi access point.",
  "Extra data (JSON)": "Extra data (JSON)",
  "Fel": "Error",
  "Felrapporter": "Debug reports",
@@ -249,6 +261,7 @@ const EN = /*EN_DICT*/{
  "Inga knappar än – lägg till nedan.": "No buttons yet – add below.",
  "Inga rapporter.": "No reports.",
  "Inga regler ännu.": "No rules yet.",
+ "Inga status-LED:er hittades. Sequencer visar GPIO-LED:er som heter \"Led 1\", \"Led 2\" … och LED:erna på Sequencers Zigbee-fjärrkontroll.": "No status LEDs found. Sequencer shows GPIO LEDs named \"Led 1\", \"Led 2\" … and the LEDs on Sequencer's Zigbee remote.",
  "Inga steg.": "No steps.",
  "Inga säkerhetskopior ännu.": "No backups yet.",
  "Inga träffar bland förslagen.": "No matches among the suggestions.",
@@ -275,6 +288,7 @@ const EN = /*EN_DICT*/{
  "Konfigurationen ändrades någon annanstans. Spara skriver över den.": "The configuration was changed elsewhere. Saving will overwrite it.",
  "Kontrollera att den startat inom (s)": "Check that it started within (s)",
  "Kopiera": "Copy",
+ "Kopiera YAML": "Copy YAML",
  "Kopierat": "Copied",
  "Koppla knappar på fjärrkontroller (Zigbee, Z-Wave, Hue, Shelly, IKEA …) direkt till grupperna. Enklast är <b>Lyssna</b>: tryck på knappen så hittar panelen den åt dig.": "Link remote buttons (Zigbee, Z-Wave, Hue, Shelly, IKEA …) directly to the groups. The easiest way is <b>Listen</b>: press the button and the panel finds it for you.",
  "Kopplingar": "Connections",
@@ -292,12 +306,18 @@ const EN = /*EN_DICT*/{
  "LED-entitet (light/switch)": "LED entity (light/switch)",
  "LED-entiteter": "LED entities",
  "LED-entiteter (light/switch)": "LED entities (light/switch)",
+ "LED:er på Raspberry Pi": "LEDs on the Raspberry Pi",
+ "LED:er på Sequencer-fjärrkontrollen": "LEDs on the Sequencer remote",
  "Ladda ned": "Download",
  "Ladda ned (.txt)": "Download (.txt)",
  "Ladda ned (.zip)": "Download (.zip)",
  "Ladda ned felrapport": "Download debug report",
  "Ladda ned mina inställningar": "Download my settings",
  "Ladda ned nuvarande inställningar": "Download current settings",
+ "Laddar om Sequencer om den slutat fungera och skapar en felrapport.": "Reloads Sequencer if it has stopped working and creates a debug report.",
+ "Lampan har ingen färg: den tänds när gruppen har startat och släcks när den stängts av.": "The lamp has no colour: it is switched on when the group has started and off when it has been turned off.",
+ "Led Fel lyser vid fel i Sequencer (tills HA startas om) och blinkar i wifi-läge.": "The error LED lights on Sequencer faults (until HA restarts) and blinks in wifi mode.",
+ "Led fel": "Error LED",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
@@ -325,6 +345,7 @@ const EN = /*EN_DICT*/{
  "Lösenord": "Password",
  "MAC-adress": "MAC address",
  "Mikrofon": "Microphone",
+ "Misslyckades": "Failed",
  "Mixer": "Mixer",
  "Mjukt 3 s": "Soft 3 s",
  "Moment": "Moment",
@@ -361,7 +382,9 @@ const EN = /*EN_DICT*/{
  "Regeln säger att {0} startas före": "The rule says {0} starts first",
  "Regeln säger att {0} stängs av före": "The rule says {0} turns off first",
  "Regler": "Rules",
+ "Rekommenderade automationer": "Recommended automations",
  "Resultat": "Result",
+ "Risk för konflikt mellan Automation och Sequencer!": "Risk of conflict between Automation and Sequencer!",
  "Saknas: {0}": "Missing: {0}",
  "Samma krav som för <code>shutdown /s /m \\\\dator</code>. Första gången installeras ett hjälpbibliotek i HA (kan ta en minut). Lösenordet sparas i HA:s lagring.": "Same requirements as <code>shutdown /s /m \\\\pc</code>. The first time, a helper library is installed in HA (may take a minute). The password is stored in HA's storage.",
  "Schema": "Diagram",
@@ -375,10 +398,12 @@ const EN = /*EN_DICT*/{
  "Senast tryckt {0}": "Last pressed {0}",
  "Senaste felet:": "Latest error:",
  "Senaste lyckade automatiska säkerhetskopia: {0}": "Latest successful automatic backup: {0}",
+ "Sequencer behöver bara de rekommenderade automationerna (wifi, Led fel och vakthund – se Inställningar); grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.": "Sequencer only needs the recommended automations (wifi, error LED and watchdog – see Settings); groups, sequences, remotes and LEDs are handled here. Automations that only react to the equipment or start/stop a whole group (the group's switch) are harmless and are not shown.",
  "Sequencer behöver inga automationer för att fungera – grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.": "Sequencer needs no automations to work – groups, sequences, remotes and LEDs are handled here. Automations that only react to the equipment or start/stop a whole group (the group's switch) are harmless and are not shown.",
  "Sequencer i säkert läge": "Sequencer in safe mode",
  "Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.": "Sequencer could not start {0} times in a row with your settings and has therefore started as after a new installation ({1}). <b>Your settings have not been deleted</b> – they are saved as a backup.",
  "Sequencer startas om…": "Sequencer is restarting…",
+ "Sequencer vakthund": "Sequencer watchdog",
  "Sequencer är din startsida.": "Sequencer is your start page.",
  "Sequencer är inte din startsida.": "Sequencer is not your start page.",
  "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
@@ -406,6 +431,7 @@ const EN = /*EN_DICT*/{
  "Spara": "Save",
  "Sparat ✓": "Saved ✓",
  "Språk": "Language",
+ "Standardfärger": "Default colours",
  "Standardikon": "Default icon",
  "Start": "Start",
  "Start:": "Start:",
@@ -413,6 +439,7 @@ const EN = /*EN_DICT*/{
  "Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök.": "Restart Sequencer with your own settings? If the fault remains, you will end up in safe mode again after a few attempts.",
  "Starta om i stället för att stänga av": "Restart instead of shutting down",
  "Startar": "Starting",
+ "Startar/stänger av": "Starting/turning off",
  "Startar…": "Starting…",
  "Startas <b>efter</b> (och stängs av före):": "Starts <b>after</b> (and turns off before):",
  "Startas <b>före</b> (och stängs av efter):": "Starts <b>before</b> (and turns off after):",
@@ -422,6 +449,7 @@ const EN = /*EN_DICT*/{
  "Status och konfiguration (rådata)": "State and configuration (raw data)",
  "Status-LED": "Status LED",
  "Status-LED (valfritt)": "Status LED (optional)",
+ "Statuslampa (valfritt)": "Status lamp (optional)",
  "Streamer / spelare": "Streamer / player",
  "Strålkastare": "Spotlight",
  "Strömfördelare": "Power distributor",
@@ -492,6 +520,7 @@ const EN = /*EN_DICT*/{
  "Villkor…": "Conditions…",
  "Visa": "Show",
  "Visa felrapport": "Show debug report",
+ "Visa grönt i (s)": "Show green for (s)",
  "Visa inte varningen för den här igen": "Don't show the warning for this one again",
  "Visa och ändra sekvensen →": "View and edit the sequence →",
  "Välj LED": "Choose LED",
@@ -501,6 +530,7 @@ const EN = /*EN_DICT*/{
  "Välj färg": "Choose colour",
  "Välj ikon": "Choose icon",
  "Välj knapp, event eller action-sensor": "Choose button, event or action sensor",
+ "Välj lampa…": "Choose lamp…",
  "Välj två olika utrustningar.": "Choose two different pieces of equipment.",
  "Välj utrustning ovan.": "Choose equipment above.",
  "Välj…": "Choose…",
@@ -520,6 +550,8 @@ const EN = /*EN_DICT*/{
  "Värde utanför 0–255 i \"{0}\"": "Value outside 0–255 in \"{0}\"",
  "Växla på/av": "Toggle on/off",
  "Wake on LAN (starta dator)": "Wake on LAN (start computer)",
+ "Wifi vid snabbtryck": "Wifi on short press",
+ "YAML kopierad – klistra in i en ny automation (⋮ → Redigera i YAML).": "YAML copied – paste it into a new automation (⋮ → Edit in YAML).",
  "Zooma in": "Zoom in",
  "Zooma ut": "Zoom out",
  "ange minst en kanal": "enter at least one channel",
@@ -529,6 +561,7 @@ const EN = /*EN_DICT*/{
  "automation": "automation",
  "automatiskt": "automatically",
  "av": "off",
+ "avstängd": "disabled",
  "blinkar långsamt – sekvensen körs": "blinks slowly – the sequence is running",
  "blinkar snabbt – fel, tills gruppen körs igen": "blinks fast – error, until the group runs again",
  "delad LED: lyser så länge någon av grupperna är igång, fel prioriteras": "shared LED: lit as long as any of the groups is on, errors take priority",
@@ -540,6 +573,7 @@ const EN = /*EN_DICT*/{
  "enkeltryck": "single press",
  "fall": "drop",
  "felrapport": "debug report",
+ "finns": "present",
  "fyrdubbeltryck": "quadruple press",
  "för hand": "by hand",
  "gruppen har ändrats sedan dess": "the group has changed since then",
@@ -565,6 +599,7 @@ const EN = /*EN_DICT*/{
  "oväntat fel": "unexpected error",
  "på": "on",
  "sACN (E1.31)": "sACN (E1.31)",
+ "saknas": "missing",
  "sekvensen är ändrad för hand": "the sequence has been edited by hand",
  "sist ⑨": "last ⑨",
  "skakning": "shake",
@@ -632,6 +667,7 @@ const EN = /*EN_DICT*/{
  "Öppna flödesschemat": "Open the flow chart",
  "Övergång": "Transition",
  "Övrigt": "Other",
+ "äldre version": "older version",
  "ändrad för hand": "changed by hand",
  "ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen": "edited by hand, but the group or the rules have changed since – check the sequence",
  "⏳ Vänta tills…": "⏳ Wait until…",
@@ -873,6 +909,12 @@ const STYLE = `
 .toolbar .title { flex:1; margin-left:8px; }
 .toolbar .ver { font-size:12px; opacity:.7; margin-right:4px; }
 pre.report { max-height:50vh; overflow:auto; font-size:11px; line-height:1.35; background:var(--secondary-background-color,#f5f5f5); padding:8px 10px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-word; }
+.led-picks { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0; }
+label.led-pick { flex-direction:row; align-items:center; gap:8px; padding:7px 12px; border:1px solid var(--divider-color,#ddd); border-radius:8px; cursor:pointer; font-size:14px; color:var(--primary-text-color); }
+label.led-pick.on { border-color:var(--primary-color); background:color-mix(in srgb, var(--primary-color) 10%, transparent); }
+label.led-pick input { margin:0; }
+label.led-pick .ledsym { margin-top:0; }
+label.color-pick input[type=color] { width:56px; height:34px; padding:2px; border-radius:6px; }
 .warn-card { border:1px solid var(--warn); background:color-mix(in srgb, var(--warn) 8%, var(--card-background-color,#fff)); }
 .warn-card h2 { color:color-mix(in srgb, var(--warn) 80%, #000); }
 .safe-banner { border:2px solid var(--err); background:color-mix(in srgb, var(--err) 6%, var(--card-background-color,#fff)); }
@@ -1340,6 +1382,7 @@ class SequencerPanel extends HTMLElement {
     try {
       const [res, mine] = await Promise.all([this._hass.callWS({ type: "sequencer/conflicts" }), this._userData("sequencer")]);
       this._conflicts = res.conflicts || [];
+      this._recommended = res.recommended || {};
       this._ignoredConflicts = new Set(mine?.ignored_conflicts || []);
     } catch (e) { this._conflicts = []; }
     if (this._tab === "control") this._render();
@@ -1354,10 +1397,31 @@ class SequencerPanel extends HTMLElement {
         ${c.edit_id ? `<button class="small" data-act="conflict-open" data-domain="${c.domain}" data-edit="${esc(c.edit_id)}">${T("Öppna")}</button>` : ""}
         <button class="small" data-act="conflict-ignore" title="${T("Visa inte varningen för den här igen")}">${T("Dölj")}</button></div>`).join("");
     return `<div class="card warn-card">
-      <h2>⚠ ${T("Automationer styr utrustning som Sequencer också styr")}</h2>
+      <h2>⚠ ${T("Risk för konflikt mellan Automation och Sequencer!")}</h2>
       <div class="hint" style="font-size:14px">${T("De här automationerna och skripten slår på, stänger av eller ändrar utrustning som Sequencer styr. Det kan störa sekvenserna – t.ex. att något stängs av mitt i, eller att bevakningen visar fel och slår på det igen. <b>Användning av sådana automationer sker på egen risk.</b>")}</div>
       <div class="steps" style="margin-top:8px">${rows}</div>
-      <div class="hint" style="margin-top:8px">${T("Sequencer behöver inga automationer för att fungera – grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.")}</div></div>`;
+      <div class="hint" style="margin-top:8px">${T("Sequencer behöver bara de rekommenderade automationerna (wifi, Led fel och vakthund – se Inställningar); grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.")}</div></div>`;
+  }
+
+  _recommendedCard() {
+    const rec = this._recommended || {};
+    const rows = RECOMMENDED.map((r) => {
+      const f = rec[r.key];
+      const status = !this._recommended ? `<span class="hint">${T("Hämtar…")}</span>`
+        : !f ? `<span class="badge" style="background:var(--err);color:#fff">✗ ${T("saknas")}</span>`
+        : !f.ok ? `<span class="badge busy">⚠ ${T("äldre version")}</span>`
+        : !f.enabled ? `<span class="badge busy">⚠ ${T("avstängd")}</span>`
+        : `<span class="badge on">✓ ${T("finns")}</span>`;
+      return `<div class="step" data-rec="${r.key}">
+        <span class="t"><b>${T(r.title)}</b> ${status}<small>${T(r.text)}${f ? ` · ${esc(f.name)}` : ""}</small></span>
+        ${f?.edit_id ? `<button class="small" data-act="conflict-open" data-domain="automation" data-edit="${esc(f.edit_id)}">${T("Öppna")}</button>` : ""}
+        <button class="small" data-act="rec-copy">${T("Kopiera YAML")}</button>
+        <button class="small" data-act="rec-show">${this._recShow === r.key ? T("Dölj") : T("Visa")}</button></div>
+        ${this._recShow === r.key ? `<div class="step" style="display:block"><pre class="report">${esc(r.yaml)}</pre></div>` : ""}`;
+    }).join("");
+    return `<div class="card"><h2>${T("Rekommenderade automationer")}</h2>
+      <div class="hint">${T("De här tre automationerna hör till Sequencer-lådan: wifi-knappen, fel-LED:en och vakthunden. Sequencer varnar aldrig för dem. Saknas eller är någon gammal: kopiera YAML, skapa en ny automation i HA, välj ⋮ → Redigera i YAML och klistra in.")}</div>
+      <div class="steps" style="margin-top:8px">${rows}</div></div>`;
   }
 
   /* --------------------------------------------------------- safe mode */
@@ -1581,6 +1645,7 @@ class SequencerPanel extends HTMLElement {
       <div class="seg" style="margin-top:0">${[["auto", T("Som Home Assistant")], ["sv", "Svenska"], ["en", "English"]].map(([k, l]) =>
         `<button class="${lc === k ? "sel" : ""}" data-act="set-lang" data-lang="${k}">${l}</button>`).join("")}</div>
       <div class="hint" style="margin-top:8px">${T("Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.")}</div></div>`;
+    if (this._recommended === undefined) { this._recommended = null; this._loadConflicts().then(() => this._render()); }
     return `<div class="content"><div class="row-between" style="margin-bottom:8px"><h2 style="margin:0">${T("Inställningar")}</h2>
         <button data-act="settings-close">✕ ${T("Stäng")}</button></div>
       ${langCard}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
@@ -1592,7 +1657,7 @@ class SequencerPanel extends HTMLElement {
         <button data-act="start-restore">${T("Återställ som innan")}</button>
       </div>
       <div class="hint" style="margin-top:12px">${T("Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.")}</div></div>
-      ${this._backupsCard()}${this._haBackupCard()}${this._reportsCard()}</div>`;
+      ${this._recommendedCard()}${this._backupsCard()}${this._haBackupCard()}${this._reportsCard()}</div>`;
   }
 
   _onEvent(ev) {
@@ -2200,6 +2265,50 @@ class SequencerPanel extends HTMLElement {
     return msgs.map((m) => `<div class="warn-box" style="margin:6px 0">⚠ ${m}</div>`).join("");
   }
 
+  /** Status LEDs: only the Pi's GPIO LEDs (Led 1–4 …) and the LEDs on Sequencer's Zigbee remote. */
+  _ledPicker(z) {
+    if (this._ledCands === undefined) {
+      this._ledCands = null;
+      this._hass.callWS({ type: "sequencer/led_candidates" }).then((r) => { this._ledCands = r.leds || []; this._render(); })
+        .catch(() => { this._ledCands = []; this._render(); });
+    }
+    const chosen = new Set(z.leds || []);
+    const cands = this._ledCands || [];
+    const candIds = new Set(cands.map((c) => c.entity_id));
+    const group = (kind, title) => {
+      const list = cands.filter((c) => c.kind === kind);
+      if (!list.length) return "";
+      return `<div class="lbl" style="margin-top:6px">${title}</div><div class="led-picks">${list.map((c) => `<label class="led-pick ${chosen.has(c.entity_id) ? "on" : ""}">
+        <input type="checkbox" data-zledpick="${esc(c.entity_id)}" ${chosen.has(c.entity_id) ? "checked" : ""}><span class="ledsym"></span>${esc(c.name)}</label>`).join("")}</div>`;
+    };
+    const others = [...chosen].filter((e) => !candIds.has(e));
+    return `${this._ledCands === null ? `<div class="hint">${T("Hämtar…")}</div>` : cands.length
+        ? group("gpio", T("LED:er på Raspberry Pi")) + group("remote", T("LED:er på Sequencer-fjärrkontrollen"))
+        : `<div class="hint">${T("Inga status-LED:er hittades. Sequencer visar GPIO-LED:er som heter \"Led 1\", \"Led 2\" … och LED:erna på Sequencers Zigbee-fjärrkontroll.")}</div>`}
+      ${others.length ? `<div class="lbl" style="margin-top:6px">${T("Andra valda")}</div><div class="chips">${others.map((e) => `<span class="chip">${esc(this._friendly(e))}<button data-act="del-entity" data-ctx="zledother" title="${esc(e)}">×</button></span>`).join("")}</div>` : ""}
+      <details style="margin-top:6px" ${this._ledAll ? "open" : ""}><summary class="hint" data-act="led-all">${T("Annan entitet (avancerat)")}</summary>
+        <div class="row"><label class="grow">${this._entityField('class="entity-input" data-ctx="zled"', "", { domains: ["light", "switch"], placeholder: "Välj entitet…" })}</label></div></details>`;
+  }
+
+  /** An ordinary lamp as status indicator for the group. */
+  _statusLightUI(z) {
+    const sl = z.status_light || null;
+    const st = sl ? this._hass.states[sl.entity_id] : null;
+    const modes = st?.attributes?.supported_color_modes || [];
+    const color = modes.some((m) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(m));
+    const hex = (rgb) => "#" + (rgb || [255, 255, 255]).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
+    const colorRow = (key, label, def) => `<label class="color-pick">${label}<input type="color" data-zslc="${key}" value="${hex(sl?.[key] || def)}"></label>`;
+    return `<div class="lbl" style="margin-top:14px">${T("Statuslampa (valfritt)")}</div>
+      <div class="hint">${T("En vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.")}</div>
+      <div class="row"><label class="grow">${this._entityField('data-zsl="1"', sl?.entity_id || "", { domains: ["light", "switch"], placeholder: "Välj lampa…" })}</label></div>
+      ${sl && color ? `<div class="row" style="gap:16px;flex-wrap:wrap">
+          ${colorRow("busy", T("Startar/stänger av"), [255, 140, 0])}${colorRow("ok", T("På"), [0, 200, 0])}${colorRow("fail", T("Misslyckades"), [255, 0, 0])}
+          <label>${T("Visa grönt i (s)")}<input type="number" min="0" step="1" data-zslt value="${esc(sl.timeout ?? 0)}" style="width:90px"></label>
+          <button class="small" data-act="sl-default" style="align-self:flex-end">${T("Standardfärger")}</button></div>
+        <div class="hint">${T("Efter tiden byter lampan till vanligt vitt ljus (0 = behåll färgen). Rött ligger kvar tills gruppen körs igen.")}</div>`
+      : sl ? `<div class="hint">${T("Lampan har ingen färg: den tänds när gruppen har startat och släcks när den stängts av.")}</div>` : ""}`;
+  }
+
   _ledLegend() {
     const row = (sym, text) => `<div>${sym}<span>${text}</span></div>`;
     return `<div class="hint legend" style="margin-top:8px">
@@ -2327,10 +2436,11 @@ class SequencerPanel extends HTMLElement {
           ${(IMAGES[n.image] || IMAGES.generic)[1]}<span>${esc(n.name || "?")}${auto ? `<small>${T("automatiskt")}</small>` : ""}${sh.length ? `<small>${T("delas med {0}", esc(sh.join(", ")))}</small>` : ""}</span></label>`;
       }).join("")}</div>
       <div class="lbl">${T("Status-LED (valfritt)")}</div>
-      <div class="row"><label class="grow">${T("LED-entiteter (light/switch)")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
+      ${this._ledPicker(z)}
       ${this._ledConflicts(z)}
       <div class="row">${this._ledAfterStop(z)}</div>
       ${this._ledLegend()}
+      ${this._statusLightUI(z)}
       <div class="lbl">${T("Sekvens")}</div>
       <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen eller reglerna har ändrats efter att du ändrade sekvensen") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}
@@ -2376,9 +2486,9 @@ class SequencerPanel extends HTMLElement {
           ${this._iconButton(z)}</div>
         ${this._iconChooser(z)}
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
-        <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
+        <details><summary>${T("Status-LED")}</summary>${this._ledPicker(z)}
           ${this._ledConflicts(z)}
-          <div class="row">${this._ledAfterStop(z)}</div>${this._ledLegend()}</details>`;
+          <div class="row">${this._ledAfterStop(z)}</div>${this._ledLegend()}${this._statusLightUI(z)}</details>`;
     } else {
       head = `<div class="row-between"><h2 style="margin:0">${esc(z.name)}</h2><button class="small" data-act="goto-zone" data-id="${esc(z.id)}">${T("Gruppens utrustning →")}</button></div>`;
       if (!z.custom) head += `<div class="banner" style="background:var(--secondary-background-color)">${T("<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.")}</div>`;
@@ -2859,11 +2969,21 @@ class SequencerPanel extends HTMLElement {
         history.pushState(null, "", `/config/${btn.dataset.domain}/edit/${encodeURIComponent(btn.dataset.edit)}`);
         window.dispatchEvent(new CustomEvent("location-changed"));
         return;
+      case "rec-copy": {
+        const r = RECOMMENDED.find((x) => x.key === btn.closest("[data-rec]").dataset.rec);
+        navigator.clipboard?.writeText(r.yaml).then(() => this._toast(T("YAML kopierad – klistra in i en ny automation (⋮ → Redigera i YAML)."))).catch(() => { this._recShow = r.key; this._render(); });
+        return;
+      }
+      case "rec-show": { const k = btn.closest("[data-rec]").dataset.rec; this._recShow = this._recShow === k ? null : k; this._render(); return; }
       case "conflict-ignore": {
         const id = btn.closest("[data-cid]").dataset.cid;
         (this._ignoredConflicts ||= new Set()).add(id); this._render();
         this._userData("sequencer").then((mine) => this._setUserData("sequencer", { ...(mine || {}), ignored_conflicts: [...this._ignoredConflicts] }));
         return;
+      }
+      case "sl-default": {
+        const z = this._curZone(); if (!z?.status_light) return;
+        Object.assign(z.status_light, { busy: [255, 140, 0], ok: [0, 200, 0], fail: [255, 0, 0] }); this._markDirty(); this._render(); return;
       }
       case "settings-close": this._tab = this._prevTab || "control"; this._render(); return;
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
@@ -2907,6 +3027,7 @@ class SequencerPanel extends HTMLElement {
         this._sel.edge = null; this._markDirty(); this._render(); return;
       case "set-image": { const n = this._node(this._sel.node); n.image = btn.dataset.img; if (!n.name) n.name = T(IMAGES[n.image][0]); this._markDirty(); this._render(); return; }
       case "del-entity": {
+        if (btn.dataset.ctx === "zledother") { const z = this._curZone(); z.leds = (z.leds || []).filter((e) => e !== btn.title); this._markDirty(); this._render(); return; }
         const list = this._entityList(btn.dataset.ctx); list.splice(Number(btn.dataset.i), 1); this._markDirty(); this._render(); return;
       }
       case "add-cond": {
@@ -3112,6 +3233,21 @@ class SequencerPanel extends HTMLElement {
       this._node(this._sel.node)[t.dataset.wpath].timeout = Number(t.value || 60); this._markDirty();
     } else if (t.dataset.rr && t.type === "number") {
       const n = this._node(t.closest("[data-rowid]").dataset.rowid); n[t.dataset.rr] = Number(t.value || 0); this._markDirty();
+    } else if (t.dataset.zledpick !== undefined && t.type === "checkbox") {
+      const z = this._curZone(); const e = t.dataset.zledpick;
+      z.leds = t.checked ? [...new Set([...(z.leds || []), e])] : (z.leds || []).filter((x) => x !== e);
+      this._markDirty(); this._render(); return;
+    } else if (t.hasAttribute?.("data-zsl")) {
+      const z = this._curZone(); const v = (t.value || "").trim();
+      if (!v) z.status_light = null;
+      else if (ENTITY_RE.test(v)) z.status_light = { busy: [255, 140, 0], ok: [0, 200, 0], fail: [255, 0, 0], timeout: 0, ...(z.status_light || {}), entity_id: v };
+      else return;
+      this._markDirty(); this._render(); return;
+    } else if (t.dataset.zslc) {
+      const z = this._curZone(); const h = t.value.replace("#", "");
+      z.status_light[t.dataset.zslc] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); this._markDirty(); return;
+    } else if (t.hasAttribute?.("data-zslt")) {
+      const z = this._curZone(); z.status_light.timeout = Math.max(0, Number(t.value) || 0); this._markDirty(); return;
     } else if (t.dataset.zf) {
       this._curZone()[t.dataset.zf] = t.dataset.zf === "led_minutes" ? Number(t.value || 0) : t.dataset.zf === "led_confirm_seconds" ? Number(t.value || 10) : t.value; this._markDirty();
     } else if (t.dataset.sd) {
@@ -3374,7 +3510,7 @@ class SequencerPanel extends HTMLElement {
           const extras = !z.custom && z.extras ? Object.fromEntries(["start", "stop"].map((w) => [w, (z.extras[w] || []).map((e) => ({ after: e.after || null, step: step(e.step) }))])) : null;
           const leds = [...new Set((z.leds || []).map((e) => e.trim()).filter(Boolean))];
           if (leds.some((e) => !ENTITY_RE.test(e))) throw new Error(T("{0}: ogiltig LED-entitet.", z.name));
-          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, leds, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "direct", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) };
+          return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, leds, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "direct", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) , status_light: z.status_light?.entity_id ? z.status_light : null };
         }),
         remotes: d.remotes.map((r) => ({
           id: r.id, name: r.name || "", enabled: r.enabled !== false, target: r.target,

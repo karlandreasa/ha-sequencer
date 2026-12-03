@@ -115,3 +115,32 @@ def find_conflicts(hass: HomeAssistant, controlled: dict[str, str]) -> list[dict
                 "targets": sorted({controlled[e] for e in hits}),
             })
     return sorted(result, key=lambda r: (r["domain"], str(r["name"]).lower()))
+
+
+def _flat(obj: Any) -> str:
+    import json
+
+    try:
+        return json.dumps(obj, default=str)
+    except Exception:  # noqa: BLE001
+        return str(obj)
+
+
+def recommended_status(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
+    """Which of the recommended automations exist (wifi button, Led fel, watchdog)."""
+    found: dict[str, dict[str, Any]] = {}
+    for ent in _component_entities(hass, "automation"):
+        raw = getattr(ent, "raw_config", None) or {}
+        text = _flat(raw)
+        actions = _flat(raw.get("actions", raw.get("action")))
+        info = {"entity_id": ent.entity_id, "name": getattr(ent, "name", None) or ent.entity_id,
+                "edit_id": raw.get("id"), "enabled": (st.state != "off") if (st := hass.states.get(ent.entity_id)) else True}
+        if "reload_config_entry" in actions and "binary_sensor.sequencer_ok" in text:
+            found.setdefault("watchdog", {**info, "ok": True})
+        elif "switch.led_fel" in actions:
+            ok = "binary_sensor.sequencer_ok" in text and "fault_since_ha_start" in text and "homeassistant" in text
+            if "led_fel" not in found or ok:
+                found["led_fel"] = {**info, "ok": ok}
+        elif "power_button" in text and ("addon_start" in actions or "app_start" in actions):
+            found.setdefault("wifi", {**info, "ok": True})
+    return found
