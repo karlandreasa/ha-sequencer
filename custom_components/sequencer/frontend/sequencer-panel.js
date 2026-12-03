@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.8";
+const VERSION = "0.7.9";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -1444,7 +1444,8 @@ class SequencerPanel extends HTMLElement {
   }
 
   /* --------------------------------------------------------- tab: intro ("Kom igång") */
-  _introTab() {
+  /** withDiagram: on Styrning before any group exists, the equipment drawn so far is shown below. */
+  _introTab(withDiagram = false) {
     const cfg = this._config;
     return `<div class="content"><div class="card"><h2>${T("Kom igång")}</h2><div class="hint" style="font-size:14px">
         <p>${T("<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>.")}</p>
@@ -1453,13 +1454,13 @@ class SequencerPanel extends HTMLElement {
         <p>${T("<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.")}</p>
         <p>${T("<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.")}</p></div>
         <div class="btns"><button class="primary" data-act="tab" data-tab="flow">${T("Öppna flödesschemat")}</button></div></div>
-        ${cfg.nodes.length ? `<div class="card pad0">${this._diagram("config")}</div>` : ""}</div>`;
+        ${withDiagram && cfg.nodes.length ? `<div class="card pad0">${this._diagram("config")}</div>` : ""}</div>`;
   }
 
   /* --------------------------------------------------------- tab: control */
   _controlTab() {
     const cfg = this._config;
-    if (!cfg.zones.length) return this._introTab();
+    if (!cfg.zones.length) return this._introTab(true);
     const cards = cfg.zones.map((z, i) => {
       const col = z.color || ZONE_COLORS[i % ZONE_COLORS.length];
       const n = zoneNeeds(cfg, z.id).size;
