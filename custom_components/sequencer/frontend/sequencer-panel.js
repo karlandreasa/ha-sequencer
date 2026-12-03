@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.17.1";
+const VERSION = "0.17.2";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -2448,9 +2448,7 @@ class SequencerPanel extends HTMLElement {
       <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen eller reglerna har ändrats efter att du ändrade sekvensen") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}
         <div class="btns" style="margin-top:8px"><button class="small" data-act="goto-seq" data-id="${esc(z.id)}">${T("Visa och ändra sekvensen →")}</button></div></div>
-      <div class="hint" style="margin-top:6px">${T("Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.")}<br>${(this._live.switches || {})[z.id]
-          ? T("I Home Assistant heter gruppen {0} – slå på den för att starta gruppen, av för att stänga av. Den kan användas i automationer och på instrumentpaneler.", `<code>${esc(this._live.switches[z.id])}</code>`)
-          : T("Gruppen får en switch i Home Assistant när den har sparats – på startar gruppen, av stänger av.")}</div>
+      <div class="hint" style="margin-top:6px">${T("Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.")}</div>
       <div class="btns"><button class="danger small" data-act="del-zone">${T("Ta bort grupp")}</button></div>
     </div>`;
   }
