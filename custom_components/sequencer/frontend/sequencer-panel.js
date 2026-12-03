@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.14.1";
+const VERSION = "0.14.2";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
@@ -126,6 +126,7 @@ const EN = /*EN_DICT*/{
  "Används av": "Used by",
  "Art-Net": "Art-Net",
  "Attribut": "Attribute",
+ "Automatiska säkerhetskopior är inte inställda i Home Assistant, så kopian sparas bara lokalt – går enheten sönder försvinner den också. Ställ in dem en gång (plats och kryptering), så sparas kopiorna även på t.ex. en NAS eller i molnet.": "Automatic backups are not set up in Home Assistant, so the backup is only stored locally – if the device breaks, it is lost too. Set them up once (location and encryption), and backups are also stored on e.g. a NAS or in the cloud.",
  "Av": "Off",
  "Avancerat": "Advanced",
  "Avbryt sekvensen": "Abort the sequence",
@@ -180,6 +181,7 @@ const EN = /*EN_DICT*/{
  "En grupp saknar namn.": "A group has no name.",
  "En grupp är t.ex. ett rum eller en zon. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.": "A group is e.g. a room or a zone. Choose the equipment it needs. Whatever is required before it (according to the diagram) is included automatically, and equipment shared with another group that is running is not turned off.",
  "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode. The 15 latest are kept.",
+ "En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.": "A local backup is being created. Automatic backups are not set up in HA, so it is only stored on this device.",
  "En sekvens saknar namn.": "A sequence has no name.",
  "Enhet": "Device",
  "Enheten har inga knapphändelser. Prova Lyssna eller Entitet.": "The device has no button events. Try Listen or Entity.",
@@ -274,6 +276,7 @@ const EN = /*EN_DICT*/{
  "Krav": "Require",
  "Kunde inte ladda: {0}": "Could not load: {0}",
  "Kunde inte läsa in filen: {0}": "Could not load the file: {0}",
+ "Kunde inte skapa säkerhetskopian: {0}": "Could not create the backup: {0}",
  "Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.": "Could not create the backup: {0}. Set up automatic backups in HA first.",
  "Kunde inte spara: {0}": "Could not save: {0}",
  "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
@@ -414,6 +417,7 @@ const EN = /*EN_DICT*/{
  "Strömfördelare": "Power distributor",
  "Styr": "Controls",
  "Styrning": "Control",
+ "Ställ in automatiska säkerhetskopior…": "Set up automatic backups…",
  "Stäng": "Close",
  "Stäng av": "Turn off",
  "Stäng av Windows-dator (RPC)": "Shut down Windows PC (RPC)",
@@ -1404,25 +1408,43 @@ class SequencerPanel extends HTMLElement {
         <button class="primary" data-act="ha-backup" ${busy ? "disabled" : ""}>${busy ? T("Skapar säkerhetskopia…") : T("Skapa säkerhetskopia nu")}</button>
         <button data-act="ha-backup-open">${T("Återställ / visa alla…")}</button>
       </div>
+      ${this._haLocalOnly ? `<div class="warn-box" style="margin-top:8px">${T("Automatiska säkerhetskopior är inte inställda i Home Assistant, så kopian sparas bara lokalt – går enheten sönder försvinner den också. Ställ in dem en gång (plats och kryptering), så sparas kopiorna även på t.ex. en NAS eller i molnet.")}
+        <div class="btns" style="margin-top:6px"><button class="small" data-act="ha-backup-settings">${T("Ställ in automatiska säkerhetskopior…")}</button></div></div>` : ""}
       <div class="hint" style="margin-top:6px">${T("Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.")}</div></div>`;
+  }
+
+  /** Are HA's automatic backups set up (at least one location chosen)? null = unknown. */
+  async _haBackupConfigured() {
+    try {
+      const info = await this._hass.callWS({ type: "backup/config/info" });
+      return (info?.config?.create_backup?.agent_ids || []).length > 0;
+    } catch (e) { return null; }
   }
 
   async _haBackupNow() {
     if (!confirm(T("Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden."))) return;
     this._haBackup = "busy"; this._render();
-    const tries = [["backup", "create_automatic"], ["hassio", "backup_full"], ["backup", "create"]];
-    let lastErr = null;
-    for (const [domain, service] of tries) {
-      if (!this._hass.services?.[domain]?.[service]) continue;
-      try {
-        await this._hass.callService(domain, service, domain === "hassio" ? { name: `Sequencer ${new Date().toLocaleString("sv-SE")}` } : {});
-        lastErr = null;
-        this._toast(T("Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar."));
-        break;
-      } catch (e) { lastErr = e; }
+    // call_service via the websocket directly, so a failure doesn't also pop up HA's own error message.
+    const call = (domain, service, data = {}) => this._hass.callWS({ type: "call_service", domain, service, service_data: data });
+    const has = (d, s) => !!this._hass.services?.[d]?.[s];
+    const configured = await this._haBackupConfigured();
+    let done = false; let local = false; let lastErr = null;
+    if (configured !== false && has("backup", "create_automatic")) {
+      try { await call("backup", "create_automatic"); done = true; } catch (e) { lastErr = e; }
     }
-    if (lastErr) this._toast(T("Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.", errText(lastErr)), true);
-    this._haBackup = null; this._render();
+    if (!done) {
+      // Automatic backups not set up: make a plain local backup instead.
+      for (const [d, s, data] of [["hassio", "backup_full", { name: `Sequencer ${new Date().toLocaleString("sv-SE")}` }], ["backup", "create", {}]]) {
+        if (!has(d, s)) continue;
+        try { await call(d, s, data); done = true; local = true; break; } catch (e) { lastErr = e; }
+      }
+    }
+    this._haBackup = null;
+    this._haLocalOnly = local;
+    if (done) this._toast(local ? T("En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.")
+                                : T("Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar."));
+    else this._toast(T("Kunde inte skapa säkerhetskopian: {0}", errText(lastErr)), true);
+    this._render();
   }
 
   /* ------------------------------------------------------ debug reports */
@@ -2755,6 +2777,10 @@ class SequencerPanel extends HTMLElement {
         return;
       case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
       case "ha-backup": this._haBackupNow(); return;
+      case "ha-backup-settings":
+        history.pushState(null, "", "/config/backup/settings");
+        window.dispatchEvent(new CustomEvent("location-changed"));
+        return;
       case "ha-backup-open":
         history.pushState(null, "", "/config/backup/backups");
         window.dispatchEvent(new CustomEvent("location-changed"));
