@@ -540,5 +540,17 @@
  "Ansluter till Home Assistant igen…": "Reconnecting to Home Assistant…",
  "Försöker igen automatiskt. ({0})": "Trying again automatically. ({0})",
  "Försök nu": "Try now",
- "anslutningen till HA bröts": "the connection to HA was lost"
+ "anslutningen till HA bröts": "the connection to HA was lost",
+ "Säkerhetskopia av hela Home Assistant": "Backup of the whole of Home Assistant",
+ "Innehåller alla HA:s inställningar, integrationer från Marketplace (bl.a. Sequencer med dess inställningar) och – på Home Assistant OS – appar och deras data. Bra att ta innan uppdateringar eller större ändringar.": "Contains all of HA's settings, integrations from the Marketplace (including Sequencer and its settings) and – on Home Assistant OS – apps and their data. Good to make before updates or larger changes.",
+ "Senaste lyckade automatiska säkerhetskopia: {0}": "Latest successful automatic backup: {0}",
+ "Ingen automatisk säkerhetskopia hittades.": "No automatic backup found.",
+ "Nästa: {0}": "Next: {0}",
+ "Skapar säkerhetskopia…": "Creating backup…",
+ "Skapa säkerhetskopia nu": "Create backup now",
+ "Återställ / visa alla…": "Restore / show all…",
+ "Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.": "Restoring is done on HA's own backup page – there you choose what to restore and enter the encryption key. HA restarts afterwards.",
+ "Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden.": "Create a backup of the whole of Home Assistant now? It can take a few minutes; HA works as usual meanwhile.",
+ "Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar.": "The backup has started. You will see it under Restore / show all when it is done.",
+ "Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.": "Could not create the backup: {0}. Set up automatic backups in HA first."
 }

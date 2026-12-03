@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.13.4";
+const VERSION = "0.14.0";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
@@ -242,11 +242,13 @@ const EN = /*EN_DICT*/{
  "Inga steg.": "No steps.",
  "Inga säkerhetskopior ännu.": "No backups yet.",
  "Inga träffar bland förslagen.": "No matches among the suggestions.",
+ "Ingen automatisk säkerhetskopia hittades.": "No automatic backup found.",
  "Ingen grupp ännu": "No group yet",
  "Ingen knapp vald än": "No button chosen yet",
  "Ingen utrustning ännu.": "No equipment yet.",
  "Ingen åtgärd": "No action",
  "Ingår inte längre automatiskt: {0}": "No longer included automatically: {0}",
+ "Innehåller alla HA:s inställningar, integrationer från Marketplace (bl.a. Sequencer med dess inställningar) och – på Home Assistant OS – appar och deras data. Bra att ta innan uppdateringar eller större ändringar.": "Contains all of HA's settings, integrations from the Marketplace (including Sequencer and its settings) and – on Home Assistant OS – apps and their data. Good to make before updates or larger changes.",
  "Inställningar": "Settings",
  "Inställningarna är inlästa.": "The settings have been loaded.",
  "Kan inte tolka \"{0}\" – skriv t.ex. 1=255, 2-4=50%": "Cannot parse \"{0}\" – write e.g. 1=255, 2-4=50%",
@@ -271,6 +273,7 @@ const EN = /*EN_DICT*/{
  "Krav": "Require",
  "Kunde inte ladda: {0}": "Could not load: {0}",
  "Kunde inte läsa in filen: {0}": "Could not load the file: {0}",
+ "Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.": "Could not create the backup: {0}. Set up automatic backups in HA first.",
  "Kunde inte spara: {0}": "Could not save: {0}",
  "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
  "Källa": "Source",
@@ -323,6 +326,7 @@ const EN = /*EN_DICT*/{
  "Normal – följer pilarna": "Normal – follows the arrows",
  "När knappen trycks": "When the button is pressed",
  "När läget blir (tomt = varje ändring)": "When the state becomes (empty = every change)",
+ "Nästa: {0}": "Next: {0}",
  "Nätverk": "Network",
  "Något (X eller Y)": "Any (X or Y)",
  "Offline: {0}": "Offline: {0}",
@@ -357,6 +361,7 @@ const EN = /*EN_DICT*/{
  "Sekvensstyrning": "Sequencer",
  "Senast tryckt {0}": "Last pressed {0}",
  "Senaste felet:": "Latest error:",
+ "Senaste lyckade automatiska säkerhetskopia: {0}": "Latest successful automatic backup: {0}",
  "Sequencer i säkert läge": "Sequencer in safe mode",
  "Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.": "Sequencer could not start {0} times in a row with your settings and has therefore started as after a new installation ({1}). <b>Your settings have not been deleted</b> – they are saved as a backup.",
  "Sequencer startas om…": "Sequencer is restarting…",
@@ -366,8 +371,11 @@ const EN = /*EN_DICT*/{
  "Sequencers logg, även debug": "Sequencer's log, including debug",
  "Sidomenyn är återställd.": "The sidebar has been restored.",
  "Skapa en grupp först.": "Create a group first.",
+ "Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden.": "Create a backup of the whole of Home Assistant now? It can take a few minutes; HA works as usual meanwhile.",
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
  "Skapa rapport nu": "Create report now",
+ "Skapa säkerhetskopia nu": "Create backup now",
+ "Skapar säkerhetskopia…": "Creating backup…",
  "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Allt i en fil: uppsättning, händelser, Sequencers logg (även debug), relevanta varningar och fel från andra integrationer, system och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. If the same thing happens again it is counted on the same report instead of creating a new one. Everything in one file: setup, events, Sequencer's log (including debug), relevant warnings and errors from other integrations, system and status – passwords are removed.",
  "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Innehåller uppsättning, händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. If the same thing happens again it is counted on the same report instead of creating a new one. Contains setup, events, log and status – passwords are removed.",
  "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Innehåller händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. Contains events, log and status – passwords are removed.",
@@ -416,6 +424,8 @@ const EN = /*EN_DICT*/{
  "Stänger av…": "Turning off…",
  "Subwoofer": "Subwoofer",
  "System": "System",
+ "Säkerhetskopia av hela Home Assistant": "Backup of the whole of Home Assistant",
+ "Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar.": "The backup has started. You will see it under Restore / show all when it is done.",
  "Säkerhetskopian är återställd.": "The backup has been restored.",
  "Säkerhetskopior av inställningar": "Backups of the settings",
  "Säkert läge – Sequencer har startat utan dina inställningar": "Safe mode – Sequencer has started without your settings",
@@ -590,10 +600,12 @@ const EN = /*EN_DICT*/{
  "Ändringar börjar gälla när du sparar.": "Changes take effect when you save.",
  "Ångra": "Undo",
  "Återställ": "Restore",
+ "Återställ / visa alla…": "Restore / show all…",
  "Återställ som innan": "Restore as before",
  "Återställ till automatisk": "Reset to automatic",
  "Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia.": "Restore this backup? Your current settings are saved as a new backup first.",
  "Återställa till den automatiska sekvensen? Dina ändringar försvinner.": "Reset to the automatic sequence? Your changes will be lost.",
+ "Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.": "Restoring is done on HA's own backup page – there you choose what to restore and enter the encryption key. HA restarts afterwards.",
  "Öppna flödesschemat": "Open the flow chart",
  "Övergång": "Transition",
  "Övrigt": "Other",
@@ -1376,6 +1388,42 @@ class SequencerPanel extends HTMLElement {
       <div class="steps" style="margin-top:8px">${this._backups === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga säkerhetskopior ännu.")}</span></div>`}</div></div>`;
   }
 
+  /* ------------------------------------------- Home Assistant backup */
+  _haBackupCard() {
+    const st = this._hass.states;
+    const last = Object.entries(st).find(([id]) => /^sensor\..*last_successful_automatic_backup$/.test(id))?.[1];
+    const next = Object.entries(st).find(([id]) => /^sensor\..*next_scheduled_automatic_backup$/.test(id))?.[1];
+    const fmt = (s) => s && !["unknown", "unavailable"].includes(s.state)
+      ? new Date(s.state).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" }) : null;
+    const busy = this._haBackup === "busy";
+    return `<div class="card"><h2>${T("Säkerhetskopia av hela Home Assistant")}</h2>
+      <div class="hint">${T("Innehåller alla HA:s inställningar, integrationer från Marketplace (bl.a. Sequencer med dess inställningar) och – på Home Assistant OS – appar och deras data. Bra att ta innan uppdateringar eller större ändringar.")}</div>
+      <p>${fmt(last) ? T("Senaste lyckade automatiska säkerhetskopia: {0}", fmt(last)) : T("Ingen automatisk säkerhetskopia hittades.")}${fmt(next) ? ` · ${T("Nästa: {0}", fmt(next))}` : ""}</p>
+      <div class="btns">
+        <button class="primary" data-act="ha-backup" ${busy ? "disabled" : ""}>${busy ? T("Skapar säkerhetskopia…") : T("Skapa säkerhetskopia nu")}</button>
+        <button data-act="ha-backup-open">${T("Återställ / visa alla…")}</button>
+      </div>
+      <div class="hint" style="margin-top:6px">${T("Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.")}</div></div>`;
+  }
+
+  async _haBackupNow() {
+    if (!confirm(T("Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden."))) return;
+    this._haBackup = "busy"; this._render();
+    const tries = [["backup", "create_automatic"], ["hassio", "backup_full"], ["backup", "create"]];
+    let lastErr = null;
+    for (const [domain, service] of tries) {
+      if (!this._hass.services?.[domain]?.[service]) continue;
+      try {
+        await this._hass.callService(domain, service, domain === "hassio" ? { name: `Sequencer ${new Date().toLocaleString("sv-SE")}` } : {});
+        lastErr = null;
+        this._toast(T("Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar."));
+        break;
+      } catch (e) { lastErr = e; }
+    }
+    if (lastErr) this._toast(T("Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.", errText(lastErr)), true);
+    this._haBackup = null; this._render();
+  }
+
   /* ------------------------------------------------------ debug reports */
   async _loadReports() {
     try { this._reports = (await this._hass.callWS({ type: "sequencer/reports" })).reports; }
@@ -1457,7 +1505,9 @@ class SequencerPanel extends HTMLElement {
       <div class="seg" style="margin-top:0">${[["auto", T("Som Home Assistant")], ["sv", "Svenska"], ["en", "English"]].map(([k, l]) =>
         `<button class="${lc === k ? "sel" : ""}" data-act="set-lang" data-lang="${k}">${l}</button>`).join("")}</div>
       <div class="hint" style="margin-top:8px">${T("Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.")}</div></div>`;
-    return `<div class="content">${langCard}${this._reportsCard()}${this._backupsCard()}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
+    return `<div class="content"><div class="row-between" style="margin-bottom:8px"><h2 style="margin:0">${T("Inställningar")}</h2>
+        <button data-act="settings-close">✕ ${T("Stäng")}</button></div>
+      ${langCard}${this._backupsCard()}${this._haBackupCard()}${this._reportsCard()}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
       <div class="hint">${T("Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.")}</div>
       <p>${status}</p>
       <div class="btns">
@@ -2702,10 +2752,21 @@ class SequencerPanel extends HTMLElement {
         this._hass.callWS({ type: "sequencer/reports/create" }).then(() => this._loadReports()).catch((e) => this._toast(errText(e), true));
         return;
       case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
+      case "ha-backup": this._haBackupNow(); return;
+      case "ha-backup-open":
+        history.pushState(null, "", "/config/backup/backups");
+        window.dispatchEvent(new CustomEvent("location-changed"));
+        return;
+      case "settings-close": this._tab = this._prevTab || "control"; this._render(); return;
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
       case "start-only": this._startInfo = null; this._applyStartPage(true, false); return;
       case "start-restore": this._startInfo = null; this._restoreStartPage(); return;
-      case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") { this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; } this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
+      case "tab": {
+        const next = btn.dataset.tab;
+        if (next === "settings" && this._tab === "settings") { this._tab = this._prevTab || "control"; this._hl = null; this._render(); return; }
+        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; }
+        this._tab = next; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
+      }
       case "zone":
         try { await this._hass.callWS({ type: "sequencer/zone", zone_id: btn.dataset.id, action: btn.dataset.action }); }
         catch (e) { this._toast(errText(e), true); }
