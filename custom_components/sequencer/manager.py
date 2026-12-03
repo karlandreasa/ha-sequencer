@@ -43,6 +43,7 @@ ENTITY_STATE_ACTIONS = {"turn_on", "light", "wol"}
 VERIFY_SECONDS = 10
 VERIFY_WOL_SECONDS = 180
 LED_CONFIRM_SECONDS = 10
+LED_MODE_VALUES = {"off": 0, "on": 1, "slow": 2, "fast": 3}  # number-entity LEDs
 
 EMPTY_CONFIG: dict[str, Any] = {"nodes": [], "edges": [], "zones": [], "remotes": []}
 
@@ -683,6 +684,8 @@ class SequencerManager:
         task = self._led_tasks.get(entity)
         if mode in ("slow", "fast") and self._led_shown.get(entity) == mode and task and not task.done():
             return  # already blinking like that – don't restart the rhythm
+        if entity.startswith("number.") and self._led_shown.get(entity) == mode:
+            return  # self-blinking LED already has this mode – no extra message
         if task and not task.done():
             task.cancel()
         self._led_shown[entity] = mode
@@ -721,6 +724,9 @@ class SequencerManager:
         self._led([z for z in with_led if z in self.zones_active], "on")
 
     async def _led_set(self, entity: str, on: bool) -> None:
+        if entity.startswith("number."):
+            await self._led_set_mode(entity, "on" if on else "off")
+            return
         try:
             # Blocking (with a short timeout) so a cancelled blink can't land after the final state.
             async with asyncio.timeout(3):
@@ -730,7 +736,22 @@ class SequencerManager:
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("LED %s: %s", entity, err)
 
+    async def _led_set_mode(self, entity: str, mode: str) -> None:
+        """LED that blinks by itself (e.g. seq-remote firmware): a number entity
+        taking the mode 0 off, 1 on, 2 slow blink, 3 fast blink. One message per
+        change instead of one per blink."""
+        try:
+            async with asyncio.timeout(3):
+                await self.hass.services.async_call(
+                    "number", "set_value", {"entity_id": entity, "value": LED_MODE_VALUES[mode]}, blocking=True
+                )
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("LED %s: %s", entity, err)
+
     async def _async_led(self, entity: str, mode: str) -> None:
+        if entity.startswith("number."):
+            await self._led_set_mode(entity, mode)
+            return
         if mode in ("slow", "fast"):
             half = 0.7 if mode == "slow" else 0.18
             state = True

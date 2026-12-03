@@ -1,7 +1,7 @@
 """Constants for the Sequencer integration."""
 
 DOMAIN = "sequencer"
-VERSION = "0.8.0"
+VERSION = "0.8.1"
 
 STORAGE_KEY_V1 = f"{DOMAIN}.sequences"
 STORAGE_KEY_CONFIG = f"{DOMAIN}.config"

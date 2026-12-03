@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.8.0";
+const VERSION = "0.8.1";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -246,9 +246,9 @@ const EN = /*EN_DICT*/{
  "Kunde inte spara: {0}": "Could not save: {0}",
  "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
  "LED-entitet": "LED entity",
- "LED-entitet (light/switch)": "LED entity (light/switch)",
+ "LED-entitet (light/switch/number)": "LED entity (light/switch/number)",
  "LED-entiteter": "LED entities",
- "LED-entiteter (light/switch)": "LED entities (light/switch)",
+ "LED-entiteter (light/switch/number)": "LED entities (light/switch/number)",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
@@ -1887,7 +1887,7 @@ class SequencerPanel extends HTMLElement {
           ${(IMAGES[n.image] || IMAGES.generic)[1]}<span>${esc(n.name || "?")}${auto ? `<small>${T("automatiskt")}</small>` : ""}${sh.length ? `<small>${T("delas med {0}", esc(sh.join(", ")))}</small>` : ""}</span></label>`;
       }).join("")}</div>
       <div class="lbl">${T("Status-LED (valfritt)")}</div>
-      <div class="row"><label class="grow">${T("LED-entiteter (light/switch)")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
+      <div class="row"><label class="grow">${T("LED-entiteter (light/switch/number)")}${this._chips(z.leds, "zled", ["light", "switch", "number"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
       ${this._ledConflicts(z)}
       <div class="row">${this._ledAfterStop(z)}</div>
       ${this._ledLegend()}
@@ -1936,7 +1936,7 @@ class SequencerPanel extends HTMLElement {
           ${this._iconButton(z)}</div>
         ${this._iconChooser(z)}
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
-        <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
+        <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch", "number"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
           ${this._ledConflicts(z)}
           <div class="row">${this._ledAfterStop(z)}</div>${this._ledLegend()}</details>`;
     } else {

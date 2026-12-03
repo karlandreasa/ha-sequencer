@@ -26,6 +26,10 @@ static const int BUTTON_GPIOS[BUTTON_COUNT] = {10, 11, 12, 22};
 static const int LED_GPIOS[LED_COUNT] = {0, 1, 2, 3, 13, 14, 4, 5};
 #define LED_ACTIVE_HIGH 1
 
+/* Blinktakt (halv period). Samma takt som Sequencer använder. */
+#define LED_SLOW_HALF_MS 700
+#define LED_FAST_HALF_MS 180
+
 /* Kortets egen LED (GPIO8): blinkar tills enheten är ansluten till Zigbee. */
 #define STATUS_LED_GPIO 8
 
@@ -46,5 +50,5 @@ static const int LED_GPIOS[LED_COUNT] = {0, 1, 2, 3, 13, 14, 4, 5};
 #define ZB_MODEL        "\x0A" "seq-remote"
 
 /* Firmwareversion – visas som "Firmware" på enhetssidan i ZHA. */
-#define FW_VERSION      "0.1.0"
+#define FW_VERSION      "0.2.0"
 #define ZB_SW_BUILD_ID  "\x05" FW_VERSION

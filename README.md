@@ -70,13 +70,14 @@ There are pictures for mixer, amplifier, DSP, speakers, lighting console, spotli
 
 ## Status LED per group
 
-Choose one or more light or switch entities, e.g. GPIO LEDs. All of them show the same status:
+Choose one or more light, switch or number entities, e.g. GPIO LEDs. All of them show the same status:
 
 - **Slow blinking** while the sequence runs.
 - **Steady light** as long as the group is on. After a successful turn-off: off directly by default, or a short confirmation of any number of seconds.
 - **Shared LED:** if several groups use the same LED, it stays lit as long as any of them is on. Priority: error (fast blinking) first, then a running sequence (slow blinking), then steady light – so an error is never hidden by another group.
 - If you change or remove a group's LED, the old LED is switched off and the new one shows the current status straight away. When HA starts, LEDs of running groups are lit and the others switched off.
 - **Fast blinking** on errors, until the group runs again.
+- **LEDs that blink by themselves:** a number entity (such as the LED mode of [seq-remote](firmware/zb-remote/README.md)) gets the mode 0 off, 1 on, 2 slow blink or 3 fast blink. Sequencer sends one message per change, and the device blinks on its own.
 
 ## Remotes
 

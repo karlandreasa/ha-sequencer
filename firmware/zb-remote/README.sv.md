@@ -1,14 +1,14 @@
-# seq-remote – Zigbee-fjärrkontroll för Sequencer (v0.1)
+# seq-remote – Zigbee-fjärrkontroll för Sequencer (v0.2)
 
 🇬🇧 [English](README.md) · 🇸🇪 Svenska
 
 Firmware för en hemmabyggd Zigbee-fjärrkontroll med **1–4 tryckknappar** och **upp till 8 status-LED:ar**. Den är gjord för Sequencer men fungerar med vilken Home Assistant-installation som helst med ZHA.
 
 - Knapparna skiljer på **kort tryck, dubbeltryck och långt tryck**.
-- Varje LED blir en **switch** i Home Assistant. Sequencer kan använda den som status-LED för en grupp.
+- Varje LED blir en **switch** och ett **LED-läge** (av, på, långsam eller snabb blink) i Home Assistant. Blinkningen sker i kortet, så Zigbee bär bara själva lägesbytet. Sequencer kan använda LED:en som status-LED för en grupp.
 - Kortet drivs via USB-C och är en **Zigbee-router**, så det förstärker också Zigbee-nätet.
 
-> **Status v0.1:** otestad på riktig hårdvara. Rapportera gärna problem.
+> **Status v0.2:** otestad på riktig hårdvara. Rapportera gärna problem.
 
 ## Hårdvara
 
@@ -107,7 +107,7 @@ Rör inte de övriga pinnarna:
 När allt fungerar ser du i monitorn:
 
 ```
-seq-remote firmware 0.1.0
+seq-remote firmware 0.2.0
 Ny enhet – söker nätverk (aktivera parning i HA)
 ```
 
@@ -115,15 +115,22 @@ Ny enhet – söker nätverk (aktivera parning i HA)
 
 1. Gå till **Inställningar → Enheter och tjänster → Zigbee Home Automation → Lägg till enhet**.
 2. Sätt ström på kortet. Kortets gröna LED **blinkar** medan det letar efter ett nätverk och **slocknar** när det har anslutit.
-3. Enheten dyker upp som **karlandreasa seq-remote**, med firmwareversionen 0.1.0 på enhetssidan.
+3. Enheten dyker upp som **karlandreasa seq-remote**, med firmwareversionen 0.2.0 på enhetssidan.
 
 Lyckas inte parningen? Håll in **BUT1 i 5 sekunder**. Då lämnar kortet nätverket, startar om och söker igen.
 
 ## Vad som syns i Home Assistant
 
-### LED:ar = switchar
+### LED:ar = switch + LED-läge
 
-LED 1–8 är endpoint 1–8. Varje LED blir en `switch.…`-entitet som tänder och släcker lampan. Byt gärna namn på dem, till exempel "Status scen".
+LED 1–8 är endpoint 1–8. Varje LED ger två entiteter, och de hänger ihop:
+
+| Entitet | Gör |
+|---|---|
+| `switch.…` | **På** = fast sken, **av** = släckt. Visar "på" även när LED:en blinkar. |
+| `number.…` (LED mode) | **0** av, **1** på, **2** långsam blink (0,7 s), **3** snabb blink (0,18 s) |
+
+Blinkningen sker i kortet. Ett lägesbyte är ett enda Zigbee-meddelande, oavsett hur länge LED:en blinkar. Byt gärna namn på entiteterna, till exempel "Status scen".
 
 ### Knappar = `zha_event`
 
@@ -146,12 +153,11 @@ Knapp 1–4 har `endpoint_id` 11–14. Under **Utvecklarverktyg → Händelser**
 
 Varje trycktyp på varje knapp kan alltså göra en egen sak. Fyra knappar ger upp till tolv funktioner.
 
-**Status-LED:** Under fliken **Grupper** väljer du LED:ens switch som gruppens status-LED. Sequencer tänder, släcker och blinkar den.
+**Status-LED:** Under fliken **Grupper** väljer du LED:ens **number-entitet (LED mode)** som gruppens status-LED. Sequencer skickar då bara lägesbyten, och kortet blinkar själv. Kräver Sequencer 0.8.1 eller senare. Väljer du switchen i stället fungerar det också, men då blinkar Sequencer genom att slå av och på över Zigbee.
 
 ## Kända begränsningar i v0.1
 
 - **Otestad på hårdvara.** API:t i esp-zigbee-sdk ändras ibland mellan versioner. Om bygget klagar på ett fältnamn, öppna ett ärende med felmeddelandet.
-- **Blinkning går över Zigbee.** Sequencer blinkar en LED genom att slå switchen av och på, så varje blinkning är ett Zigbee-meddelande. Långsam blinkning fungerar bra. Snabb blinkning (0,18 s) kan bli ojämn i ett stort eller belastat nät.
 - **LED-läget sparas inte vid strömavbrott.** LED:arna är släckta efter omstart tills Home Assistant sätter dem igen.
 - **Ingen ZHA-quirk ännu.** Knapparna går inte att välja som "enhetsutlösare" i automationsguiden. Använd Sequencers lyssnarläge eller en event-trigger i YAML.
 
@@ -171,8 +177,20 @@ actions:
       entity_id: light.scen
 ```
 
+## Exempel: blinka LED 1 från en automation
+
+```yaml
+actions:
+  - action: number.set_value
+    target:
+      entity_id: number.karlandreasa_seq_remote_led_mode   # se ditt entitets-id
+    data:
+      value: 2   # långsam blink
+```
+
 ## Versioner
 
 | Version | Ändringar |
 |---|---|
+| 0.2.0 | Blinkningen sker i kortet. Nytt LED-läge (number) per LED: 0 av, 1 på, 2 långsam, 3 snabb. |
 | 0.1.0 | Första versionen: 1–4 knappar (kort, dubbel och långt tryck), 1–8 LED:ar, router, statuslampa och omparning via BUT1. |

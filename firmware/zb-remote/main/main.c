@@ -2,8 +2,11 @@
  * Zigbee-fjärrkontroll: 1–4 knappar + upp till 8 status-LED:ar.
  * Olimex ESP32-H2-DevKit-LiPo, ESP-IDF + esp-zigbee-sdk. Zigbee-roll: router.
  *
- *  - LED n   = endpoint LED_EP_BASE+n-1, On/Off-kluster (server).
- *              Visas som switch i Home Assistant.
+ *  - LED n   = endpoint LED_EP_BASE+n-1, med två kluster (server):
+ *              On/Off        -> switch i HA (på/av)
+ *              Analog Output -> number i HA, LED-läge 0 av, 1 på,
+ *                               2 långsam blink, 3 snabb blink.
+ *              Blinkningen sker i kortet; Zigbee bär bara lägesbytet.
  *  - Knapp n = endpoint BUTTON_EP_BASE+n-1, On/Off-kluster (klient).
  *              Skickar ett kommando till koordinatorn per händelse:
  *                kort tryck  -> "toggle"
@@ -34,11 +37,42 @@ static volatile bool s_joined = false;
 typedef enum { PRESS_SINGLE, PRESS_DOUBLE, PRESS_LONG } press_t;
 static const char *PRESS_NAME[] = {"kort", "dubbel", "långt"};
 
+/* LED-lägen. Styrs via Analog Output (number i HA) eller On/Off (switch i HA). */
+enum { LED_OFF = 0, LED_ON = 1, LED_SLOW = 2, LED_FAST = 3 };
+static volatile uint8_t s_led_mode[LED_COUNT];
+static volatile int64_t s_led_since_ms[LED_COUNT]; /* när blinkningen startade */
+
 /* ---------- GPIO ---------- */
 
 static void led_set(int idx, bool on)
 {
     gpio_set_level(LED_GPIOS[idx], LED_ACTIVE_HIGH ? on : !on);
+}
+
+/* Sätt ett LED-läge. Själva blinkandet sköts av led_tick() i knapptråden. */
+static void led_mode_set(int idx, uint8_t mode)
+{
+    if (mode > LED_FAST) {
+        mode = LED_FAST;
+    }
+    s_led_since_ms[idx] = esp_timer_get_time() / 1000;
+    s_led_mode[idx] = mode;
+    if (mode == LED_OFF || mode == LED_ON) {
+        led_set(idx, mode == LED_ON);
+    }
+}
+
+/* Anropas var 10:e ms. Blinkar börjar alltid med tänd fas. */
+static void led_tick(int64_t now_ms)
+{
+    for (int i = 0; i < LED_COUNT; i++) {
+        uint8_t mode = s_led_mode[i];
+        if (mode == LED_SLOW || mode == LED_FAST) {
+            int64_t half = mode == LED_SLOW ? LED_SLOW_HALF_MS : LED_FAST_HALF_MS;
+            int64_t t = now_ms - s_led_since_ms[i];
+            led_set(i, (t / half) % 2 == 0);
+        }
+    }
 }
 
 static void gpio_setup(void)
@@ -62,15 +96,15 @@ static void gpio_setup(void)
     gpio_set_level(STATUS_LED_GPIO, 0);
 }
 
-/* Läs On/Off-attributen och sätt LED:arna därefter. */
+/* Läs LED-lägesattributen och sätt LED:arna därefter. */
 static void leds_sync_from_attributes(void)
 {
     for (int i = 0; i < LED_COUNT; i++) {
         esp_zb_zcl_attr_t *a = esp_zb_zcl_get_attribute(
-            LED_EP_BASE + i, ESP_ZB_ZCL_CLUSTER_ID_ON_OFF,
-            ESP_ZB_ZCL_CLUSTER_SERVER_ROLE, ESP_ZB_ZCL_ATTR_ON_OFF_ON_OFF_ID);
+            LED_EP_BASE + i, ESP_ZB_ZCL_CLUSTER_ID_ANALOG_OUTPUT,
+            ESP_ZB_ZCL_CLUSTER_SERVER_ROLE, ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_PRESENT_VALUE_ID);
         if (a && a->data_p) {
-            led_set(i, *(bool *)a->data_p);
+            led_mode_set(i, (uint8_t)(*(float *)a->data_p + 0.5f));
         }
     }
 }
@@ -179,6 +213,8 @@ static void button_task(void *arg)
             boot_held_ms = 0;
         }
 
+        led_tick(now);
+
         /* Kortets LED: blinkar (1 Hz) tills ansluten, sedan släckt. */
         blink_ms += POLL_MS;
         gpio_set_level(STATUS_LED_GPIO, !s_joined && (blink_ms % 1000) < 500);
@@ -188,6 +224,24 @@ static void button_task(void *arg)
 }
 
 /* ---------- Zigbee ---------- */
+
+/* Skicka ett attributvärde till koordinatorn så att HA visar rätt läge.
+ * Anropas från Zigbee-tråden (action handler), så inget lås behövs. */
+static void attr_report(uint8_t ep, uint16_t cluster, uint16_t attr)
+{
+    if (!s_joined) {
+        return;
+    }
+    esp_zb_zcl_report_attr_cmd_t cmd = {0};
+    cmd.zcl_basic_cmd.dst_addr_u.addr_short = 0x0000;
+    cmd.zcl_basic_cmd.dst_endpoint = 1;
+    cmd.zcl_basic_cmd.src_endpoint = ep;
+    cmd.address_mode = ESP_ZB_APS_ADDR_MODE_16_ENDP_PRESENT;
+    cmd.clusterID = cluster;
+    cmd.attributeID = attr;
+    cmd.direction = ESP_ZB_ZCL_CMD_DIRECTION_TO_CLI;
+    esp_zb_zcl_report_attr_cmd_req(&cmd);
+}
 
 static esp_err_t zb_action_handler(esp_zb_core_action_callback_id_t id, const void *message)
 {
@@ -199,12 +253,37 @@ static esp_err_t zb_action_handler(esp_zb_core_action_callback_id_t id, const vo
         return ESP_ERR_INVALID_ARG;
     }
     int ep = m->info.dst_endpoint;
+    if (ep < LED_EP_BASE || ep >= LED_EP_BASE + LED_COUNT || !m->attribute.data.value) {
+        return ESP_OK;
+    }
+    int idx = ep - LED_EP_BASE;
+
     if (m->info.cluster == ESP_ZB_ZCL_CLUSTER_ID_ON_OFF &&
-        m->attribute.id == ESP_ZB_ZCL_ATTR_ON_OFF_ON_OFF_ID &&
-        ep >= LED_EP_BASE && ep < LED_EP_BASE + LED_COUNT) {
-        bool on = m->attribute.data.value ? *(bool *)m->attribute.data.value : false;
-        ESP_LOGI(TAG, "LED %d -> %s", ep - LED_EP_BASE + 1, on ? "på" : "av");
-        led_set(ep - LED_EP_BASE, on);
+        m->attribute.id == ESP_ZB_ZCL_ATTR_ON_OFF_ON_OFF_ID) {
+        /* Switchen i HA: på = fast sken, av = släckt. Spegla till lägesattributet. */
+        bool on = *(bool *)m->attribute.data.value;
+        ESP_LOGI(TAG, "LED %d -> %s", idx + 1, on ? "på" : "av");
+        led_mode_set(idx, on ? LED_ON : LED_OFF);
+        float mode = on ? LED_ON : LED_OFF;
+        esp_zb_zcl_set_attribute_val(ep, ESP_ZB_ZCL_CLUSTER_ID_ANALOG_OUTPUT,
+                                     ESP_ZB_ZCL_CLUSTER_SERVER_ROLE,
+                                     ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_PRESENT_VALUE_ID, &mode, false);
+        attr_report(ep, ESP_ZB_ZCL_CLUSTER_ID_ANALOG_OUTPUT,
+                    ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_PRESENT_VALUE_ID);
+    } else if (m->info.cluster == ESP_ZB_ZCL_CLUSTER_ID_ANALOG_OUTPUT &&
+               m->attribute.id == ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_PRESENT_VALUE_ID) {
+        /* LED-läget i HA (number): 0 av, 1 på, 2 långsam blink, 3 snabb blink. */
+        float v = *(float *)m->attribute.data.value;
+        uint8_t mode = v <= 0 ? LED_OFF : (uint8_t)(v + 0.5f);
+        static const char *names[] = {"av", "på", "långsam blink", "snabb blink"};
+        led_mode_set(idx, mode);
+        ESP_LOGI(TAG, "LED %d -> %s", idx + 1, names[s_led_mode[idx]]);
+        /* Switchen visar "på" så länge LED:en lyser eller blinkar. */
+        bool on = s_led_mode[idx] != LED_OFF;
+        esp_zb_zcl_set_attribute_val(ep, ESP_ZB_ZCL_CLUSTER_ID_ON_OFF,
+                                     ESP_ZB_ZCL_CLUSTER_SERVER_ROLE,
+                                     ESP_ZB_ZCL_ATTR_ON_OFF_ON_OFF_ID, &on, false);
+        attr_report(ep, ESP_ZB_ZCL_CLUSTER_ID_ON_OFF, ESP_ZB_ZCL_ATTR_ON_OFF_ON_OFF_ID);
     }
     return ESP_OK;
 }
@@ -322,6 +401,22 @@ static void zigbee_task(void *arg)
         esp_zb_on_off_cluster_cfg_t onoff_cfg = { .on_off = false };
         esp_zb_cluster_list_add_on_off_cluster(cl, esp_zb_on_off_cluster_create(&onoff_cfg),
                                                ESP_ZB_ZCL_CLUSTER_SERVER_ROLE);
+
+        /* LED-läge 0–3 som Analog Output -> number-entitet i ZHA. */
+        esp_zb_analog_output_cluster_cfg_t ao_cfg = {
+            .out_of_service = false,
+            .present_value = LED_OFF,
+            .status_flags = 0,
+        };
+        esp_zb_attribute_list_t *ao = esp_zb_analog_output_cluster_create(&ao_cfg);
+        float ao_min = 0, ao_max = 3, ao_res = 1;
+        esp_zb_analog_output_cluster_add_attr(ao, ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_MIN_PRESENT_VALUE_ID, &ao_min);
+        esp_zb_analog_output_cluster_add_attr(ao, ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_MAX_PRESENT_VALUE_ID, &ao_max);
+        esp_zb_analog_output_cluster_add_attr(ao, ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_RESOLUTION_ID, &ao_res);
+        esp_zb_analog_output_cluster_add_attr(ao, ESP_ZB_ZCL_ATTR_ANALOG_OUTPUT_DESCRIPTION_ID,
+                                              (void *)"\x08" "LED mode");
+        esp_zb_cluster_list_add_analog_output_cluster(cl, ao, ESP_ZB_ZCL_CLUSTER_SERVER_ROLE);
+
         add_endpoint(ep_list, cl, LED_EP_BASE + i, ESP_ZB_HA_ON_OFF_OUTPUT_DEVICE_ID);
     }
 
