@@ -461,5 +461,6 @@
  "blinkar långsamt – sekvensen körs": "blinks slowly – the sequence is running",
  "lyser – gruppen är igång": "lit – the group is on",
  "blinkar snabbt – fel, tills gruppen körs igen": "blinks fast – error, until the group runs again",
- "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED."
+ "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED.",
+ "delad LED: lyser så länge någon av grupperna är igång, fel prioriteras": "shared LED: lit as long as any of the groups is on, errors take priority"
 }

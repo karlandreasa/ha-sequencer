@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.3";
+const VERSION = "0.7.4";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -435,6 +435,7 @@ const EN = /*EN_DICT*/{
  "av": "off",
  "blinkar långsamt – sekvensen körs": "blinks slowly – the sequence is running",
  "blinkar snabbt – fel, tills gruppen körs igen": "blinks fast – error, until the group runs again",
+ "delad LED: lyser så länge någon av grupperna är igång, fel prioriteras": "shared LED: lit as long as any of the groups is on, errors take priority",
  "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED.",
  "delas med {0}": "shared with {0}",
  "dubbeltryck": "double press",
@@ -1703,7 +1704,7 @@ class SequencerPanel extends HTMLElement {
       ${row('<span class="ledsym slow"></span>', T("blinkar långsamt – sekvensen körs"))}
       ${row('<span class="ledsym"></span>', T("lyser – gruppen är igång"))}
       ${row('<span class="ledsym fast"></span>', T("blinkar snabbt – fel, tills gruppen körs igen"))}
-      ${row('<span class="legend-sym">⚠</span>', T("delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED."))}
+      ${row('<span class="legend-sym">⚠</span>', T("delad LED: lyser så länge någon av grupperna är igång, fel prioriteras"))}
     </div>`;
   }
 
