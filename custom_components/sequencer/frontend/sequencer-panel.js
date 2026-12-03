@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.7";
+const VERSION = "0.7.8";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -870,7 +870,7 @@ table.rules input[type=number] { width:76px; }
 .legend > div { display:flex; align-items:flex-start; gap:8px; }
 .legend .dotw { margin-top:4px; }
 .legend .legend-sym { width:10px; flex:none; text-align:center; font-size:12px; line-height:18px; }
-.ledsym { display:inline-block; width:10px; height:10px; border-radius:50%; background:#f9b800; box-shadow:0 0 4px #f9b800; flex:none; margin-top:4px; }
+.ledsym { display:inline-block; width:10px; height:10px; border-radius:50%; background:#2ecc40; box-shadow:0 0 4px #2ecc40; flex:none; margin-top:4px; }
 .ledsym.slow { animation:dotblink 1.4s steps(1) infinite; }
 .ledsym.fast { animation:dotblink .36s steps(1) infinite; }
 .banner { border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; line-height:1.5; }
