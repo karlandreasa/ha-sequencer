@@ -243,7 +243,8 @@ def _validate_config(raw: dict[str, Any]) -> dict[str, Any]:
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
-    for handler in (ws_config, ws_save, ws_subscribe, ws_zone, ws_test_node, ws_learn):
+    for handler in (ws_config, ws_save, ws_subscribe, ws_zone, ws_test_node, ws_learn,
+                    ws_reports, ws_report_get, ws_report_delete, ws_report_create):
         websocket_api.async_register_command(hass, handler)
 
 
@@ -333,6 +334,55 @@ async def ws_test_node(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "failed", str(err))
         return
     connection.send_result(msg["id"])
+
+
+# --------------------------------------------------------------------- reports
+def _hub(hass: HomeAssistant):
+    return hass.data.get(f"{DOMAIN}_reports")
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/reports"})
+@websocket_api.require_admin
+@callback
+def ws_reports(hass: HomeAssistant, connection, msg) -> None:
+    hub = _hub(hass)
+    items = [{k: r.get(k) for k in ("id", "time", "reason", "source", "version")} for r in (hub.reports if hub else [])]
+    connection.send_result(msg["id"], {"reports": items})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/reports/get", vol.Required("id"): str})
+@websocket_api.require_admin
+@callback
+def ws_report_get(hass: HomeAssistant, connection, msg) -> None:
+    hub = _hub(hass)
+    report = next((r for r in (hub.reports if hub else []) if r["id"] == msg["id"]), None)
+    if report is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "Rapporten finns inte"))
+        return
+    connection.send_result(msg["id"], report)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "sequencer/reports/delete", vol.Optional("report_id"): vol.Any(None, str)}
+)
+@websocket_api.require_admin
+@callback
+def ws_report_delete(hass: HomeAssistant, connection, msg) -> None:
+    if hub := _hub(hass):
+        hub.delete(msg.get("report_id"))
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/reports/create", vol.Optional("reason"): str})
+@websocket_api.require_admin
+@callback
+def ws_report_create(hass: HomeAssistant, connection, msg) -> None:
+    hub = _hub(hass)
+    if hub is None:
+        connection.send_error(msg["id"], "not_loaded", tr(hass, "Sequencer är inte laddad"))
+        return
+    report = hub.create(msg.get("reason") or tr(hass, "Skapad för hand"), source="manual")
+    connection.send_result(msg["id"], {"id": report["id"]})
 
 
 # --------------------------------------------------------------------- learn mode

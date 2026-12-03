@@ -13,5 +13,17 @@
       "already_configured": "Sekvensstyrning är redan installerad.",
       "single_instance_allowed": "Sekvensstyrning är redan installerad."
     }
+  },
+  "services": {
+    "create_report": {
+      "name": "Skapa felrapport",
+      "description": "Sparar en felrapport (logg, händelser, status) som du hittar under Inställningar i Sekvensstyrning-panelen.",
+      "fields": {
+        "reason": {
+          "name": "Orsak",
+          "description": "Visas som rapportens rubrik."
+        }
+      }
+    }
   }
 }

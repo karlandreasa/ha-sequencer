@@ -13,5 +13,17 @@
       "already_configured": "Sequencer is already set up.",
       "single_instance_allowed": "Sequencer is already set up."
     }
+  },
+  "services": {
+    "create_report": {
+      "name": "Create debug report",
+      "description": "Saves a debug report (journal, log, state) that you find under Settings in the Sequencer panel.",
+      "fields": {
+        "reason": {
+          "name": "Reason",
+          "description": "Shown as the report's title."
+        }
+      }
+    }
   }
 }

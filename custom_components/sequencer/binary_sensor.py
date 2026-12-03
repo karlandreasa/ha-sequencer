@@ -59,7 +59,13 @@ class SequencerOk(BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"last_heartbeat": self._last.isoformat(), "version": VERSION}
+        hub = self.hass.data.get(f"{DOMAIN}_reports") if self.hass else None
+        return {
+            "last_heartbeat": self._last.isoformat(),
+            "version": VERSION,
+            # Something has gone wrong since HA was started (only an HA restart clears it).
+            "fault_since_ha_start": bool(hub and hub.fault_since_start),
+        }
 
     async def async_added_to_hass(self) -> None:
         @callback
@@ -68,3 +74,6 @@ class SequencerOk(BinarySensorEntity):
             self.async_write_ha_state()
 
         self.async_on_remove(async_track_time_interval(self.hass, _beat, timedelta(seconds=HEARTBEAT_SECONDS)))
+        if hub := self.hass.data.get(f"{DOMAIN}_reports"):
+            hub.listeners.append(_beat)
+            self.async_on_remove(lambda: hub.listeners.remove(_beat) if _beat in hub.listeners else None)

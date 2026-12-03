@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.10.0";
+const VERSION = "0.11.0";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -161,6 +161,7 @@ const EN = /*EN_DICT*/{
  "Dra i en enhet för att flytta den. Tryck på den för att ändra inställningar och kopplingar.": "Drag a unit to move it. Tap it to change settings and connections.",
  "Dra till en annan enhet för att koppla": "Drag to another unit to connect",
  "Du har osparade ändringar": "You have unsaved changes",
+ "Dölj": "Hide",
  "Efter lyckad avstängning": "After a successful turn-off",
  "Efter {0}": "After {0}",
  "Egen sekvens": "Own sequence",
@@ -178,6 +179,7 @@ const EN = /*EN_DICT*/{
  "Entiteter som styrs": "Controlled entities",
  "Extra data (JSON)": "Extra data (JSON)",
  "Fel": "Error",
+ "Felrapporter": "Debug reports",
  "Fjärrar": "Remotes",
  "Fjärrkontroll": "Remote",
  "Fjärrkontroller": "Remotes",
@@ -205,6 +207,7 @@ const EN = /*EN_DICT*/{
  "Hämtar…": "Loading…",
  "Händelse": "Event",
  "Händelsedata som ska matcha (JSON)": "Event data to match (JSON)",
+ "Händelser": "Events",
  "Händelsetyp": "Event type",
  "Håll muspekaren över en grupp för att se vilken utrustning den använder. Färgprickarna visar vilka grupper som delar på en enhet.": "Hover over a group to see which equipment it uses. The coloured dots show which groups share a unit.",
  "Högtalare": "Speaker",
@@ -217,6 +220,7 @@ const EN = /*EN_DICT*/{
  "Inga knappar kopplade ännu.": "No buttons linked yet.",
  "Inga knappar kopplade ännu. Koppla knappar på fjärrkontroller direkt till grupperna – tryck på Lyssna och sedan på knappen.": "No buttons linked yet. Link remote buttons directly to the groups – press Listen and then the button.",
  "Inga knappar än – lägg till nedan.": "No buttons yet – add below.",
+ "Inga rapporter.": "No reports.",
  "Inga regler ännu.": "No rules yet.",
  "Inga steg.": "No steps.",
  "Inga träffar bland förslagen.": "No matches among the suggestions.",
@@ -238,6 +242,8 @@ const EN = /*EN_DICT*/{
  "Kom igång": "Get started",
  "Konfigurationen ändrades någon annanstans. Spara skriver över den.": "The configuration was changed elsewhere. Saving will overwrite it.",
  "Kontrollera att den startat inom (s)": "Check that it started within (s)",
+ "Kopiera": "Copy",
+ "Kopierat": "Copied",
  "Koppla knappar på fjärrkontroller (Zigbee, Z-Wave, Hue, Shelly, IKEA …) direkt till grupperna. Enklast är <b>Lyssna</b>: tryck på knappen så hittar panelen den åt dig.": "Link remote buttons (Zigbee, Z-Wave, Hue, Shelly, IKEA …) directly to the groups. The easiest way is <b>Listen</b>: press the button and the panel finds it for you.",
  "Kopplingar": "Connections",
  "Kopplingen finns redan.": "The connection already exists.",
@@ -246,13 +252,16 @@ const EN = /*EN_DICT*/{
  "Kunde inte ladda: {0}": "Could not load: {0}",
  "Kunde inte spara: {0}": "Could not save: {0}",
  "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
+ "Källa": "Source",
  "LED-entitet": "LED entity",
  "LED-entitet (light/switch)": "LED entity (light/switch)",
  "LED-entiteter": "LED entities",
  "LED-entiteter (light/switch)": "LED entities (light/switch)",
+ "Ladda ned (.txt)": "Download (.txt)",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
+ "Logg": "Log",
  "Lys 10 s som bekräftelse, sedan släck": "Light 10 s as confirmation, then off",
  "Lys en kort stund som bekräftelse, sedan släck": "Light briefly as confirmation, then off",
  "Lys lika länge som efter start": "Stay lit as long as after a start",
@@ -292,6 +301,7 @@ const EN = /*EN_DICT*/{
  "Okänd enhet": "Unknown device",
  "Om tiden går ut": "On timeout",
  "Ordning": "Order",
+ "Orsak": "Reason",
  "PAR-lampa": "PAR can",
  "Paus": "Pause",
  "Placering": "Position",
@@ -324,6 +334,8 @@ const EN = /*EN_DICT*/{
  "Sidomenyn är återställd.": "The sidebar has been restored.",
  "Skapa en grupp först.": "Create a group first.",
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
+ "Skapa rapport nu": "Create report now",
+ "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Innehåller händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. Contains events, log and status – passwords are removed.",
  "Slutsteg": "Amplifier",
  "Släck / dimma ner ljus": "Turn off / dim down light",
  "Släck direkt": "Turn off directly",
@@ -348,6 +360,7 @@ const EN = /*EN_DICT*/{
  "Startas <b>före</b> (och stängs av efter):": "Starts <b>before</b> (and turns off after):",
  "Startordning (allt):": "Start order (everything):",
  "Startsida och sidomeny": "Start page and sidebar",
+ "Status": "Status",
  "Status-LED": "Status LED",
  "Status-LED (valfritt)": "Status LED (optional)",
  "Streamer / spelare": "Streamer / player",
@@ -375,6 +388,7 @@ const EN = /*EN_DICT*/{
  "TV / skärm": "TV / display",
  "Ta bort": "Remove",
  "Ta bort \"{0}\"?": "Remove \"{0}\"?",
+ "Ta bort alla": "Remove all",
  "Ta bort fjärrkontrollen": "Remove the remote",
  "Ta bort grupp": "Remove group",
  "Ta bort gruppen \"{0}\"?": "Remove the group \"{0}\"?",
@@ -390,6 +404,7 @@ const EN = /*EN_DICT*/{
  "Temperatur:": "Temperature:",
  "Test misslyckades: {0}": "Test failed: {0}",
  "Testa": "Test",
+ "Tid": "Time",
  "Tillbaka": "Back",
  "Tips: lägg till en ping-sensor (binary_sensor) för datorn som entitet ovan. Då visas om den är igång, och du kan använda \"vänta tills\" för nästa steg.": "Tip: add a ping sensor (binary_sensor) for the computer as an entity above. Its status is then shown, and you can use \"wait until\" for the next step.",
  "Tjänst": "Service",
@@ -406,6 +421,7 @@ const EN = /*EN_DICT*/{
  "Utrustning som gruppen behöver": "Equipment the group needs",
  "Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.": "Every group gets a sequence automatically from the rules. You can adjust it by hand – it is then marked with a yellow dot. You can also create your own sequences without any groups.",
  "Villkor…": "Conditions…",
+ "Visa": "Show",
  "Visa och ändra sekvensen →": "View and edit the sequence →",
  "Välj LED": "Choose LED",
  "Välj det som är unikt för gruppen, t.ex. rummets slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).": "Choose what is unique to the group, e.g. the room's amplifier. Whatever must be running before it is included automatically (dashed frame).",
@@ -450,7 +466,9 @@ const EN = /*EN_DICT*/{
  "endast i schemat": "diagram only",
  "enkeltryck": "single press",
  "fall": "drop",
+ "felrapport": "debug report",
  "fyrdubbeltryck": "quadruple press",
+ "för hand": "by hand",
  "gruppen har ändrats sedan dess": "the group has changed since then",
  "hoppas över om den är igång": "skipped if it is running",
  "händelse": "event",
@@ -471,6 +489,7 @@ const EN = /*EN_DICT*/{
  "något": "anything",
  "och": "and",
  "offline": "offline",
+ "oväntat fel": "unexpected error",
  "på": "on",
  "sACN (E1.31)": "sACN (E1.31)",
  "sekvensen är ändrad för hand": "the sequence has been edited by hand",
@@ -478,6 +497,7 @@ const EN = /*EN_DICT*/{
  "skakning": "shake",
  "släpp": "release",
  "släpp efter håll": "release after hold",
+ "start": "start-up",
  "startas alltid före": "always starts before",
  "steg ner": "step down",
  "steg upp": "step up",
@@ -486,6 +506,7 @@ const EN = /*EN_DICT*/{
  "t.ex. on, single, 1_single": "e.g. on, single, 1_single",
  "t.ex. scene.turn_on": "e.g. scene.turn_on",
  "t.ex. zha_event, deconz_event, hue_event": "e.g. zha_event, deconz_event, hue_event",
+ "tjänst/automation": "service/automation",
  "trippeltryck": "triple press",
  "tryck": "press",
  "tryckt": "pressed",
@@ -719,6 +740,7 @@ const STYLE = `
   background:var(--app-header-background-color, var(--primary-color)); color:var(--app-header-text-color,#fff); font-size:20px; gap:8px; }
 .toolbar .title { flex:1; margin-left:8px; }
 .toolbar .ver { font-size:12px; opacity:.7; margin-right:4px; }
+pre.report { max-height:50vh; overflow:auto; font-size:11px; line-height:1.35; background:var(--secondary-background-color,#f5f5f5); padding:8px 10px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-word; }
 .icon-btn { display:flex; align-items:center; gap:4px; padding:6px 10px; min-height:38px; }
 .icon-btn.sel { border-color:var(--primary-color); }
 .icon-chooser { border:1px solid var(--divider-color,#ddd); border-radius:10px; padding:10px; margin:4px 0 10px; }
@@ -1133,6 +1155,60 @@ class SequencerPanel extends HTMLElement {
     } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", e.message || e), true); }
   }
 
+  /* ------------------------------------------------------ debug reports */
+  async _loadReports() {
+    try { this._reports = (await this._hass.callWS({ type: "sequencer/reports" })).reports; }
+    catch (e) { this._reports = []; this._toast(e.message || String(e), true); }
+    this._render();
+  }
+
+  _reportText(r) {
+    const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined);
+    const lines = [`Sequencer – ${T("felrapport")}`, `${T("Orsak")}: ${r.reason}`, `${T("Tid")}: ${ts(r.time)}`,
+      `Sequencer ${r.version} · Home Assistant ${r.ha_version} · ${r.language}`, `${T("Källa")}: ${({ setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand") })[r.source] || r.source}`, ""];
+    if (r.traceback) lines.push(`== Traceback ==`, r.traceback, "");
+    lines.push(`== ${T("Händelser")} (${r.journal.length}) ==`);
+    for (const e of r.journal) lines.push(`${ts(e.t)}  ${(e.kind || "").padEnd(8)} ${e.msg}`);
+    lines.push("", `== ${T("Logg")} (${r.log.length}) ==`);
+    for (const e of r.log) { lines.push(`${ts(e.t)}  ${e.level.padEnd(8)} ${e.logger}: ${e.msg}`); if (e.exc) lines.push(e.exc); }
+    lines.push("", `== ${T("Status")} ==`, JSON.stringify(r.state, null, 2));
+    return lines.join("\n");
+  }
+
+  async _openReport(id) {
+    if (this._reportOpen?.id === id) { this._reportOpen = null; this._render(); return; }
+    try { this._reportOpen = await this._hass.callWS({ type: "sequencer/reports/get", id }); }
+    catch (e) { this._toast(e.message || String(e), true); }
+    this._render();
+  }
+
+  _downloadReport(r) {
+    const blob = new Blob([this._reportText(r)], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    const d = new Date(r.time * 1000);
+    const pad = (n) => String(n).padStart(2, "0");
+    a.href = URL.createObjectURL(blob);
+    a.download = `sequencer-rapport-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  _reportsCard() {
+    if (this._reports === undefined) { this._reports = null; this._loadReports(); }
+    const list = this._reports || [];
+    const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" });
+    const src = { setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand") };
+    const rows = list.map((r) => `<div class="step" data-rid="${esc(r.id)}">
+        <span class="t"><b>${esc(r.reason)}</b><small>${ts(r.time)} · ${esc(src[r.source] || r.source)} · v${esc(r.version)}</small></span>
+        <button class="small ${this._reportOpen?.id === r.id ? "primary" : ""}" data-act="report-open">${this._reportOpen?.id === r.id ? T("Dölj") : T("Visa")}</button>
+        <button class="icon" data-act="report-del" title="${T("Ta bort")}">✕</button></div>
+      ${this._reportOpen?.id === r.id ? `<div class="step" style="display:block"><div class="btns" style="margin:0 0 6px"><button class="small" data-act="report-dl">${T("Ladda ned (.txt)")}</button><button class="small" data-act="report-copy">${T("Kopiera")}</button></div>
+        <pre class="report">${esc(this._reportText(this._reportOpen))}</pre></div>` : ""}`).join("");
+    return `<div class="card"><h2>${T("Felrapporter")}</h2>
+      <div class="hint">${T("Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Innehåller händelser, logg och status – lösenord tas bort.")}</div>
+      <div class="steps" style="margin-top:8px">${this._reports === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga rapporter.")}</span></div>`}</div>
+      <div class="btns"><button class="small" data-act="report-new">${T("Skapa rapport nu")}</button>${list.length ? `<span style="flex:1"></span><button class="small danger" data-act="report-del-all">${T("Ta bort alla")}</button>` : ""}</div></div>`;
+  }
+
   _settingsTab() {
     if (!this._startInfo) {
       this._startInfo = "loading";
@@ -1148,7 +1224,7 @@ class SequencerPanel extends HTMLElement {
       <div class="seg" style="margin-top:0">${[["auto", T("Som Home Assistant")], ["sv", "Svenska"], ["en", "English"]].map(([k, l]) =>
         `<button class="${lc === k ? "sel" : ""}" data-act="set-lang" data-lang="${k}">${l}</button>`).join("")}</div>
       <div class="hint" style="margin-top:8px">${T("Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.")}</div></div>`;
-    return `<div class="content">${langCard}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
+    return `<div class="content">${langCard}${this._reportsCard()}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
       <div class="hint">${T("Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.")}</div>
       <p>${status}</p>
       <div class="btns">
@@ -2335,11 +2411,25 @@ class SequencerPanel extends HTMLElement {
     const act = btn.dataset.act;
     const d = this._draft;
     switch (act) {
+      case "report-open": this._openReport(btn.closest("[data-rid]").dataset.rid); return;
+      case "report-dl": if (this._reportOpen) this._downloadReport(this._reportOpen); return;
+      case "report-copy": if (this._reportOpen) navigator.clipboard?.writeText(this._reportText(this._reportOpen)).then(() => this._toast(T("Kopierat"))); return;
+      case "report-del": {
+        const id = btn.closest("[data-rid]").dataset.rid;
+        this._hass.callWS({ type: "sequencer/reports/delete", report_id: id }).then(() => { if (this._reportOpen?.id === id) this._reportOpen = null; this._loadReports(); });
+        return;
+      }
+      case "report-del-all":
+        this._hass.callWS({ type: "sequencer/reports/delete", report_id: null }).then(() => { this._reportOpen = null; this._loadReports(); });
+        return;
+      case "report-new":
+        this._hass.callWS({ type: "sequencer/reports/create" }).then(() => this._loadReports()).catch((e) => this._toast(e.message || String(e), true));
+        return;
       case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
       case "start-only": this._startInfo = null; this._applyStartPage(true, false); return;
       case "start-restore": this._startInfo = null; this._restoreStartPage(); return;
-      case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") this._startInfo = null; this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
+      case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") { this._startInfo = null; this._reports = undefined; this._reportOpen = null; } this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
       case "zone":
         try { await this._hass.callWS({ type: "sequencer/zone", zone_id: btn.dataset.id, action: btn.dataset.action }); }
         catch (e) { this._toast(e.message || String(e), true); }

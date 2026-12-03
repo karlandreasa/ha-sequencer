@@ -104,6 +104,12 @@ Sequences from version 1 are converted to equipment and groups automatically.
 
 `binary_sensor.sequencer_ok` is *on* while Sequencer is loaded and running, and its attribute `last_heartbeat` is updated every 15 s (not stored in history). If the sensor is not *on* (e.g. *unavailable* because the integration failed) or the heartbeat is old, Sequencer has stopped working. Use it in an automation, e.g. reload the integration with `homeassistant.reload_config_entry` (target `binary_sensor.sequencer_ok`) and light a warning LED if that doesn't help.
 
+The attribute `fault_since_ha_start` becomes *true* when something has gone wrong (failed start, unexpected error, or a report from a watchdog) and stays true until **Home Assistant** is restarted – a reload of Sequencer does not clear it. Use it to keep a warning LED lit.
+
+## Debug reports
+
+Under **Settings** (the cog) → *Debug reports* you find reports with Sequencer's recent events, its warnings/errors, state and configuration (passwords removed). They are created automatically when Sequencer cannot start (once until it starts again) or logs an unexpected error, by the service `sequencer.create_report` (e.g. from a watchdog automation), or by hand. Each report can be shown, copied, downloaded as .txt or removed. The 25 latest are kept.
+
 ## Start page and sidebar
 
 During installation you can choose to make Sequencer the start page and hide the other pages at the top of the sidebar (Overview, Map, Energy …). It is applied the first time each user opens Sequencer, and only once – pages you show again yourself stay visible. Settings and Developer tools are never hidden. Under **Settings** (the cog at the top right of the panel) you can apply it again, choose *start page only*, or restore the sidebar as it was. It is a per-user setting that follows the user to all devices. Since the panel requires an administrator, it only affects admin users.

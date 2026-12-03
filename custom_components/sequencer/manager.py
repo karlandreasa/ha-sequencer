@@ -109,6 +109,7 @@ class SequencerManager:
         self.tracked: dict[str, bool] = {}  # node id -> on (for non entity-based nodes)
         self.transient: dict[str, str] = {}  # node id -> "starting" | "stopping"
         self.ops: dict[str, dict[str, Any]] = {}  # zone id / ALL -> run status
+        self.reports = None  # ReportHub, set at setup
         # Live health of running groups: equipment that should be on but is offline/off.
         self.health: dict[str, list[str]] = {}
         self._health_unsub: Callable[[], None] | None = None
@@ -161,6 +162,7 @@ class SequencerManager:
         old_leds = {z["id"]: set(zone_leds(z)) for z in self.config["zones"]}
         self.config = cfg
         await self._store.async_save(cfg)
+        self._j("config", "Configuration saved")
 
         zone_ids = {z["id"] for z in cfg["zones"]}
         node_ids = {n["id"] for n in cfg["nodes"]}
@@ -202,6 +204,31 @@ class SequencerManager:
                 listener(kind)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Error in sequencer listener")
+
+    @callback
+    def _j(self, kind: str, msg: str, **extra: Any) -> None:
+        """Add an entry to the debug journal (see reports.py)."""
+        if self.reports is not None:
+            self.reports.add(kind, msg, **extra)
+
+    def debug_state(self) -> dict[str, Any]:
+        """State + configuration for a debug report – passwords and similar are removed."""
+        def redact(obj: Any) -> Any:
+            if isinstance(obj, dict):
+                return {k: ("***" if any(w in k.lower() for w in ("pass", "secret", "token", "key")) and v else redact(v)) for k, v in obj.items()}
+            if isinstance(obj, list):
+                return [redact(v) for v in obj]
+            return obj
+        nodes = graph.node_map(self.config)
+        entities = {e: (st.state if (st := self.hass.states.get(e)) else None)
+                    for n in nodes.values() for e in n.get("entities", [])}
+        return {
+            "snapshot": deepcopy(self.snapshot()),
+            "entity_states": entities,
+            "started": self._started,
+            "running_tasks": [k for k, t in self._tasks.items() if not t.done()],
+            "config": redact(deepcopy(self.config)),
+        }
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -272,6 +299,7 @@ class SequencerManager:
 
         await self._cancel(zone_id)
         starting = action == "start"
+        self._j("action", f"{(self.zone(zone_id) or {}).get('name', zone_id)}: {'start' if starting else 'stop'}", zone=zone_id)
         if starting:
             self.zones_active.add(zone_id)
         else:
@@ -295,6 +323,7 @@ class SequencerManager:
             return
         for key in list(self._tasks):
             await self._cancel(key)
+        self._j("action", "All off")
         self.zones_active.clear()
         self._save_state()
         for z in self.config["zones"]:
@@ -356,6 +385,7 @@ class SequencerManager:
                 else:
                     zones = [key]
                 self._led(zones, "fast" if errors else "on", stopped=not starting)
+                self._j("result", f"{name}: {'started' if starting else 'stopped'} – {'errors: ' + '; '.join(errors) if errors else 'OK'}", zone=key)
                 if starting and zone:
                     self._health_schedule(key, HEALTH_DELAY)
             if key in self.ops:
@@ -743,6 +773,7 @@ class SequencerManager:
         """At startup: running groups lit, the others dark (blink/timer state was lost).
         A little later, running groups are checked: equipment that is offline or off
         gives an error (fast blinking) – their errors from before the restart were lost."""
+        self._j("startup", f"HA started – groups on: {', '.join(sorted(self.zones_active)) or 'none'}")
         with_led = [z["id"] for z in self.config["zones"] if zone_leds(z)]
         self._led([z for z in with_led if z not in self.zones_active], "off")
         self._led([z for z in with_led if z in self.zones_active], "on")
@@ -836,6 +867,7 @@ class SequencerManager:
                     # on again. Only one attempt until it has been seen on.
                     self._health_fixed.add((zid, nid))
                     _LOGGER.info("Group %s: '%s' is off – switching it on again", zid, label)
+                    self._j("fix", f"{label} was off – switching it on again", zone=zid)
                     self.hass.async_create_background_task(self._async_fix(node), f"sequencer_fix_{nid}")
                     self._health_schedule(zid, self._verify_seconds(node) or VERIFY_SECONDS)
                     continue
@@ -843,6 +875,8 @@ class SequencerManager:
             else:
                 self._health_fixed.discard((zid, nid))
         was_bad = bool(self.health.get(zid))
+        if msgs != self.health.get(zid, []):
+            self._j("health", f"{(self.zone(zid) or {}).get('name', zid)}: {'; '.join(msgs) or 'OK again'}", zone=zid)
         if msgs:
             self.health[zid] = msgs
         else:
@@ -945,6 +979,7 @@ class SequencerManager:
         stamp = time.time()
         self.remote_status.setdefault(bid, {"error": None})["last"] = stamp
         self.remote_status.setdefault(rid, {"error": None})["last"] = stamp
+        self._j("remote", f"{remote.get('name') or rid}: {button.get('action') or 'toggle'}")
         self._notify()
 
         try:

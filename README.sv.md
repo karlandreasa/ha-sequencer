@@ -113,6 +113,12 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 
 `binary_sensor.sequencer_ok` är *på* så länge Sequencer är laddad och igång, och attributet `last_heartbeat` uppdateras var 15:e sekund (sparas inte i historiken). Är sensorn inte *på* (t.ex. *otillgänglig* för att integrationen inte startade) eller är hjärtslaget gammalt har Sequencer slutat fungera. Använd det i en automation, t.ex. ladda om integrationen med `homeassistant.reload_config_entry` (mål `binary_sensor.sequencer_ok`) och tänd en varnings-LED om det inte hjälper.
 
+Attributet `fault_since_ha_start` blir *true* när något har gått fel (misslyckad start, oväntat fel eller en rapport från en vakthund) och förblir det tills **Home Assistant** startas om – en omladdning av Sequencer nollställer det inte. Använd det för att hålla en varnings-LED tänd.
+
+## Felrapporter
+
+Under **Inställningar** (kugghjulet) → *Felrapporter* finns rapporter med Sequencers senaste händelser, varningar/fel, status och konfiguration (lösenord borttagna). De skapas automatiskt när Sequencer inte kan starta (en gång tills den startat igen) eller loggar ett oväntat fel, av tjänsten `sequencer.create_report` (t.ex. från en vakthundsautomation) eller för hand. Varje rapport kan visas, kopieras, laddas ned som .txt eller tas bort. De 25 senaste sparas.
+
 ## Startsida och sidomeny
 
 Vid installationen kan du välja att göra Sekvensstyrning till startsida och dölja övriga sidor högst upp i sidomenyn (Översikt, Karta, Energi …). Det görs första gången varje användare öppnar Sekvensstyrning, och bara en gång. Sidor som du själv visar igen förblir synliga. Inställningar och Utvecklarverktyg döljs aldrig. Under **Inställningar** (kugghjulet uppe till höger i panelen) kan du göra det igen, välja *bara startsida* eller återställa sidomenyn som den var. Inställningen gäller per användare och följer med till alla enheter. Eftersom panelen kräver administratör påverkar det bara administratörer.
