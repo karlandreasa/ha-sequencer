@@ -109,6 +109,12 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 - **Windows-avstängning** använder protokollet [MS-RSP], som Microsoft har publicerat som en Open Specification. Funktionen använder biblioteket **[Impacket](https://github.com/fortra/impacket)** ("This product includes software developed by SecureAuth Corporation"). Impacket ingår inte i det här repot. Home Assistant installerar det från PyPI först när funktionen används, och då gäller Impackets egen licens (en modifierad Apache Software License 1.1).
 - Bilderna på utrustning är egna, enkla SVG-ritningar.
 
+## Säkert läge och säkerhetskopior
+
+**Säkert läge:** om Sequencer inte kan starta tre gånger i rad (eller HA startar om innan Sequencer hunnit gå en minut) görs nästa start i *säkert läge* – med tomma inställningar, som efter en nyinstallation. Dina egna inställningar tas inte bort: de sparas som en säkerhetskopia, och en röd ruta i panelen förklarar vad som hänt. Fungerar Sequencer i säkert läge ligger felet i inställningarna; startar den inte ens då ligger det i Sequencer själv (en felrapport säger vilket). Från rutan kan du **försöka igen med dina inställningar**, **ladda ned dem**, **visa felrapporten** eller **fortsätta utan dem** (de finns kvar bland säkerhetskopiorna). En vanlig omstart av HA eller en omladdning räknas aldrig som en misslyckad start.
+
+**Säkerhetskopior:** under **Inställningar** → *Säkerhetskopior av inställningar*. En kopia sparas automatiskt varje gång du sparar en ändring, före en återställning och när säkert läge startar (15 sparas, komprimerade). Varje kopia kan återställas eller laddas ned. Du kan också ladda ned nuvarande inställningar som fil och läsa in inställningar från fil – bra inför större ändringar eller vid flytt till en annan HA.
+
 ## Hjärtslag (vakthund)
 
 `binary_sensor.sequencer_ok` är *på* så länge Sequencer är laddad och igång, och attributet `last_heartbeat` uppdateras var 15:e sekund (sparas inte i historiken). Är sensorn inte *på* (t.ex. *otillgänglig* för att integrationen inte startade) eller är hjärtslaget gammalt har Sequencer slutat fungera. Använd det i en automation, t.ex. ladda om integrationen med `homeassistant.reload_config_entry` (mål `binary_sensor.sequencer_ok`) och tänd en varnings-LED om det inte hjälper.

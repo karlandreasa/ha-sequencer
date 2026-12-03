@@ -100,6 +100,12 @@ A remote controls one group or sequence and can have any number of buttons. Each
 
 Sequences from version 1 are converted to equipment and groups automatically.
 
+## Safe mode and backups
+
+**Safe mode:** if Sequencer fails to start three times in a row (or HA keeps restarting before Sequencer has run for a minute), the next start is made in *safe mode* – with empty settings, as after a new installation. Your own settings are not deleted: they are kept as a backup, and a red box in the panel explains what happened. If Sequencer works in safe mode, the problem is in the settings; if it doesn't start even then, it is in Sequencer itself (a debug report says which). From the box you can **try again with your settings**, **download them**, **show the debug report**, or **continue without them** (they stay in the backups). A normal restart of HA or a reload never counts as a failed start.
+
+**Backups:** under **Settings** → *Backups of the settings*. A copy is saved automatically every time you save a change, before a restore and when safe mode starts (15 kept, compressed). Each can be restored or downloaded. You can also download the current settings as a file and load settings from a file – handy before larger changes or when moving to another HA.
+
 ## Heartbeat (watchdog)
 
 `binary_sensor.sequencer_ok` is *on* while Sequencer is loaded and running, and its attribute `last_heartbeat` is updated every 15 s (not stored in history). If the sensor is not *on* (e.g. *unavailable* because the integration failed) or the heartbeat is old, Sequencer has stopped working. Use it in an automation, e.g. reload the integration with `homeassistant.reload_config_entry` (target `binary_sensor.sequencer_ok`) and light a warning LED if that doesn't help.

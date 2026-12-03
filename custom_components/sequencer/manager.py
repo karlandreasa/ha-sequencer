@@ -110,6 +110,8 @@ class SequencerManager:
         self.transient: dict[str, str] = {}  # node id -> "starting" | "stopping"
         self.ops: dict[str, dict[str, Any]] = {}  # zone id / ALL -> run status
         self.reports = None  # ReportHub, set at setup
+        self.safety = None  # Safety (safe mode + backups), set at setup
+        self.safe_mode = False
         # Live health of running groups: equipment that should be on but is offline/off.
         self.health: dict[str, list[str]] = {}
         self._health_unsub: Callable[[], None] | None = None
@@ -133,7 +135,10 @@ class SequencerManager:
         self._led_shown: dict[str, str] = {}  # led entity -> mode currently shown
 
     # ================================================================ storage
-    async def async_load(self) -> None:
+    async def async_load(self, safe_mode: bool = False) -> None:
+        if safe_mode:
+            await self._async_load_safe()
+            return
         data = await self._store.async_load()
         if data is None:
             old = await Store(self.hass, STORAGE_VERSION, STORAGE_KEY_V1).async_load()
@@ -152,13 +157,37 @@ class SequencerManager:
         self.zones_active = set(state.get("zones_active", [])) & zone_ids
         self.tracked = {k: bool(v) for k, v in state.get("tracked", {}).items() if k in node_ids}
 
+    async def _async_load_safe(self) -> None:
+        """Safe mode: start with empty settings. The user's settings are not even read
+        into the engine (they might be what crashes) – only copied to a backup."""
+        self.safe_mode = True
+        self.config = deepcopy(EMPTY_CONFIG)
+        self._update_watch()
+        if self.safety is not None and not self.safety.boot.get("safe_backup"):
+            try:
+                raw = await self._store.async_load()
+            except Exception as err:  # noqa: BLE001
+                raw = None
+                _LOGGER.error("Could not read the settings in safe mode: %s", err)
+            if raw:
+                await self.safety.async_store_safe_backup(raw, tr(self.hass, "Inställningarna som Sequencer inte kunde starta med"))
+            info = self.safety.info() or {}
+            if self.reports is not None:
+                self.reports.create(
+                    tr(self.hass, "Säkert läge: Sequencer kunde inte starta {n} gånger i rad med dina inställningar", n=info.get("attempts") or "?"),
+                    source="safe",
+                )
+        _LOGGER.warning("Sequencer started in SAFE MODE with empty settings")
+
     @callback
     def _save_state(self) -> None:
         self._state_store.async_delay_save(
             lambda: {"zones_active": sorted(self.zones_active), "tracked": self.tracked}, 1
         )
 
-    async def async_set_config(self, cfg: dict[str, Any]) -> dict[str, Any]:
+    async def async_set_config(self, cfg: dict[str, Any], note: str | None = None) -> dict[str, Any]:
+        if self.safety is not None and not self.safe_mode:
+            self.safety.add_backup(deepcopy(self.config), note or tr(self.hass, "Före ändring"))
         old_zones = {z["id"] for z in self.config["zones"]}
         old_leds = {z["id"]: set(zone_leds(z)) for z in self.config["zones"]}
         self.config = cfg

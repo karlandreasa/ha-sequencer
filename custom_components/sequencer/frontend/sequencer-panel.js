@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.12.0";
+const VERSION = "0.13.0";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -97,6 +97,7 @@ const EN = /*EN_DICT*/{
  "<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.": "<b>Automatic.</b> Built from the rules and the group's equipment and updates itself. If you change anything below it becomes customised.",
  "<b>Automatisk</b> – byggs av reglerna": "<b>Automatic</b> – built from the rules",
  "<b>Gruppen eller reglerna har ändrats</b> sedan du anpassade sekvensen.": "<b>The group or the rules have changed</b> since you customised the sequence.",
+ "<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.": "<b>What does this mean?</b> If Sequencer works now, something in your settings is probably causing the problem. Had Sequencer not been able to start even now, the fault would be in Sequencer itself.",
  "<b>stängs alltid av</b>": "<b>always turned off</b>",
  "<b>{0}</b> startas före <b>{1}</b> och stängs av efter": "<b>{0}</b> starts before <b>{1}</b> and turns off after",
  "= värde": "= value",
@@ -162,6 +163,7 @@ const EN = /*EN_DICT*/{
  "Dra i en enhet för att flytta den. Tryck på den för att ändra inställningar och kopplingar.": "Drag a unit to move it. Tap it to change settings and connections.",
  "Dra till en annan enhet för att koppla": "Drag to another unit to connect",
  "Du har osparade ändringar": "You have unsaved changes",
+ "Du har osparade ändringar som försvinner. Fortsätta?": "You have unsaved changes that will be lost. Continue?",
  "Dölj": "Hide",
  "Efter lyckad avstängning": "After a successful turn-off",
  "Efter {0}": "After {0}",
@@ -171,6 +173,7 @@ const EN = /*EN_DICT*/{
  "En grupp kör bara den del av ordningen som den behöver. Se fliken Sekvenser.": "A group only runs the part of the order it needs. See the Sequences tab.",
  "En grupp saknar namn.": "A group has no name.",
  "En grupp är t.ex. ett rum eller en zon. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.": "A group is e.g. a room or a zone. Choose the equipment it needs. Whatever is required before it (according to the diagram) is included automatically, and equipment shared with another group that is running is not turned off.",
+ "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode. The 15 latest are kept.",
  "En sekvens saknar namn.": "A sequence has no name.",
  "Enhet": "Device",
  "Enheten har inga knapphändelser. Prova Lyssna eller Entitet.": "The device has no button events. Try Listen or Entity.",
@@ -187,12 +190,16 @@ const EN = /*EN_DICT*/{
  "Flera värden separeras med komma, t.ex. <code>on,playing</code>. Tomt värde = vad som helst utom otillgänglig. Attribut är valfritt.": "Separate several values with commas, e.g. <code>on,playing</code>. Empty value = anything except unavailable. Attribute is optional.",
  "Flytta ned": "Move down",
  "Flytta upp": "Move up",
+ "Fortsätt utan mina inställningar": "Continue without my settings",
  "Fortsätt ändå": "Continue anyway",
+ "Fortsätta utan dina gamla inställningar? De finns kvar under Säkerhetskopior och kan återställas senare.": "Continue without your old settings? They remain under Backups and can be restored later.",
  "Från grupper": "From groups",
  "Färg": "Colour",
  "Färgtemperatur": "Colour temperature",
  "Fördröjning (s)": "Delay (s)",
  "Först": "First",
+ "Försök igen kan krascha igen – då hamnar du här efter några försök. Skicka gärna felrapporten och inställningsfilen till den som hjälper dig.": "Trying again may crash again – then you end up here after a few attempts. Feel free to send the debug report and the settings file to whoever is helping you.",
+ "Försök igen med mina inställningar": "Try again with my settings",
  "Grupp / sekvens": "Group / sequence",
  "Grupp {0}": "Group {0}",
  "Grupp · anpassad": "Group · customised",
@@ -225,6 +232,7 @@ const EN = /*EN_DICT*/{
  "Inga rapporter.": "No reports.",
  "Inga regler ännu.": "No rules yet.",
  "Inga steg.": "No steps.",
+ "Inga säkerhetskopior ännu.": "No backups yet.",
  "Inga träffar bland förslagen.": "No matches among the suggestions.",
  "Ingen grupp ännu": "No group yet",
  "Ingen knapp vald än": "No button chosen yet",
@@ -232,6 +240,7 @@ const EN = /*EN_DICT*/{
  "Ingen åtgärd": "No action",
  "Ingår inte längre automatiskt: {0}": "No longer included automatically: {0}",
  "Inställningar": "Settings",
+ "Inställningarna är inlästa.": "The settings have been loaded.",
  "Kan inte tolka \"{0}\" – skriv t.ex. 1=255, 2-4=50%": "Cannot parse \"{0}\" – write e.g. 1=255, 2-4=50%",
  "Kanal utanför 1–512 i \"{0}\"": "Channel outside 1–512 in \"{0}\"",
  "Kanaler och värden": "Channels and values",
@@ -252,6 +261,7 @@ const EN = /*EN_DICT*/{
  "Kors": "Cross",
  "Krav": "Require",
  "Kunde inte ladda: {0}": "Could not load: {0}",
+ "Kunde inte läsa in filen: {0}": "Could not load the file: {0}",
  "Kunde inte spara: {0}": "Could not save: {0}",
  "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
  "Källa": "Source",
@@ -259,8 +269,11 @@ const EN = /*EN_DICT*/{
  "LED-entitet (light/switch)": "LED entity (light/switch)",
  "LED-entiteter": "LED entities",
  "LED-entiteter (light/switch)": "LED entities (light/switch)",
+ "Ladda ned": "Download",
  "Ladda ned (.txt)": "Download (.txt)",
  "Ladda ned (.zip)": "Download (.zip)",
+ "Ladda ned mina inställningar": "Download my settings",
+ "Ladda ned nuvarande inställningar": "Download current settings",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
@@ -282,6 +295,8 @@ const EN = /*EN_DICT*/{
  "Lägg till saknade på föreslagen plats": "Add missing at the suggested position",
  "Lägg till utrustning i <b>Schema</b> först.": "Add equipment in <b>Diagram</b> first.",
  "Lägg till utrustning under fliken <b>Utrustning & regler</b>.": "Add equipment on the <b>Equipment & rules</b> tab.",
+ "Läs in från fil…": "Load from file…",
+ "Läsa in inställningarna från filen? Dina nuvarande inställningar sparas först som en säkerhetskopia.": "Load the settings from the file? Your current settings are saved as a backup first.",
  "Långsamt 10 s": "Slow 10 s",
  "Lösenord": "Password",
  "MAC-adress": "MAC address",
@@ -331,6 +346,9 @@ const EN = /*EN_DICT*/{
  "Sekvenser": "Sequences",
  "Sekvensstyrning": "Sequencer",
  "Senast tryckt {0}": "Last pressed {0}",
+ "Senaste felet:": "Latest error:",
+ "Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.": "Sequencer could not start {0} times in a row with your settings and has therefore started as after a new installation ({1}). <b>Your settings have not been deleted</b> – they are saved as a backup.",
+ "Sequencer startas om…": "Sequencer is restarting…",
  "Sequencer är din startsida.": "Sequencer is your start page.",
  "Sequencer är inte din startsida.": "Sequencer is not your start page.",
  "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
@@ -359,6 +377,7 @@ const EN = /*EN_DICT*/{
  "Start": "Start",
  "Start:": "Start:",
  "Starta": "Start",
+ "Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök.": "Restart Sequencer with your own settings? If the fault remains, you will end up in safe mode again after a few attempts.",
  "Starta om i stället för att stänga av": "Restart instead of shutting down",
  "Startar": "Starting",
  "Startar…": "Starting…",
@@ -386,6 +405,9 @@ const EN = /*EN_DICT*/{
  "Stänger av…": "Turning off…",
  "Subwoofer": "Subwoofer",
  "System": "System",
+ "Säkerhetskopian är återställd.": "The backup has been restored.",
+ "Säkerhetskopior av inställningar": "Backups of the settings",
+ "Säkert läge – Sequencer har startat utan dina inställningar": "Safe mode – Sequencer has started without your settings",
  "Så förbereder du Windows-datorn": "How to prepare the Windows PC",
  "Sök, t.ex. kyrka, ljud, kök …": "Search, e.g. church, sound, kitchen …",
  "T.ex. Fjärr vardagsrum": "E.g. Living room remote",
@@ -431,6 +453,7 @@ const EN = /*EN_DICT*/{
  "Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.": "Every group gets a sequence automatically from the rules. You can adjust it by hand – it is then marked with a yellow dot. You can also create your own sequences without any groups.",
  "Villkor…": "Conditions…",
  "Visa": "Show",
+ "Visa felrapport": "Show debug report",
  "Visa och ändra sekvensen →": "View and edit the sequence →",
  "Välj LED": "Choose LED",
  "Välj det som är unikt för gruppen, t.ex. rummets slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).": "Choose what is unique to the group, e.g. the room's amplifier. Whatever must be running before it is included automatically (dashed frame).",
@@ -511,6 +534,7 @@ const EN = /*EN_DICT*/{
  "steg ner": "step down",
  "steg upp": "step up",
  "stäng alltid av": "always turn off",
+ "säkert läge": "safe mode",
  "t.ex. media_player.select_source": "e.g. media_player.select_source",
  "t.ex. on, single, 1_single": "e.g. on, single, 1_single",
  "t.ex. scene.turn_on": "e.g. scene.turn_on",
@@ -538,6 +562,7 @@ const EN = /*EN_DICT*/{
  "{0} steg": "{0} steps",
  "{0} styrs också av {1}": "{0} is also controlled by {1}",
  "{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.": "{0} is also controlled by {1}. Sequencer switches the LED on and off itself, so they may conflict – better choose another LED.",
+ "{0} utrustning · {1} grupper · {2} sekvenser · {3} fjärrar": "{0} equipment · {1} groups · {2} sequences · {3} remotes",
  "{0} villkor": "{0} conditions",
  "{0} – körs ändå i din ordning": "{0} – runs in your order anyway",
  "{0}: ange dator och användare för Windows-avstängning.": "{0}: enter computer and user for Windows shutdown.",
@@ -552,8 +577,10 @@ const EN = /*EN_DICT*/{
  "Ändra": "Edit",
  "Ändringar börjar gälla när du sparar.": "Changes take effect when you save.",
  "Ångra": "Undo",
+ "Återställ": "Restore",
  "Återställ som innan": "Restore as before",
  "Återställ till automatisk": "Reset to automatic",
+ "Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia.": "Restore this backup? Your current settings are saved as a new backup first.",
  "Återställa till den automatiska sekvensen? Dina ändringar försvinner.": "Reset to the automatic sequence? Your changes will be lost.",
  "Öppna flödesschemat": "Open the flow chart",
  "Övergång": "Transition",
@@ -789,6 +816,9 @@ const STYLE = `
 .toolbar .title { flex:1; margin-left:8px; }
 .toolbar .ver { font-size:12px; opacity:.7; margin-right:4px; }
 pre.report { max-height:50vh; overflow:auto; font-size:11px; line-height:1.35; background:var(--secondary-background-color,#f5f5f5); padding:8px 10px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-word; }
+.safe-banner { border:2px solid var(--err); background:color-mix(in srgb, var(--err) 6%, var(--card-background-color,#fff)); }
+.safe-banner h2 { color:var(--err); }
+.safe-banner code { font-size:12px; word-break:break-word; }
 .icon-btn { display:flex; align-items:center; gap:4px; padding:6px 10px; min-height:38px; }
 .icon-btn.sel { border-color:var(--primary-color); }
 .icon-chooser { border:1px solid var(--divider-color,#ddd); border-radius:10px; padding:10px; margin:4px 0 10px; }
@@ -1117,9 +1147,10 @@ class SequencerPanel extends HTMLElement {
       const res = await this._hass.callWS({ type: "sequencer/config" });
       this._config = res.config;
       this._live = res.state;
+      this._safe = res.safe_mode || null;
       if (!this._dirty) this._resetDraft();
       this._render();
-      this._loadLangChoice();
+      await this._loadLangChoice();  // first, so messages below are in the right language
       this._maybeApplyStartPage(res.setup);
     } catch (err) { this._toast(T("Kunde inte ladda: {0}", err.message || err), true); }
   }
@@ -1203,6 +1234,76 @@ class SequencerPanel extends HTMLElement {
     } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", e.message || e), true); }
   }
 
+  /* --------------------------------------------------------- safe mode */
+  _safeBanner() {
+    const s = this._safe;
+    if (!s) return "";
+    const when = s.since ? new Date(s.since * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" }) : "";
+    return `<div class="content" style="padding-bottom:0"><div class="card safe-banner">
+      <h2>⚠ ${T("Säkert läge – Sequencer har startat utan dina inställningar")}</h2>
+      <p>${T("Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.", s.attempts || "?", esc(when))}</p>
+      <p>${T("<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.")}</p>
+      ${s.reason ? `<p class="hint">${T("Senaste felet:")} <code>${esc(s.reason)}</code></p>` : ""}
+      <div class="btns">
+        <button class="primary" data-act="safe-retry">${T("Försök igen med mina inställningar")}</button>
+        ${s.backup_id ? `<button data-act="backup-dl" data-id="${esc(s.backup_id)}">⬇ ${T("Ladda ned mina inställningar")}</button>` : ""}
+        <button data-act="tab" data-tab="settings">${T("Visa felrapport")}</button>
+        <button data-act="safe-keep">${T("Fortsätt utan mina inställningar")}</button>
+      </div>
+      <div class="hint">${T("Försök igen kan krascha igen – då hamnar du här efter några försök. Skicka gärna felrapporten och inställningsfilen till den som hjälper dig.")}</div>
+    </div></div>`;
+  }
+
+  /* ------------------------------------------------------------- backups */
+  async _loadBackups() {
+    try { this._backups = (await this._hass.callWS({ type: "sequencer/backups" })).backups; }
+    catch (e) { this._backups = []; }
+    this._render();
+  }
+
+  _downloadJson(name, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  _settingsFile(cfg, time) {
+    const d = new Date((time || Date.now() / 1000) * 1000);
+    const pad = (n) => String(n).padStart(2, "0");
+    this._downloadJson(`sequencer-installningar-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`,
+      { sequencer_config: cfg, version: VERSION, exported: new Date().toISOString() });
+  }
+
+  async _importFile(file) {
+    try {
+      const data = JSON.parse(await file.text());
+      if (!confirm(T("Läsa in inställningarna från filen? Dina nuvarande inställningar sparas först som en säkerhetskopia."))) return;
+      const res = await this._hass.callWS({ type: "sequencer/backups/import", config: data });
+      this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
+      this._toast(T("Inställningarna är inlästa.")); this._backups = undefined; this._render();
+    } catch (e) { this._toast(T("Kunde inte läsa in filen: {0}", e.message || e), true); }
+  }
+
+  _backupsCard() {
+    if (this._backups === undefined) { this._backups = null; this._loadBackups(); }
+    const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" });
+    const count = (b) => T("{0} utrustning · {1} grupper · {2} sekvenser · {3} fjärrar", b.nodes, b.zones, b.sequences, b.remotes);
+    const rows = (this._backups || []).map((b) => `<div class="step" data-bid="${esc(b.id)}">
+        <span class="t"><b>${ts(b.time)}</b> · ${esc(b.note)}<small>${count(b)} · v${esc(b.version)}</small></span>
+        <button class="small" data-act="backup-restore">${T("Återställ")}</button>
+        <button class="small" data-act="backup-dl" data-id="${esc(b.id)}" title="${T("Ladda ned")}">⬇</button>
+        <button class="icon" data-act="backup-del" title="${T("Ta bort")}">✕</button></div>`).join("");
+    return `<div class="card"><h2>${T("Säkerhetskopior av inställningar")}</h2>
+      <div class="hint">${T("En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.")}</div>
+      <div class="btns" style="margin-top:8px">
+        <button class="small" data-act="settings-dl">⬇ ${T("Ladda ned nuvarande inställningar")}</button>
+        <button class="small" data-act="settings-import">${T("Läs in från fil…")}</button>
+        <input type="file" accept=".json,application/json" id="settings-file" hidden>
+      </div>
+      <div class="steps" style="margin-top:8px">${this._backups === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga säkerhetskopior ännu.")}</span></div>`}</div></div>`;
+  }
+
   /* ------------------------------------------------------ debug reports */
   async _loadReports() {
     try { this._reports = (await this._hass.callWS({ type: "sequencer/reports" })).reports; }
@@ -1255,7 +1356,7 @@ class SequencerPanel extends HTMLElement {
     if (this._reports === undefined) { this._reports = null; this._loadReports(); }
     const list = this._reports || [];
     const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" });
-    const src = { setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand") };
+    const src = { setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand"), safe: T("säkert läge") };
     const rows = list.map((r) => `<div class="step" data-rid="${esc(r.id)}">
         <span class="t"><b>${esc(r.reason)}</b><small>${ts(r.time)} · ${esc(src[r.source] || r.source)} · v${esc(r.version)}${(r.count || 1) > 1 ? ` · <b>${T("{0} gånger, senast {1}", r.count, ts(r.last_time))}</b>` : ""}</small></span>
         <button class="small ${this._reportOpen?.id === r.id ? "primary" : ""}" data-act="report-open">${this._reportOpen?.id === r.id ? T("Dölj") : T("Visa")}</button>
@@ -1284,7 +1385,7 @@ class SequencerPanel extends HTMLElement {
       <div class="seg" style="margin-top:0">${[["auto", T("Som Home Assistant")], ["sv", "Svenska"], ["en", "English"]].map(([k, l]) =>
         `<button class="${lc === k ? "sel" : ""}" data-act="set-lang" data-lang="${k}">${l}</button>`).join("")}</div>
       <div class="hint" style="margin-top:8px">${T("Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.")}</div></div>`;
-    return `<div class="content">${langCard}${this._reportsCard()}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
+    return `<div class="content">${langCard}${this._reportsCard()}${this._backupsCard()}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
       <div class="hint">${T("Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.")}</div>
       <p>${status}</p>
       <div class="btns">
@@ -1398,7 +1499,7 @@ class SequencerPanel extends HTMLElement {
     if (this._tab !== "control" && !this._draft) this._resetDraft();
     if (this._tab !== "control") this._fillDatalistsOnce();
     const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab(), intro: () => this._introTab(), settings: () => this._settingsTab() }[this._tab]();
-    this._main.innerHTML = html;
+    this._main.innerHTML = this._safeBanner() + html;
     this.toggleAttribute("sheet", !!this._main.querySelector(".sheet"));
 
     this._main.querySelectorAll(".canvas").forEach((c) => this._drawEdges(c));
@@ -2471,6 +2572,40 @@ class SequencerPanel extends HTMLElement {
     const act = btn.dataset.act;
     const d = this._draft;
     switch (act) {
+      case "safe-retry":
+        if (!confirm(T("Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök."))) return;
+        this._hass.callWS({ type: "sequencer/safe_mode/retry" }).then(() => { this._toast(T("Sequencer startas om…")); setTimeout(() => location.reload(), 4000); })
+          .catch((e) => this._toast(e.message || String(e), true));
+        return;
+      case "safe-keep":
+        if (!confirm(T("Fortsätta utan dina gamla inställningar? De finns kvar under Säkerhetskopior och kan återställas senare."))) return;
+        this._hass.callWS({ type: "sequencer/safe_mode/keep" }).then(() => { this._safe = null; this._toast(T("Sequencer startas om…")); setTimeout(() => location.reload(), 4000); })
+          .catch((e) => this._toast(e.message || String(e), true));
+        return;
+      case "backup-dl": {
+        const id = btn.dataset.id;
+        const b = (this._backups || []).find((x) => x.id === id);
+        this._hass.callWS({ type: "sequencer/backups/get", backup_id: id }).then((r) => this._settingsFile(r.config, b?.time))
+          .catch((e) => this._toast(e.message || String(e), true));
+        return;
+      }
+      case "backup-restore": {
+        const id = btn.closest("[data-bid]").dataset.bid;
+        if (this._dirty && !confirm(T("Du har osparade ändringar som försvinner. Fortsätta?"))) return;
+        if (!confirm(T("Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia."))) return;
+        this._hass.callWS({ type: "sequencer/backups/restore", backup_id: id }).then((res) => {
+          this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
+          this._toast(T("Säkerhetskopian är återställd.")); this._backups = undefined; this._render();
+        }).catch((e) => this._toast(e.message || String(e), true));
+        return;
+      }
+      case "backup-del": {
+        const id = btn.closest("[data-bid]").dataset.bid;
+        this._hass.callWS({ type: "sequencer/backups/delete", backup_id: id }).then(() => this._loadBackups());
+        return;
+      }
+      case "settings-dl": this._settingsFile(this._config); return;
+      case "settings-import": { const inp = this.shadowRoot.getElementById("settings-file"); inp.value = ""; inp.click(); return; }
       case "report-open": this._openReport(btn.closest("[data-rid]").dataset.rid); return;
       case "report-dl": if (this._reportOpen) this._downloadReport(this._reportOpen); return;
       case "report-dl-row":
@@ -2493,7 +2628,7 @@ class SequencerPanel extends HTMLElement {
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
       case "start-only": this._startInfo = null; this._applyStartPage(true, false); return;
       case "start-restore": this._startInfo = null; this._restoreStartPage(); return;
-      case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") { this._startInfo = null; this._reports = undefined; this._reportOpen = null; } this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
+      case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") { this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; } this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
       case "zone":
         try { await this._hass.callWS({ type: "sequencer/zone", zone_id: btn.dataset.id, action: btn.dataset.action }); }
         catch (e) { this._toast(e.message || String(e), true); }
@@ -2754,6 +2889,7 @@ class SequencerPanel extends HTMLElement {
 
   _onChange(ev) {
     const t = ev.target; const d = this._draft;
+    if (t.id === "settings-file") { if (t.files?.[0]) this._importFile(t.files[0]); return; }
     if (!d) return;
     if (t.classList.contains("entity-input")) { if (this._hass.states[t.value.trim()]) this._addEntity(t); return; }
     if (t.dataset.nf && (t.type === "checkbox" || t.type === "color")) {

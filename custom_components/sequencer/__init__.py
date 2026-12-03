@@ -7,7 +7,7 @@ from pathlib import Path
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 import voluptuous as vol
 from homeassistant.helpers.start import async_at_started
@@ -25,6 +25,8 @@ from .const import (
 from .i18n import tr
 from .manager import SequencerManager
 from .reports import async_get_hub
+from .safety import STABLE_SECONDS, async_get_safety
+from homeassistant.helpers.event import async_call_later
 
 PLATFORMS = [Platform.SWITCH, Platform.BINARY_SENSOR]
 
@@ -33,22 +35,34 @@ type SequencerConfigEntry = ConfigEntry[SequencerManager]
 
 async def async_setup_entry(hass: HomeAssistant, entry: SequencerConfigEntry) -> bool:
     hub = await async_get_hub(hass)
+    safety = await async_get_safety(hass)
+    safe = await safety.async_begin_start()
     try:
-        await _async_setup(hass, entry, hub)
+        await _async_setup(hass, entry, hub, safety, safe)
     except Exception as err:
         # Write a debug report (once per failure) – then let HA show the setup error as usual.
-        hub.setup_failed(err)
+        await safety.async_start_failed(err)
+        hub.setup_failed(err, safe_mode=safe)
         await hub.async_flush()
         raise
     hub.setup_ok()
+
+    # A start counts as finished once Sequencer has run stably for a while.
+    async def _stable(_now) -> None:
+        await safety.async_mark_stable()
+
+    entry.async_on_unload(async_call_later(hass, STABLE_SECONDS, _stable))
+    # A clean HA shutdown or reload is not a crash either.
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stable))
     return True
 
 
-async def _async_setup(hass: HomeAssistant, entry: SequencerConfigEntry, hub) -> None:
+async def _async_setup(hass: HomeAssistant, entry: SequencerConfigEntry, hub, safety, safe: bool) -> None:
     manager = SequencerManager(hass)
     manager.reports = hub
+    manager.safety = safety
     hub.state_provider = manager.debug_state
-    await manager.async_load()
+    await manager.async_load(safe_mode=safe)
     # Older installs have no choice stored: treat as "yes" (applied once per user, can be undone in the panel).
     manager.start_page = entry.data.get("start_page", True)
     entry.runtime_data = manager
@@ -77,6 +91,8 @@ async def _async_setup(hass: HomeAssistant, entry: SequencerConfigEntry, hub) ->
 async def async_unload_entry(hass: HomeAssistant, entry: SequencerConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
+        if safety := hass.data.get(f"{DOMAIN}_safety"):
+            await safety.async_mark_stable()
         await entry.runtime_data.async_shutdown()
         if hub := hass.data.get(f"{DOMAIN}_reports"):
             hub.add("setup", "Sequencer unloaded")

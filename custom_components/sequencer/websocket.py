@@ -244,7 +244,9 @@ def _validate_config(raw: dict[str, Any]) -> dict[str, Any]:
 @callback
 def async_register(hass: HomeAssistant) -> None:
     for handler in (ws_config, ws_save, ws_subscribe, ws_zone, ws_test_node, ws_learn,
-                    ws_reports, ws_report_get, ws_report_delete, ws_report_create):
+                    ws_reports, ws_report_get, ws_report_delete, ws_report_create,
+                    ws_backups, ws_backup_get, ws_backup_restore, ws_backup_delete, ws_backup_import,
+                    ws_safe_retry, ws_safe_keep):
         websocket_api.async_register_command(hass, handler)
 
 
@@ -262,7 +264,8 @@ def ws_config(hass: HomeAssistant, connection, msg) -> None:
         return
     connection.send_result(
         msg["id"],
-        {"config": m.config, "state": m.snapshot(), "setup": {"start_page": getattr(m, "start_page", False)}},
+        {"config": m.config, "state": m.snapshot(), "setup": {"start_page": getattr(m, "start_page", False)},
+         "safe_mode": m.safety.info() if m.safety else None},
     )
 
 
@@ -383,6 +386,113 @@ def ws_report_create(hass: HomeAssistant, connection, msg) -> None:
         return
     report = hub.create(msg.get("reason") or tr(hass, "Skapad för hand"), source="manual")
     connection.send_result(msg["id"], {"id": report["id"]})
+
+
+# --------------------------------------------------------------------- backups & safe mode
+def _safety(hass: HomeAssistant):
+    return hass.data.get(f"{DOMAIN}_safety")
+
+
+def _reload_soon(hass: HomeAssistant) -> None:
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        hass.async_create_task(hass.config_entries.async_reload(entry.entry_id))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/backups"})
+@websocket_api.require_admin
+@callback
+def ws_backups(hass: HomeAssistant, connection, msg) -> None:
+    s = _safety(hass)
+    connection.send_result(msg["id"], {"backups": s.list_backups() if s else []})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/backups/get", vol.Required("backup_id"): str})
+@websocket_api.require_admin
+@callback
+def ws_backup_get(hass: HomeAssistant, connection, msg) -> None:
+    s = _safety(hass)
+    cfg = s.get_backup(msg["backup_id"]) if s else None
+    if cfg is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "Ingen sådan säkerhetskopia"))
+        return
+    connection.send_result(msg["id"], {"config": cfg})
+
+
+async def _apply_config(hass: HomeAssistant, connection, msg, m, raw: dict[str, Any], note: str) -> None:
+    _TR["fn"] = translator(hass)
+    try:
+        cfg = _validate_config(raw)
+    except vol.Invalid as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    saved = await m.async_set_config(cfg, note=note)
+    connection.send_result(msg["id"], {"config": saved, "state": m.snapshot()})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/backups/restore", vol.Required("backup_id"): str})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_backup_restore(hass: HomeAssistant, connection, msg) -> None:
+    if (m := _manager(hass, connection, msg)) is None:
+        return
+    cfg = m.safety.get_backup(msg["backup_id"]) if m.safety else None
+    if cfg is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "Ingen sådan säkerhetskopia"))
+        return
+    await _apply_config(hass, connection, msg, m, cfg, tr(hass, "Före återställning"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/backups/delete", vol.Required("backup_id"): str})
+@websocket_api.require_admin
+@callback
+def ws_backup_delete(hass: HomeAssistant, connection, msg) -> None:
+    if s := _safety(hass):
+        s.delete_backup(msg["backup_id"])
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/backups/import", vol.Required("config"): dict})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_backup_import(hass: HomeAssistant, connection, msg) -> None:
+    if (m := _manager(hass, connection, msg)) is None:
+        return
+    raw = msg["config"].get("sequencer_config", msg["config"])
+    await _apply_config(hass, connection, msg, m, raw, tr(hass, "Före inläsning från fil"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/safe_mode/retry"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_safe_retry(hass: HomeAssistant, connection, msg) -> None:
+    """Leave safe mode and start again with the user's own settings (may fail again)."""
+    if (m := _manager(hass, connection, msg)) is None:
+        return
+    s = m.safety
+    backup_id = (s.info() or {}).get("backup_id") if s else None
+    if s:
+        s.add_backup(m.config, tr(hass, "Skapat i säkert läge"))
+    if backup_id and (cfg := s.get_backup(backup_id)) is not None:
+        await m._store.async_save(cfg)  # noqa: SLF001 – put the original settings back as they were
+    if s:
+        await s.async_leave_safe_mode()
+    connection.send_result(msg["id"])
+    _reload_soon(hass)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/safe_mode/keep"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_safe_keep(hass: HomeAssistant, connection, msg) -> None:
+    """Leave safe mode and keep the current (empty or new) settings. The old ones stay in the backups."""
+    if (m := _manager(hass, connection, msg)) is None:
+        return
+    await m._store.async_save(m.config)  # noqa: SLF001
+    if m.safety:
+        await m.safety.async_leave_safe_mode()
+    m.safe_mode = False
+    connection.send_result(msg["id"])
+    _reload_soon(hass)
 
 
 # --------------------------------------------------------------------- learn mode

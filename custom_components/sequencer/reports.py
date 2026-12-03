@@ -284,9 +284,14 @@ class ReportHub:
         )
 
     @callback
-    def setup_failed(self, exc: BaseException) -> None:
+    def setup_failed(self, exc: BaseException, safe_mode: bool = False) -> None:
         tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
-        self.add("setup", f"Setup failed: {exc!r}")
+        self.add("setup", f"Setup failed{' in SAFE MODE' if safe_mode else ''}: {exc!r}")
+        if safe_mode:
+            # Fails even with empty settings: the problem is in Sequencer itself.
+            self.fault_since_start = True
+            self.create(tr(self.hass, "Sequencer kunde inte starta ens i säkert läge (tomma inställningar): {err}", err=str(exc)), source="setup", exc=tb)
+            return
         self.fault_since_start = True
         if self.setup_failure_reported:
             return
