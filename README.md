@@ -68,6 +68,38 @@ Each piece of equipment has a *turn-on* and a *turn-off* action:
 
 There are pictures for mixer, amplifier, DSP, speakers, lighting console, spotlight, PAR can, moving head, dimmer rack, DMX node, cross, computer, projector and more.
 
+## Hardware: GPIO LEDs on the Raspberry Pi (SERVAND Sequencer box)
+
+The Sequencer box uses five LEDs on the Pi's GPIO pins. Four are status LEDs for groups, one is the error LED:
+
+| LED | GPIO (BCM) | Physical pin | Used for |
+|---|---|---|---|
+| Led 1 | 6 | 31 | Status LED for a group |
+| Led 2 | 13 | 33 | Status LED for a group |
+| Led 3 | 19 | 35 | Status LED for a group |
+| Led 4 | 26 | 37 | Status LED for a group |
+| Led Fel | 5 | 29 | Error LED (automation *Led fel*: Sequencer faults, wifi mode) |
+
+They are set up in `configuration.yaml`:
+
+```yaml
+switch:
+  - platform: rpi_gpio
+    switches:
+      - port: 26
+        name: "Led 4"
+      - port: 19
+        name: "Led 3"
+      - port: 13
+        name: "Led 2"
+      - port: 6
+        name: "Led 1"
+      - port: 5
+        name: "Led Fel"
+```
+
+Keep the names *Led 1*–*Led 4*: Sequencer offers GPIO LEDs with exactly those names as status LEDs. *Led Fel* is deliberately not offered – it belongs to the *Led fel* automation (see *Recommended automations*). The wifi button uses the event `power_button` and the helper `input_boolean.wifi_pa`.
+
 ## Status LED and status lamp per group
 
 **Status LEDs** are chosen with checkboxes: the Raspberry Pi's GPIO LEDs named *Led 1*, *Led 2* … and the LEDs on Sequencer's Zigbee remote. Another entity can still be chosen under *Other entity (advanced)*.

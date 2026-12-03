@@ -68,6 +68,38 @@ Varje utrustning har ett *påslag* och en *avstängning*:
 
 Det finns bilder för bland annat mixer, slutsteg, DSP, högtalare, ljusbord, strålkastare, PAR-lampa, moving head, dimmerrack, DMX-nod, kors, dator och projektor.
 
+## Hårdvara: GPIO-LED:er på Raspberry Pi (SERVAND Sequencer-låda)
+
+Sequencer-lådan använder fem LED:er på Pi:ns GPIO-pinnar. Fyra är status-LED:er för grupper, en är fel-LED:
+
+| LED | GPIO (BCM) | Fysisk pinne | Används till |
+|---|---|---|---|
+| Led 1 | 6 | 31 | Status-LED för en grupp |
+| Led 2 | 13 | 33 | Status-LED för en grupp |
+| Led 3 | 19 | 35 | Status-LED för en grupp |
+| Led 4 | 26 | 37 | Status-LED för en grupp |
+| Led Fel | 5 | 29 | Fel-LED (automationen *Led fel*: fel i Sequencer, wifi-läge) |
+
+De ställs in i `configuration.yaml`:
+
+```yaml
+switch:
+  - platform: rpi_gpio
+    switches:
+      - port: 26
+        name: "Led 4"
+      - port: 19
+        name: "Led 3"
+      - port: 13
+        name: "Led 2"
+      - port: 6
+        name: "Led 1"
+      - port: 5
+        name: "Led Fel"
+```
+
+Behåll namnen *Led 1*–*Led 4*: Sequencer erbjuder GPIO-LED:er med just de namnen som status-LED:er. *Led Fel* erbjuds medvetet inte – den hör till automationen *Led fel* (se *Rekommenderade automationer*). Wifi-knappen använder händelsen `power_button` och hjälparen `input_boolean.wifi_pa`.
+
 ## Status-LED och statuslampa per grupp
 
 **Status-LED:er** väljs med kryssrutor: Raspberry Pi:ns GPIO-LED:er som heter *Led 1*, *Led 2* … och LED:erna på Sequencers Zigbee-fjärrkontroll. En annan entitet kan fortfarande väljas under *Annan entitet (avancerat)*.
