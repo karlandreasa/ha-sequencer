@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.17.4";
+const VERSION = "0.17.5";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -809,6 +809,23 @@ function zoneNeeds(cfg, zid) {
   const z = cfg.zones.find((x) => x.id === zid);
   if (z?.custom) { const ids = new Set(cfg.nodes.map((n) => n.id)); return new Set(z.custom.start.map((s) => s.node).filter((n) => ids.has(n))); }
   return closure(cfg, [zid]);
+}
+/** What the diagram highlights for a group/sequence: the equipment it needs, plus equipment
+ *  that is only in its stop sequence or is switched by one of its moments. */
+function zoneHighlight(cfg, zid) {
+  const set = new Set(zoneNeeds(cfg, zid));
+  const z = cfg.zones.find((x) => x.id === zid);
+  if (!z) return set;
+  const steps = [...(z.custom?.start || []), ...(z.custom?.stop || []),
+    ...((z.extras?.start || []).map((e) => e.step)), ...((z.extras?.stop || []).map((e) => e.step))];
+  const ents = new Set();
+  for (const st of steps) {
+    if (!st) continue;
+    if (isMoment(st)) (st.entities || []).forEach((e) => ents.add(e));
+    else if (st.node) set.add(st.node);
+  }
+  if (ents.size) for (const n of cfg.nodes) if ((n.entities || []).some((e) => ents.has(e))) set.add(n.id);
+  return set;
 }
 function zoneSteps(cfg, z, which) {
   if (z.custom) return z.custom[which];
@@ -1910,7 +1927,7 @@ class SequencerPanel extends HTMLElement {
       const col = z.color || ZONE_COLORS[i % ZONE_COLORS.length];
       for (const nid of zoneNeeds(cfg, z.id)) (zoneDots[nid] ||= []).push(col);
     });
-    const hlSet = highlight ? zoneNeeds(cfg, highlight) : null;
+    const hlSet = highlight ? zoneHighlight(cfg, highlight) : null;
     const hlZone = highlight ? cfg.zones.find((z) => z.id === highlight) : null;
     const hlColor = hlZone ? hlZone.color || ZONE_COLORS[cfg.zones.indexOf(hlZone) % ZONE_COLORS.length] : "";
     const nodes = cfg.nodes.map((n) => {
@@ -3387,7 +3404,7 @@ class SequencerPanel extends HTMLElement {
     const canvas = this._main.querySelector(".canvas");
     if (!canvas) return;
     const cfg = this._config;
-    const set = id ? zoneNeeds(cfg, id) : null;
+    const set = id ? zoneHighlight(cfg, id) : null;
     const z = cfg.zones.find((x) => x.id === id);
     canvas.querySelectorAll(".node").forEach((el) => {
       el.classList.toggle("hl", !!set?.has(el.dataset.id));
