@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.14.0";
+const VERSION = "0.14.1";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
@@ -1507,7 +1507,7 @@ class SequencerPanel extends HTMLElement {
       <div class="hint" style="margin-top:8px">${T("Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.")}</div></div>`;
     return `<div class="content"><div class="row-between" style="margin-bottom:8px"><h2 style="margin:0">${T("Inställningar")}</h2>
         <button data-act="settings-close">✕ ${T("Stäng")}</button></div>
-      ${langCard}${this._backupsCard()}${this._haBackupCard()}${this._reportsCard()}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
+      ${langCard}<div class="card"><h2>${T("Startsida och sidomeny")}</h2>
       <div class="hint">${T("Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.")}</div>
       <p>${status}</p>
       <div class="btns">
@@ -1515,7 +1515,8 @@ class SequencerPanel extends HTMLElement {
         <button data-act="start-only">${T("Bara startsida")}</button>
         <button data-act="start-restore">${T("Återställ som innan")}</button>
       </div>
-      <div class="hint" style="margin-top:12px">${T("Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.")}</div></div></div>`;
+      <div class="hint" style="margin-top:12px">${T("Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.")}</div></div>
+      ${this._backupsCard()}${this._haBackupCard()}${this._reportsCard()}</div>`;
   }
 
   _onEvent(ev) {
