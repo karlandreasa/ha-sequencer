@@ -533,5 +533,8 @@
  "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
  "<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "<b>There is an update for Sequencer</b> ({0}). It may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
  "Kommer det en uppdatering av Sequencer kan den ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "If an update for Sequencer comes out, it may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
- "Ladda ned felrapport": "Download debug report"
+ "Ladda ned felrapport": "Download debug report",
+ "Försök igen kan krascha igen – då hamnar du här efter några försök.": "Trying again may crash again – then you end up here after a few attempts.",
+ "Behöver du hjälp? Kontakta {0} på {1} och bifoga felrapporten och inställningsfilen (ladda ned dem med knapparna ovan).": "Need help? Contact {0} at {1} and attach the debug report and the settings file (download them with the buttons above).",
+ "Sequencer i säkert läge": "Sequencer in safe mode"
 }

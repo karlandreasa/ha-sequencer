@@ -1,7 +1,8 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.13.1";
+const VERSION = "0.13.2";
 const PANEL_PATH = "sequencer";
+const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
   ["mdi:speaker-multiple", "ljud högtalare speakers sound audio"], ["mdi:speaker", "högtalare speaker"], ["mdi:speaker-wireless", "trådlös högtalare wireless"],
@@ -131,6 +132,7 @@ const EN = /*EN_DICT*/{
  "Bara startsida": "Start page only",
  "Behåll": "Keep",
  "Behåll min version": "Keep my version",
+ "Behöver du hjälp? Kontakta {0} på {1} och bifoga felrapporten och inställningsfilen (ladda ned dem med knapparna ovan).": "Need help? Contact {0} at {1} and attach the debug report and the settings file (download them with the buttons above).",
  "Bekräftelse (s)": "Confirmation (s)",
  "Bevaka status": "Watch status",
  "Bild": "Image",
@@ -200,6 +202,7 @@ const EN = /*EN_DICT*/{
  "Färgtemperatur": "Colour temperature",
  "Fördröjning (s)": "Delay (s)",
  "Först": "First",
+ "Försök igen kan krascha igen – då hamnar du här efter några försök.": "Trying again may crash again – then you end up here after a few attempts.",
  "Försök igen kan krascha igen – då hamnar du här efter några försök. Skicka gärna felrapporten och inställningsfilen till den som hjälper dig.": "Trying again may crash again – then you end up here after a few attempts. Feel free to send the debug report and the settings file to whoever is helping you.",
  "Försök igen med mina inställningar": "Try again with my settings",
  "Grupp / sekvens": "Group / sequence",
@@ -351,6 +354,7 @@ const EN = /*EN_DICT*/{
  "Sekvensstyrning": "Sequencer",
  "Senast tryckt {0}": "Last pressed {0}",
  "Senaste felet:": "Latest error:",
+ "Sequencer i säkert läge": "Sequencer in safe mode",
  "Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.": "Sequencer could not start {0} times in a row with your settings and has therefore started as after a new installation ({1}). <b>Your settings have not been deleted</b> – they are saved as a backup.",
  "Sequencer startas om…": "Sequencer is restarting…",
  "Sequencer är din startsida.": "Sequencer is your start page.",
@@ -823,6 +827,8 @@ pre.report { max-height:50vh; overflow:auto; font-size:11px; line-height:1.35; b
 .safe-banner { border:2px solid var(--err); background:color-mix(in srgb, var(--err) 6%, var(--card-background-color,#fff)); }
 .safe-banner h2 { color:var(--err); }
 .safe-banner .update-note { background:color-mix(in srgb, var(--ok) 12%, transparent); border:1px solid var(--ok); border-radius:8px; padding:8px 10px; }
+.safe-banner .support { margin:10px 0 0; font-size:14px; }
+.safe-banner .support a { color:var(--primary-color); font-weight:600; }
 .safe-banner code { font-size:12px; word-break:break-word; }
 .icon-btn { display:flex; align-items:center; gap:4px; padding:6px 10px; min-height:38px; }
 .icon-btn.sel { border-color:var(--primary-color); }
@@ -1262,7 +1268,9 @@ class SequencerPanel extends HTMLElement {
         <button data-act="tab" data-tab="settings">${T("Visa felrapport")}</button>
         <button data-act="safe-keep">${T("Fortsätt utan mina inställningar")}</button>
       </div>
-      <div class="hint">${T("Försök igen kan krascha igen – då hamnar du här efter några försök. Skicka gärna felrapporten och inställningsfilen till den som hjälper dig.")}</div>
+      <div class="hint">${T("Försök igen kan krascha igen – då hamnar du här efter några försök.")}</div>
+      <p class="support">✉ ${T("Behöver du hjälp? Kontakta {0} på {1} och bifoga felrapporten och inställningsfilen (ladda ned dem med knapparna ovan).", SUPPORT.name,
+        `<a href="mailto:${SUPPORT.email}?subject=${encodeURIComponent(T("Sequencer i säkert läge"))}">${SUPPORT.email}</a>`)}</p>
     </div></div>`;
   }
 
