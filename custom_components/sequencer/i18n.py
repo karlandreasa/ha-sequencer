@@ -11,6 +11,7 @@ from typing import Any
 EN: dict[str, str] = {
     "Sekvenser": "Sequences",
     "Sekvensstyrning": "Sequencer",
+    "Sekvensstyrning OK": "Sequencer OK",
     "Alla": "All",
     "och": "and",
     "eller": "or",

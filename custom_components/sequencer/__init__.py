@@ -24,7 +24,7 @@ from .const import (
 from .i18n import tr
 from .manager import SequencerManager
 
-PLATFORMS = [Platform.SWITCH]
+PLATFORMS = [Platform.SWITCH, Platform.BINARY_SENSOR]
 
 type SequencerConfigEntry = ConfigEntry[SequencerManager]
 

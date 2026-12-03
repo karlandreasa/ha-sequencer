@@ -109,6 +109,10 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 - **Windows-avstängning** använder protokollet [MS-RSP], som Microsoft har publicerat som en Open Specification. Funktionen använder biblioteket **[Impacket](https://github.com/fortra/impacket)** ("This product includes software developed by SecureAuth Corporation"). Impacket ingår inte i det här repot. Home Assistant installerar det från PyPI först när funktionen används, och då gäller Impackets egen licens (en modifierad Apache Software License 1.1).
 - Bilderna på utrustning är egna, enkla SVG-ritningar.
 
+## Hjärtslag (vakthund)
+
+`binary_sensor.sequencer_ok` är *på* så länge Sequencer är laddad och igång, och attributet `last_heartbeat` uppdateras var 15:e sekund (sparas inte i historiken). Är sensorn inte *på* (t.ex. *otillgänglig* för att integrationen inte startade) eller är hjärtslaget gammalt har Sequencer slutat fungera. Använd det i en automation, t.ex. ladda om integrationen med `homeassistant.reload_config_entry` (mål `binary_sensor.sequencer_ok`) och tänd en varnings-LED om det inte hjälper.
+
 ## Startsida och sidomeny
 
 Vid installationen kan du välja att göra Sekvensstyrning till startsida och dölja övriga sidor högst upp i sidomenyn (Översikt, Karta, Energi …). Det görs första gången varje användare öppnar Sekvensstyrning, och bara en gång. Sidor som du själv visar igen förblir synliga. Inställningar och Utvecklarverktyg döljs aldrig. Under **Inställningar** (kugghjulet uppe till höger i panelen) kan du göra det igen, välja *bara startsida* eller återställa sidomenyn som den var. Inställningen gäller per användare och följer med till alla enheter. Eftersom panelen kräver administratör påverkar det bara administratörer.

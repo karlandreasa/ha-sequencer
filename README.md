@@ -100,6 +100,10 @@ A remote controls one group or sequence and can have any number of buttons. Each
 
 Sequences from version 1 are converted to equipment and groups automatically.
 
+## Heartbeat (watchdog)
+
+`binary_sensor.sequencer_ok` is *on* while Sequencer is loaded and running, and its attribute `last_heartbeat` is updated every 15 s (not stored in history). If the sensor is not *on* (e.g. *unavailable* because the integration failed) or the heartbeat is old, Sequencer has stopped working. Use it in an automation, e.g. reload the integration with `homeassistant.reload_config_entry` (target `binary_sensor.sequencer_ok`) and light a warning LED if that doesn't help.
+
 ## Start page and sidebar
 
 During installation you can choose to make Sequencer the start page and hide the other pages at the top of the sidebar (Overview, Map, Energy …). It is applied the first time each user opens Sequencer, and only once – pages you show again yourself stay visible. Settings and Developer tools are never hidden. Under **Settings** (the cog at the top right of the panel) you can apply it again, choose *start page only*, or restore the sidebar as it was. It is a per-user setting that follows the user to all devices. Since the panel requires an administrator, it only affects admin users.
