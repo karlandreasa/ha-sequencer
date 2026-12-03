@@ -74,7 +74,7 @@ Choose one or more light or switch entities, e.g. GPIO LEDs. All of them show th
 
 - **Slow blinking** while the sequence runs.
 - **Steady light** as long as the group is on. After a successful turn-off: off directly by default, or a short confirmation of any number of seconds.
-- **Shared LED:** if several groups use the same LED, it stays lit as long as any of them is on. Otherwise the latest event wins (e.g. a group that is starting blinks even if another one is on).
+- **Shared LED:** if several groups use the same LED, it stays lit as long as any of them is on. Priority: error (fast blinking) first, then a running sequence (slow blinking), then steady light – so an error is never hidden by another group.
 - If you change or remove a group's LED, the old LED is switched off and the new one shows the current status straight away. When HA starts, LEDs of running groups are lit and the others switched off.
 - **Fast blinking** on errors, until the group runs again.
 

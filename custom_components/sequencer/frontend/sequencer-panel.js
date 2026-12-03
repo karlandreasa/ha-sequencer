@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.0";
+const VERSION = "0.7.1";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -128,6 +128,7 @@ const EN = /*EN_DICT*/{
  "Bekräftelse (s)": "Confirmation (s)",
  "Bevaka status": "Watch status",
  "Bild": "Image",
+ "Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång, och fel visas alltid först.": "Blinks slowly while the sequence runs and stays lit as long as the group is on. After a successful turn-off as chosen above. Blinks fast on errors until the group runs again. If several groups share an LED, it stays lit as long as any of them is on, and errors are always shown first.",
  "Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång.": "Blinks slowly while the sequence runs and stays lit as long as the group is on. After a successful turn-off as chosen above. Blinks fast on errors until the group runs again. If several groups share an LED, it stays lit as long as any of them is on.",
  "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
  "Broadcast-adress (valfritt)": "Broadcast address (optional)",
@@ -1805,7 +1806,7 @@ class SequencerPanel extends HTMLElement {
       <div class="row"><label class="grow">${T("LED-entiteter (light/switch)")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
       ${this._ledConflicts(z)}
       <div class="row">${this._ledAfterStop(z)}</div>
-      <div class="hint">${T("Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång.")}</div>
+      <div class="hint">${T("Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång, och fel visas alltid först.")}</div>
       <div class="lbl">${T("Sekvens")}</div>
       <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen eller reglerna har ändrats efter att du ändrade sekvensen") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}

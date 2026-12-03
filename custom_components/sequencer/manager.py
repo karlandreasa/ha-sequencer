@@ -663,16 +663,19 @@ class SequencerManager:
         self._notify()
 
     def _led_desired(self, entity: str) -> str:
-        """An LED shared by several groups: a dark group never switches off the LED of
-        another group that is lit/blinking; otherwise the latest command wins."""
-        best = (0, "off")
+        """An LED shared by several groups: an error (fast) wins, then a running
+        sequence (slow), then steady on. A dark group never switches off the LED of
+        another group. Within the same level the latest command wins."""
+        rank = {"fast": 3, "slow": 2, "on": 1}
+        best = (0, 0, "off")
         for z in self.config["zones"]:
             if entity not in zone_leds(z):
                 continue
             mode = self.led_modes.get(z["id"], "off")
-            if mode != "off" and self._led_ts.get(z["id"], 0) > best[0]:
-                best = (self._led_ts.get(z["id"], 0), mode)
-        return best[1]
+            if mode in rank:
+                cand = (rank[mode], self._led_ts.get(z["id"], 0), mode)
+                best = max(best, cand)
+        return best[2]
 
     @callback
     def _led_apply(self, entity: str) -> None:
