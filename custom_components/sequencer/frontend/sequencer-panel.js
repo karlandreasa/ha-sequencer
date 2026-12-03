@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.6";
+const VERSION = "0.7.7";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -772,7 +772,7 @@ input[type=checkbox], input[type=radio] { width:auto; }
 .zc-info { font-size:13px; color:var(--secondary-text-color); margin-top:6px; min-height:18px; }
 
 /* diagram */
-.dg-scroll { overflow:auto; max-height:70vh; background:
+.dg-scroll { overflow:auto; min-width:0; max-width:100%; max-height:70vh; background:
   radial-gradient(circle, var(--divider-color,#ddd) 1px, transparent 1px) 0 0/20px 20px; }
 .canvas { position:relative; transform-origin:0 0; }
 .sizer { position:relative; }
@@ -978,8 +978,12 @@ class SequencerPanel extends HTMLElement {
   set panel(p) { this._panel = p; }
   set route(r) { this._route = r; }
 
-  connectedCallback() { if (this._hass && !this._unsubP) this._connect(); }
+  connectedCallback() {
+    if (this._onWinResize) window.addEventListener("resize", this._onWinResize);
+    if (this._hass && !this._unsubP) this._connect();
+  }
   disconnectedCallback() {
+    if (this._onWinResize) window.removeEventListener("resize", this._onWinResize);
     this._unsubP?.then((u) => u()).catch(() => {});
     this._unsubP = null;
     this._stopLearn();
@@ -1017,6 +1021,9 @@ class SequencerPanel extends HTMLElement {
       });
     });
     this._ro.observe(this);
+    // Height-only window changes don't resize the panel itself, so listen to the window too.
+    this._onWinResize = () => { cancelAnimationFrame(this._winRaf); this._winRaf = requestAnimationFrame(() => this._fitDiagrams()); };
+    window.addEventListener("resize", this._onWinResize);
     this._render();
   }
 
