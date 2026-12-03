@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.17.3";
+const VERSION = "0.17.4";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -321,6 +321,7 @@ const EN = /*EN_DICT*/{
  "Lampan har ingen färg: den tänds när gruppen har startat och släcks när den stängts av.": "The lamp has no colour: it is switched on when the group has started and off when it has been turned off.",
  "Led Fel lyser vid fel i Sequencer (tills HA startas om) och blinkar i wifi-läge.": "The error LED lights on Sequencer faults (until HA restarts) and blinks in wifi mode.",
  "Led fel": "Error LED",
+ "Led:s på huvudenhet": "LEDs on the main unit",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
@@ -2287,7 +2288,7 @@ class SequencerPanel extends HTMLElement {
     };
     const others = [...chosen].filter((e) => !candIds.has(e));
     return `${this._ledCands === null ? `<div class="hint">${T("Hämtar…")}</div>` : cands.length
-        ? group("gpio", T("LED:er på Raspberry Pi")) + group("remote", T("LED:er på Sequencer-fjärrkontrollen"))
+        ? group("gpio", T("Led:s på huvudenhet")) + group("remote", T("LED:er på Sequencer-fjärrkontrollen"))
         : `<div class="hint">${T("Inga status-LED:er hittades. Sequencer visar GPIO-LED:er som heter \"Led 1\", \"Led 2\" … och LED:erna på Sequencers Zigbee-fjärrkontroll.")}</div>`}
       ${others.length ? `<div class="lbl" style="margin-top:6px">${T("Andra valda")}</div><div class="chips">${others.map((e) => `<span class="chip">${esc(this._friendly(e))}<button data-act="del-entity" data-ctx="zledother" title="${esc(e)}">×</button></span>`).join("")}</div>` : ""}
       <details style="margin-top:6px" ${this._ledAll ? "open" : ""}><summary class="hint" data-act="led-all">${T("Annan entitet (avancerat)")}</summary>

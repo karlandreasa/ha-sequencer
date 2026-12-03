@@ -609,5 +609,6 @@
  "Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.": "Equipment that is already on (e.g. for another group) is skipped at start.",
  "I Home Assistant heter gruppen {0} – slå på den för att starta gruppen, av för att stänga av. Den kan användas i automationer och på instrumentpaneler.": "In Home Assistant the group is called {0} – switch it on to start the group, off to turn it off. It can be used in automations and on dashboards.",
  "Gruppen får en switch i Home Assistant när den har sparats – på startar gruppen, av stänger av.": "The group gets a switch in Home Assistant once it has been saved – on starts the group, off turns it off.",
- "En styrbar lampa, t.ex. en skrivbordslampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.": "A controllable lamp, e.g. a desk lamp, that is switched on last when the group has started and off last when it has been turned off. If it has colour, it also shows what is happening."
+ "En styrbar lampa, t.ex. en skrivbordslampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.": "A controllable lamp, e.g. a desk lamp, that is switched on last when the group has started and off last when it has been turned off. If it has colour, it also shows what is happening.",
+ "Led:s på huvudenhet": "LEDs on the main unit"
 }
