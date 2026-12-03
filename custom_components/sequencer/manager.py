@@ -144,6 +144,7 @@ class SequencerManager:
         self.config = {**deepcopy(EMPTY_CONFIG), **(data or {})}
         self.config["remotes"] = migrate_remotes(self.config.get("remotes", []))
         self.config["zones"] = migrate_zone_leds(self.config.get("zones", []))
+        self._update_watch()
 
         state = await self._state_store.async_load() or {}
         zone_ids = {z["id"] for z in self.config["zones"]}
@@ -163,6 +164,7 @@ class SequencerManager:
         self.config = cfg
         await self._store.async_save(cfg)
         self._j("config", "Configuration saved")
+        self._update_watch()
 
         zone_ids = {z["id"] for z in cfg["zones"]}
         node_ids = {n["id"] for n in cfg["nodes"]}
@@ -204,6 +206,44 @@ class SequencerManager:
                 listener(kind)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Error in sequencer listener")
+
+    def _update_watch(self) -> None:
+        """Tell the report hub which log lines from other integrations concern our setup:
+        lines from the integrations our entities belong to, or mentioning our entities/hosts."""
+        if self.reports is None:
+            return
+        words: set[str] = set()
+        loggers: set[str] = set()
+        try:
+            from homeassistant.helpers import entity_registry as er
+
+            reg = er.async_get(self.hass)
+        except Exception:  # noqa: BLE001
+            reg = None
+        def collect(spec: dict[str, Any] | None) -> None:
+            for k in ("host", "mac", "service"):
+                if (spec or {}).get(k):
+                    words.add(str(spec[k]))
+        for n in self.config.get("nodes", []):
+            for e in n.get("entities", []):
+                words.add(e)
+                ent = reg.async_get(e) if reg else None
+                if ent and ent.platform:
+                    loggers.update({f"homeassistant.components.{ent.platform}", f"custom_components.{ent.platform}"})
+            collect(n.get("on")); collect(n.get("off"))
+        for z in self.config.get("zones", []):
+            words.update(zone_leds(z))
+        for r in self.config.get("remotes", []):
+            for b in r.get("buttons", []):
+                t = b.get("trigger") or {}
+                ids = t.get("entity_id")
+                for e in ids if isinstance(ids, list) else [ids]:
+                    if e:
+                        words.add(e)
+                if t.get("domain"):
+                    loggers.update({f"homeassistant.components.{t['domain']}", f"custom_components.{t['domain']}"})
+        loggers.discard("homeassistant.components.homeassistant")
+        self.reports.watch(loggers, words)
 
     @callback
     def _j(self, kind: str, msg: str, **extra: Any) -> None:
@@ -505,6 +545,7 @@ class SequencerManager:
             label = node.get("name") or "?"
             moment = node.get("_moment", False)
             if not moment and self._skip_now(key, node, step, on):
+                _LOGGER.debug("[%s] skip '%s' (%s): already %s or needed elsewhere", key, node.get("name"), "on" if on else "off", "on" if on else "off/kept")
                 continue
             if not moment:
                 self.transient[nid] = "starting" if on else "stopping"
@@ -642,6 +683,8 @@ class SequencerManager:
         spec = node.get("on" if on else "off") or {}
         action = spec.get("action") or ("turn_on" if on else "turn_off")
         entities = node.get("entities") or []
+        _LOGGER.debug("execute '%s' %s: action=%s entities=%s states=%s", node.get("name"), "on" if on else "off", action,
+                      entities, {e: (st.state if (st := self.hass.states.get(e)) else None) for e in entities})
         data = dict(spec.get("data") or {})
         wait = 0.0
 

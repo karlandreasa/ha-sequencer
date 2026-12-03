@@ -355,7 +355,7 @@ def ws_reports(hass: HomeAssistant, connection, msg) -> None:
 @callback
 def ws_report_get(hass: HomeAssistant, connection, msg) -> None:
     hub = _hub(hass)
-    report = next((r for r in (hub.reports if hub else []) if r["id"] == msg["id"]), None)
+    report = hub.get(msg["id"]) if hub else None
     if report is None:
         connection.send_error(msg["id"], "not_found", tr(hass, "Rapporten finns inte"))
         return

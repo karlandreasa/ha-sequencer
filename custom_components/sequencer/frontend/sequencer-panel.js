@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.11.2";
+const VERSION = "0.12.0";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -109,6 +109,7 @@ const EN = /*EN_DICT*/{
  "Alltid först – startas först, stängs av sist": "Always first – starts first, turns off last",
  "Alltid sist": "Always last",
  "Alltid sist – startas sist, stängs av först": "Always last – starts last, turns off first",
+ "Andra integrationer – varningar och fel som rör uppsättningen": "Other integrations – warnings and errors concerning the setup",
  "Anläggningen just nu": "System right now",
  "Annan ikon (mdi-namn)": "Other icon (mdi name)",
  "Anpassa": "Fit",
@@ -259,6 +260,7 @@ const EN = /*EN_DICT*/{
  "LED-entiteter": "LED entities",
  "LED-entiteter (light/switch)": "LED entities (light/switch)",
  "Ladda ned (.txt)": "Download (.txt)",
+ "Ladda ned (.zip)": "Download (.zip)",
  "Ljus": "Light",
  "Ljusbord": "Lighting console",
  "Ljusstyrka:": "Brightness:",
@@ -332,10 +334,12 @@ const EN = /*EN_DICT*/{
  "Sequencer är din startsida.": "Sequencer is your start page.",
  "Sequencer är inte din startsida.": "Sequencer is not your start page.",
  "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
+ "Sequencers logg, även debug": "Sequencer's log, including debug",
  "Sidomenyn är återställd.": "The sidebar has been restored.",
  "Skapa en grupp först.": "Create a group first.",
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
  "Skapa rapport nu": "Create report now",
+ "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Allt i en fil: uppsättning, händelser, Sequencers logg (även debug), relevanta varningar och fel från andra integrationer, system och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. If the same thing happens again it is counted on the same report instead of creating a new one. Everything in one file: setup, events, Sequencer's log (including debug), relevant warnings and errors from other integrations, system and status – passwords are removed.",
  "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Innehåller uppsättning, händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. If the same thing happens again it is counted on the same report instead of creating a new one. Contains setup, events, log and status – passwords are removed.",
  "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Innehåller händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. Contains events, log and status – passwords are removed.",
  "Slutsteg": "Amplifier",
@@ -381,6 +385,7 @@ const EN = /*EN_DICT*/{
  "Stänger av": "Turning off",
  "Stänger av…": "Turning off…",
  "Subwoofer": "Subwoofer",
+ "System": "System",
  "Så förbereder du Windows-datorn": "How to prepare the Windows PC",
  "Sök, t.ex. kyrka, ljud, kök …": "Search, e.g. church, sound, kitchen …",
  "T.ex. Fjärr vardagsrum": "E.g. Living room remote",
@@ -569,6 +574,44 @@ function T(sv, ...args) {
   if (args.length) s = s.replace(/\{(\d+)\}/g, (m, i) => (args[i] ?? ""));
   return s;
 }
+/** Minimal ZIP writer: files are deflated with the browser's CompressionStream when
+ *  available (all current browsers), otherwise stored uncompressed. */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = (buf) => { let c = 0xffffffff; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+async function deflateRaw(data) {
+  if (typeof CompressionStream === "undefined") return null;
+  try {
+    const stream = new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch (e) { return null; }
+}
+async function makeZip(files) {
+  const enc = new TextEncoder(); const parts = []; const central = []; let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const [name, text] of files) {
+    const raw = enc.encode(text); const nameB = enc.encode(name); const crc = crc32(raw);
+    const packed = await deflateRaw(raw); const method = packed ? 8 : 0; const body = packed || raw;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
+    h.setUint16(10, dosTime, true); h.setUint16(12, dosDate, true); h.setUint32(14, crc, true);
+    h.setUint32(18, body.length, true); h.setUint32(22, raw.length, true); h.setUint16(26, nameB.length, true);
+    parts.push(new Uint8Array(h.buffer), nameB, body);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true);
+    c.setUint16(12, dosTime, true); c.setUint16(14, dosDate, true); c.setUint32(16, crc, true);
+    c.setUint32(20, body.length, true); c.setUint32(24, raw.length, true); c.setUint16(28, nameB.length, true); c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), nameB);
+    offset += 30 + nameB.length + body.length;
+  }
+  const cdSize = central.reduce((s, b) => s + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+
 /** Per-user choice in Sequencer's settings ("sv" | "en"), or null = follow Home Assistant. */
 let LANG_CHOICE = null;
 function langFromHass(hass) {
@@ -1176,8 +1219,15 @@ class SequencerPanel extends HTMLElement {
     if (r.state?.setup_text) lines.push(`== ${T("Uppsättning")} ==`, r.state.setup_text, "");
     lines.push(`== ${T("Händelser")} (${r.journal.length}) ==`);
     for (const e of r.journal) lines.push(`${ts(e.t)}  ${(e.kind || "").padEnd(8)} ${e.msg}`);
-    lines.push("", `== ${T("Logg")} (${r.log.length}) ==`);
+    lines.push("", `== ${T("Sequencers logg, även debug")} (${r.log.length}) ==`);
     for (const e of r.log) { lines.push(`${ts(e.t)}  ${e.level.padEnd(8)} ${e.logger}: ${e.msg}`); if (e.exc) lines.push(e.exc); }
+    const other = r.other_log || [];
+    lines.push("", `== ${T("Andra integrationer – varningar och fel som rör uppsättningen")} (${other.length}) ==`);
+    for (const e of other) { lines.push(`${ts(e.t)}  ${e.level.padEnd(8)} ${e.logger}: ${e.msg}`); if (e.exc) lines.push(e.exc); }
+    if (r.system && Object.keys(r.system).length) {
+      lines.push("", `== ${T("System")} ==`);
+      for (const [k, v] of Object.entries(r.system)) lines.push(`${k}: ${v}`);
+    }
     const { setup_text, ...raw } = r.state || {};
     lines.push("", `== ${T("Status och konfiguration (rådata)")} ==`, JSON.stringify(raw, null, 2));
     return lines.join("\n");
@@ -1190,13 +1240,14 @@ class SequencerPanel extends HTMLElement {
     this._render();
   }
 
-  _downloadReport(r) {
-    const blob = new Blob([this._reportText(r)], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
+  async _downloadReport(r) {
     const d = new Date(r.time * 1000);
     const pad = (n) => String(n).padStart(2, "0");
+    const base = `sequencer-rapport-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    const blob = await makeZip([[`${base}.txt`, this._reportText(r)], [`${base}.json`, JSON.stringify(r, null, 1)]]);
+    const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `sequencer-rapport-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+    a.download = `${base}.zip`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
@@ -1208,12 +1259,12 @@ class SequencerPanel extends HTMLElement {
     const rows = list.map((r) => `<div class="step" data-rid="${esc(r.id)}">
         <span class="t"><b>${esc(r.reason)}</b><small>${ts(r.time)} · ${esc(src[r.source] || r.source)} · v${esc(r.version)}${(r.count || 1) > 1 ? ` · <b>${T("{0} gånger, senast {1}", r.count, ts(r.last_time))}</b>` : ""}</small></span>
         <button class="small ${this._reportOpen?.id === r.id ? "primary" : ""}" data-act="report-open">${this._reportOpen?.id === r.id ? T("Dölj") : T("Visa")}</button>
-        <button class="small" data-act="report-dl-row" title="${T("Ladda ned (.txt)")}">⬇ .txt</button>
+        <button class="small" data-act="report-dl-row" title="${T("Ladda ned (.zip)")}">⬇ .zip</button>
         <button class="icon" data-act="report-del" title="${T("Ta bort")}">✕</button></div>
-      ${this._reportOpen?.id === r.id ? `<div class="step" style="display:block"><div class="btns" style="margin:0 0 6px"><button class="small" data-act="report-dl">${T("Ladda ned (.txt)")}</button><button class="small" data-act="report-copy">${T("Kopiera")}</button></div>
+      ${this._reportOpen?.id === r.id ? `<div class="step" style="display:block"><div class="btns" style="margin:0 0 6px"><button class="small" data-act="report-dl">${T("Ladda ned (.zip)")}</button><button class="small" data-act="report-copy">${T("Kopiera")}</button></div>
         <pre class="report">${esc(this._reportText(this._reportOpen))}</pre></div>` : ""}`).join("");
     return `<div class="card"><h2>${T("Felrapporter")}</h2>
-      <div class="hint">${T("Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Innehåller uppsättning, händelser, logg och status – lösenord tas bort.")}</div>
+      <div class="hint">${T("Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Allt i en fil: uppsättning, händelser, Sequencers logg (även debug), relevanta varningar och fel från andra integrationer, system och status – lösenord tas bort.")}</div>
       <div class="steps" style="margin-top:8px">${this._reports === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga rapporter.")}</span></div>`}</div>
       <div class="btns"><button class="small" data-act="report-new">${T("Skapa rapport nu")}</button>${list.length ? `<span style="flex:1"></span><button class="small danger" data-act="report-del-all">${T("Ta bort alla")}</button>` : ""}</div></div>`;
   }

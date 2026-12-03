@@ -15,8 +15,11 @@ Reports are created:
 
 from __future__ import annotations
 
+import base64
 from collections import deque
+import json
 import logging
+import zlib
 import time
 import traceback
 from typing import Any
@@ -34,16 +37,32 @@ PACKAGE_LOGGER = __name__.rsplit(".", 1)[0]  # custom_components.sequencer
 
 STORE_VERSION = 1
 JOURNAL_MAX = 300
-LOG_MAX = 150
+LOG_MAX = 400  # Sequencer's own log, including debug lines
+OTHER_MAX = 200  # warnings/errors from other integrations that concern our setup
 REPORTS_MAX = 25
 DATA_KEY = f"{DOMAIN}_reports"
+SUMMARY_KEYS = ("id", "time", "reason", "source", "version", "signature", "count", "last_time", "times")
+
+
+def _pack(report: dict[str, Any]) -> dict[str, Any]:
+    """Store the heavy part (setup, logs, state) compressed – much less disk space."""
+    heavy = {k: v for k, v in report.items() if k not in SUMMARY_KEYS}
+    blob = base64.b64encode(zlib.compress(json.dumps(heavy, separators=(",", ":")).encode(), 9)).decode()
+    return {**{k: report[k] for k in SUMMARY_KEYS if k in report}, "packed": blob}
+
+
+def unpack(report: dict[str, Any]) -> dict[str, Any]:
+    if "packed" not in report:
+        return report
+    heavy = json.loads(zlib.decompress(base64.b64decode(report["packed"])))
+    return {**{k: v for k, v in report.items() if k != "packed"}, **heavy}
 
 
 class _LogBuffer(logging.Handler):
-    """Collects Sequencer's own warnings and errors (never changes what is logged)."""
+    """Collects all of Sequencer's own log lines (debug included) for reports."""
 
     def __init__(self, hub: ReportHub) -> None:
-        super().__init__(logging.WARNING)
+        super().__init__(logging.DEBUG)
         self._hub = hub
 
     def emit(self, record: logging.LogRecord) -> None:
@@ -54,10 +73,51 @@ class _LogBuffer(logging.Handler):
             if exc:
                 entry["exc"] = exc
             self._hub.log.append(entry)
-            self._hub.schedule_save()
+            if record.levelno >= logging.INFO:
+                self._hub.schedule_save()
             if exc and record.levelno >= logging.ERROR and record.name != __name__:
                 self._hub.on_exception(record, text, exc)
         except Exception:  # noqa: BLE001 – logging must never fail
+            pass
+
+
+class _Forward(logging.Handler):
+    """Passes Sequencer's records on to Home Assistant's log – but only at the level
+    HA is configured for, so collecting debug lines never floods the HA log."""
+
+    def __init__(self, hub: ReportHub) -> None:
+        super().__init__(logging.DEBUG)
+        self._hub = hub
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.levelno >= self._hub.forward_level:
+            parent = logging.getLogger(PACKAGE_LOGGER.rsplit(".", 1)[0]) if "." in PACKAGE_LOGGER else logging.getLogger()
+            parent.handle(record)
+
+
+class _OtherBuffer(logging.Handler):
+    """Warnings and errors from other parts of HA that mention our equipment or come
+    from the integrations our entities belong to (e.g. ZHA)."""
+
+    def __init__(self, hub: ReportHub) -> None:
+        super().__init__(logging.WARNING)
+        self._hub = hub
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            if record.name.startswith(PACKAGE_LOGGER):
+                return
+            hub = self._hub
+            text = record.getMessage()
+            hit = any(record.name.startswith(p) for p in hub.watch_loggers) or any(w in text for w in hub.watch_words)
+            if not hit:
+                return
+            entry = {"t": record.created, "level": record.levelname, "logger": record.name, "msg": text[:2000]}
+            if record.exc_info:
+                entry["exc"] = "".join(traceback.format_exception(*record.exc_info))[-4000:]
+            hub.other.append(entry)
+            hub.schedule_save()
+        except Exception:  # noqa: BLE001
             pass
 
 
@@ -68,12 +128,19 @@ class ReportHub:
         self.hass = hass
         self.journal: deque[dict[str, Any]] = deque(maxlen=JOURNAL_MAX)
         self.log: deque[dict[str, Any]] = deque(maxlen=LOG_MAX)
+        self.other: deque[dict[str, Any]] = deque(maxlen=OTHER_MAX)
+        self.watch_loggers: tuple[str, ...] = ()
+        self.watch_words: tuple[str, ...] = ()
+        self.forward_level = logging.WARNING
+        self.system: dict[str, Any] = {}
         self.reports: list[dict[str, Any]] = []
         self.setup_failure_reported = False
         self._seen_exceptions: set[str] = set()
         self._journal_store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.journal")
         self._report_store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.reports")
         self._handler = _LogBuffer(self)
+        self._forward = _Forward(self)
+        self._other_handler = _OtherBuffer(self)
         self.state_provider = None  # set by the manager: () -> dict
         # True once something went wrong (failed start, unexpected error, watchdog report).
         # Lives in memory only, so it is cleared when the whole of HA restarts – not by a reload.
@@ -84,13 +151,45 @@ class ReportHub:
         data = await self._journal_store.async_load() or {}
         self.journal.extend(data.get("journal", [])[-JOURNAL_MAX:])
         self.log.extend(data.get("log", [])[-LOG_MAX:])
+        self.other.extend(data.get("other", [])[-OTHER_MAX:])
         rep = await self._report_store.async_load() or {}
         self.reports = rep.get("reports", [])
         self.setup_failure_reported = rep.get("setup_failure_reported", False)
-        logging.getLogger(PACKAGE_LOGGER).addHandler(self._handler)
+        self._install_logging()
+        try:
+            from homeassistant.helpers.system_info import async_get_system_info
 
-    def remove_handler(self) -> None:
-        logging.getLogger(PACKAGE_LOGGER).removeHandler(self._handler)
+            info = await async_get_system_info(self.hass)
+            self.system = {k: info.get(k) for k in ("installation_type", "version", "python_version", "os_name",
+                                                   "os_version", "arch", "docker", "hassio", "timezone")}
+        except Exception as err:  # noqa: BLE001
+            self.system = {"error": str(err)}
+
+    def _install_logging(self) -> None:
+        """Collect Sequencer's debug lines without changing what ends up in HA's log.
+
+        The package logger is set to DEBUG and no longer propagates; _Forward passes
+        records on at the level HA asked for. If HA (the logger integration or
+        logger.set_level) changes our level later, that becomes the forward level.
+        """
+        lg = logging.getLogger(PACKAGE_LOGGER)
+        self.forward_level = lg.getEffectiveLevel()
+        hub = self
+
+        def _set_level(level: int | str) -> None:
+            hub.forward_level = logging._checkLevel(level) if level else logging.WARNING  # noqa: SLF001
+
+        logging.Logger.setLevel(lg, logging.DEBUG)
+        lg.setLevel = _set_level  # type: ignore[method-assign]
+        lg.propagate = False
+        lg.addHandler(self._handler)
+        lg.addHandler(self._forward)
+        logging.getLogger().addHandler(self._other_handler)
+
+    def watch(self, loggers: set[str], words: set[str]) -> None:
+        """What counts as 'concerning our setup' in other integrations' logs."""
+        self.watch_loggers = tuple(sorted(loggers))
+        self.watch_words = tuple(sorted(w for w in words if len(w) >= 4))
 
     # ------------------------------------------------------------- journal
     @callback
@@ -103,11 +202,11 @@ class ReportHub:
 
     def schedule_save(self) -> None:
         self._journal_store.async_delay_save(
-            lambda: {"journal": list(self.journal), "log": list(self.log)}, 5
+            lambda: {"journal": list(self.journal), "log": list(self.log), "other": list(self.other)}, 5
         )
 
     async def async_flush(self) -> None:
-        await self._journal_store.async_save({"journal": list(self.journal), "log": list(self.log)})
+        await self._journal_store.async_save({"journal": list(self.journal), "log": list(self.log), "other": list(self.other)})
 
     # ------------------------------------------------------------- reports
     def _save_reports(self) -> None:
@@ -156,10 +255,12 @@ class ReportHub:
             "language": self.hass.config.language,
             "traceback": exc,
             "state": state,
+            "system": self.system,
             "journal": list(self.journal),
             "log": list(self.log),
+            "other_log": list(self.other),
         }
-        self.reports.insert(0, report)
+        self.reports.insert(0, _pack(report))
         del self.reports[REPORTS_MAX:]
         self._save_reports()
         self.add("report", f"Report created: {reason}")
@@ -167,6 +268,10 @@ class ReportHub:
         for listener in list(self.listeners):
             listener()
         return report
+
+    def get(self, report_id: str) -> dict[str, Any] | None:
+        report = next((r for r in self.reports if r["id"] == report_id), None)
+        return unpack(report) if report else None
 
     @callback
     def on_exception(self, record: logging.LogRecord, text: str, exc: str) -> None:
