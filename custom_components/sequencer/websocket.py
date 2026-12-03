@@ -501,7 +501,8 @@ def ws_backup_rename(hass: HomeAssistant, connection, msg) -> None:
 @callback
 def ws_led_candidates(hass: HomeAssistant, connection, msg) -> None:
     """The LEDs that make sense as status LEDs: the Pi's GPIO LEDs named "Led <n>" and the
-    LEDs of Sequencer's own Zigbee remote (model seq-remote)."""
+    LEDs of Sequencer's own Zigbee remote (model seq-remote). For the remote, one entry
+    per LED: its "LED mode" number entity (blinks by itself) if there is one, else its switch."""
     import re
 
     from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -509,21 +510,41 @@ def ws_led_candidates(hass: HomeAssistant, connection, msg) -> None:
     ent_reg = er.async_get(hass)
     dev_reg = dr.async_get(hass)
     out = []
+    remote: dict[tuple[str, int], dict] = {}  # (device, endpoint) -> best entity
+    remote_devices: set[str] = set()
     for entry in ent_reg.entities.values():
-        if entry.domain not in ("switch", "light") or entry.disabled_by:
+        if entry.domain not in ("switch", "light", "number") or entry.disabled_by:
             continue
         name = entry.name or entry.original_name or ""
         st = hass.states.get(entry.entity_id)
         shown = name or (st.attributes.get("friendly_name") if st else "") or entry.entity_id
-        kind = None
-        if entry.platform in ("rpi_gpio", "rpi_gpio_pwm", "remote_rpi_gpio") and re.fullmatch(r"\s*led[\s_-]*\d+\s*", shown, re.I):
-            kind = "gpio"
-        elif entry.device_id and (dev := dev_reg.async_get(entry.device_id)) and (dev.model or "").lower() == "seq-remote":
-            kind = "remote"
-            shown = f"{dev.name_by_user or dev.name} – {shown}" if shown else (dev.name_by_user or dev.name)
-        if kind:
-            out.append({"entity_id": entry.entity_id, "name": shown, "kind": kind})
-    out.sort(key=lambda x: (x["kind"], x["name"].lower()))
+        if entry.domain != "number" and entry.platform in ("rpi_gpio", "rpi_gpio_pwm", "remote_rpi_gpio") \
+                and re.fullmatch(r"\s*led[\s_-]*\d+\s*", shown, re.I):
+            out.append({"entity_id": entry.entity_id, "name": shown.strip(), "kind": "gpio", "order": int(re.sub(r"\D", "", shown) or 0)})
+            continue
+        dev = dev_reg.async_get(entry.device_id) if entry.device_id else None
+        if dev is None or (dev.model or "").lower() != "seq-remote":
+            continue
+        parts = (entry.unique_id or "").split("-")
+        try:
+            ep = int(parts[1])
+        except (IndexError, ValueError):
+            ep = 0
+        if ep and not 1 <= ep <= 8:
+            continue  # button endpoints etc.
+        remote_devices.add(dev.id)
+        key = (dev.id, ep or hash(entry.entity_id))
+        cand = {"entity_id": entry.entity_id, "kind": "remote", "device": dev.name_by_user or dev.name or "", "ep": ep,
+                "blinks": entry.domain == "number"}
+        # Prefer the self-blinking number entity over the plain switch.
+        if key not in remote or (cand["blinks"] and not remote[key]["blinks"]):
+            remote[key] = cand
+    several = len(remote_devices) > 1
+    for c in remote.values():
+        label = tr(hass, "Fjärr-LED {n}", n=c["ep"]) if c["ep"] else c["entity_id"]
+        out.append({"entity_id": c["entity_id"], "kind": "remote", "order": c["ep"],
+                    "name": f"{c['device']} – {label}" if several else label, "blinks": c["blinks"]})
+    out.sort(key=lambda x: (x["kind"], x.get("name") if x["kind"] == "remote" and several else "", x["order"]))
     connection.send_result(msg["id"], {"leds": out})
 
 

@@ -1,14 +1,14 @@
-# seq-remote – Zigbee remote for Sequencer (v0.1)
+# seq-remote – Zigbee remote for Sequencer (v0.2)
 
 🇬🇧 English · 🇸🇪 [Svenska](README.sv.md)
 
 Firmware for a DIY Zigbee remote with **1–4 push buttons** and **up to 8 status LEDs**. It is made for Sequencer but works with any Home Assistant setup that uses ZHA.
 
 - The buttons tell apart a **short press, a double press and a long press**.
-- Each LED becomes a **switch** in Home Assistant. Sequencer can use it as a group's status LED.
+- Each LED becomes a **switch** and an **LED mode** (off, on, slow or fast blink) in Home Assistant. The board does the blinking itself, so Zigbee only carries the mode change. Sequencer can use the LED as a group's status LED.
 - The board is powered over USB-C and acts as a **Zigbee router**, so it also strengthens your mesh.
 
-> **Status v0.1:** not yet tested on real hardware. Please report any issues.
+> **Status v0.2:** not yet tested on real hardware. Please report any issues.
 
 ## Hardware
 
@@ -107,7 +107,7 @@ Change `BUTTON_COUNT` and `LED_COUNT` in [`main/board_config.h`](main/board_conf
 When everything works, the monitor shows:
 
 ```
-seq-remote firmware 0.1.0
+seq-remote firmware 0.2.0
 Ny enhet – söker nätverk (aktivera parning i HA)
 ```
 
@@ -115,15 +115,22 @@ Ny enhet – söker nätverk (aktivera parning i HA)
 
 1. Go to **Settings → Devices & services → Zigbee Home Automation → Add device**.
 2. Power the board. Its green LED **blinks** while it searches for a network and **turns off** once it has joined.
-3. The device appears as **karlandreasa seq-remote**, with firmware version 0.1.0 on the device page.
+3. The device appears as **karlandreasa seq-remote**, with firmware version 0.2.0 on the device page.
 
 Pairing not working? Hold **BUT1 for 5 seconds**. The board leaves the network, restarts and searches again.
 
 ## What appears in Home Assistant
 
-### LEDs = switches
+### LEDs = switch + LED mode
 
-LEDs 1–8 are endpoints 1–8. Each LED becomes a `switch.…` entity that turns the light on and off. You may want to rename them, for example "Stage status".
+LEDs 1–8 are endpoints 1–8. Each LED gives two entities, and they are linked:
+
+| Entity | Does |
+|---|---|
+| `switch.…` | **On** = steady light, **off** = dark. Shows "on" while the LED blinks too. |
+| `number.…` (LED mode) | **0** off, **1** on, **2** slow blink (0.7 s), **3** fast blink (0.18 s) |
+
+The board does the blinking. A mode change is a single Zigbee message, however long the LED blinks. You may want to rename the entities, for example "Stage status".
 
 ### Buttons = `zha_event`
 
@@ -146,12 +153,11 @@ Buttons 1–4 have `endpoint_id` 11–14. Under **Developer tools → Events** y
 
 Each press type on each button can therefore do its own thing. Four buttons give up to twelve functions.
 
-**Status LED:** On the **Groups** tab, choose the LED's switch as the group's status LED. Sequencer turns it on and off and makes it blink.
+**Status LED:** On the **Groups** tab, choose the LED's **number entity (LED mode)** as the group's status LED. Sequencer then only sends mode changes, and the board blinks by itself. This needs Sequencer 0.8.1 or later. Choosing the switch instead also works, but then Sequencer blinks it by switching it off and on over Zigbee.
 
 ## Known limitations in v0.1
 
 - **Not tested on hardware.** The esp-zigbee-sdk API sometimes changes between versions. If the build complains about a field name, open an issue with the error message.
-- **Blinking goes over Zigbee.** Sequencer blinks an LED by switching it off and on, so every blink is a Zigbee message. Slow blinking works well. Fast blinking (0.18 s) may be uneven on a large or busy network.
 - **The LED state is not kept through a power cut.** The LEDs are off after a restart until Home Assistant sets them again.
 - **No ZHA quirk yet.** The buttons cannot be picked as "device triggers" in the automation editor. Use Sequencer's Listen mode or an event trigger in YAML.
 
@@ -171,8 +177,20 @@ actions:
       entity_id: light.stage
 ```
 
+## Example: blink LED 1 from an automation
+
+```yaml
+actions:
+  - action: number.set_value
+    target:
+      entity_id: number.karlandreasa_seq_remote_led_mode   # see your entity id
+    data:
+      value: 2   # slow blink
+```
+
 ## Versions
 
 | Version | Changes |
 |---|---|
+| 0.2.0 | The board does the blinking. New LED mode (number) per LED: 0 off, 1 on, 2 slow, 3 fast. |
 | 0.1.0 | First release: 1–4 buttons (short, double and long press), 1–8 LEDs, router, status light and re-pairing via BUT1. |

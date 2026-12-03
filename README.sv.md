@@ -115,6 +115,7 @@ Välj en eller flera light- eller switch-entiteter, t.ex. GPIO-LED:er. Alla visa
 - **Delad LED:** använder flera grupper samma LED lyser den så länge någon av dem är igång. Ordning: fel (snabb blinkning) först, sedan pågående sekvens (långsam blinkning), sist fast sken – ett fel döljs alltså aldrig av en annan grupp.
 - Byter eller tar du bort en grupps LED släcks den gamla, och den nya visar aktuell status direkt. När HA startar tänds LED:er för grupper som är igång och övriga släcks.
 - **Snabb blinkning** vid fel. Fortsätter tills gruppen körs igen.
+- **LED:er som blinkar själva:** en number-entitet (som *LED mode* på [seq-remote](firmware/zb-remote/README.sv.md)) får läget 0 av, 1 på, 2 långsam blink eller 3 snabb blink. Sequencer skickar ett meddelande per ändring och enheten blinkar själv – mycket mindre Zigbee-trafik. För fjärrens LED:er erbjuder Sequencer automatiskt *LED mode*-entiteten när den finns.
 - **Bevakning medan gruppen är på:** så länge en grupp är igång bevakas dess utrustning. Är något offline eller avstängt i mer än 10 s visar gruppen fel (snabb blinkning, *Fel* i panelen). När det är på igen försvinner felet och LED:en lyser fast. Utrustning som är sist i kedjan (inget i gruppen startar efter den, t.ex. ett slutsteg) slås på igen automatiskt – en gång. Något tidigare (t.ex. en mixer) rörs inte, för att undvika smällar – starta om gruppen i stället. Samma kontroll görs 20 s efter att HA startat.
 
 ## Fjärrkontroller

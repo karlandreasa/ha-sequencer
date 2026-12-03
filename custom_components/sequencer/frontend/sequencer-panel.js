@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.16.0";
+const VERSION = "0.17.0";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -2287,7 +2287,7 @@ class SequencerPanel extends HTMLElement {
         : `<div class="hint">${T("Inga status-LED:er hittades. Sequencer visar GPIO-LED:er som heter \"Led 1\", \"Led 2\" … och LED:erna på Sequencers Zigbee-fjärrkontroll.")}</div>`}
       ${others.length ? `<div class="lbl" style="margin-top:6px">${T("Andra valda")}</div><div class="chips">${others.map((e) => `<span class="chip">${esc(this._friendly(e))}<button data-act="del-entity" data-ctx="zledother" title="${esc(e)}">×</button></span>`).join("")}</div>` : ""}
       <details style="margin-top:6px" ${this._ledAll ? "open" : ""}><summary class="hint" data-act="led-all">${T("Annan entitet (avancerat)")}</summary>
-        <div class="row"><label class="grow">${this._entityField('class="entity-input" data-ctx="zled"', "", { domains: ["light", "switch"], placeholder: "Välj entitet…" })}</label></div></details>`;
+        <div class="row"><label class="grow">${this._entityField('class="entity-input" data-ctx="zled"', "", { domains: ["light", "switch", "number"], placeholder: "Välj entitet…" })}</label></div></details>`;
   }
 
   /** An ordinary lamp as status indicator for the group. */
