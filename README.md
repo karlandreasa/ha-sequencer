@@ -108,7 +108,7 @@ The attribute `fault_since_ha_start` becomes *true* when something has gone wron
 
 ## Debug reports
 
-Under **Settings** (the cog) → *Debug reports* you find reports with the whole setup in readable form (equipment, arrows, groups with their start and stop sequences, LEDs, remotes and buttons), Sequencer's recent events, its warnings/errors, state and the raw configuration (passwords removed). They are created automatically when Sequencer cannot start (once until it starts again) or logs an unexpected error, by the service `sequencer.create_report` (e.g. from a watchdog automation), or by hand. Each report can be shown, copied, downloaded as .txt or removed. The 25 latest are kept.
+Under **Settings** (the cog) → *Debug reports* you find reports with the whole setup in readable form (equipment, arrows, groups with their start and stop sequences, LEDs, remotes and buttons), Sequencer's recent events, its warnings/errors, state and the raw configuration (passwords removed). They are created automatically when Sequencer cannot start (once until it starts again) or logs an unexpected error, by the service `sequencer.create_report` (e.g. from a watchdog automation), or by hand. If the same thing happens again, it is counted on the existing report (how many times and when) instead of creating a new one – manual reports are always new. Each report can be shown, copied, downloaded as .txt or removed. The 25 latest are kept.
 
 ## Start page and sidebar
 

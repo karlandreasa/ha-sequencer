@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.11.1";
+const VERSION = "0.11.2";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -203,6 +203,7 @@ const EN = /*EN_DICT*/{
  "Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.": "Applies to the panel for your user. Error messages from Home Assistant follow HA's language.",
  "Gör": "Do",
  "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
+ "Har hänt {0} gånger": "Has happened {0} times",
  "Hjälp": "Help",
  "Hämtar…": "Loading…",
  "Händelse": "Event",
@@ -335,6 +336,7 @@ const EN = /*EN_DICT*/{
  "Skapa en grupp först.": "Create a group first.",
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
  "Skapa rapport nu": "Create report now",
+ "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Innehåller uppsättning, händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. If the same thing happens again it is counted on the same report instead of creating a new one. Contains setup, events, log and status – passwords are removed.",
  "Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Innehåller händelser, logg och status – lösenord tas bort.": "Created automatically when Sequencer cannot start or hits an unexpected error, and when an automation calls the service sequencer.create_report. Contains events, log and status – passwords are removed.",
  "Slutsteg": "Amplifier",
  "Släck / dimma ner ljus": "Turn off / dim down light",
@@ -524,6 +526,7 @@ const EN = /*EN_DICT*/{
  "{0} enheter": "{0} units",
  "{0} entiteter": "{0} entities",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
+ "{0} gånger, senast {1}": "{0} times, latest {1}",
  "{0} knappar": "{0} buttons",
  "{0} s sedan": "{0} s ago",
  "{0} sidor är dolda i sidomenyn.": "{0} pages are hidden in the sidebar.",
@@ -1167,6 +1170,7 @@ class SequencerPanel extends HTMLElement {
   _reportText(r) {
     const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined);
     const lines = [`Sequencer – ${T("felrapport")}`, `${T("Orsak")}: ${r.reason}`, `${T("Tid")}: ${ts(r.time)}`,
+      ...((r.count || 1) > 1 ? [`${T("Har hänt {0} gånger")}: ${(r.times || []).map(ts).join(", ")}`.replace("{0}", r.count)] : []),
       `Sequencer ${r.version} · Home Assistant ${r.ha_version} · ${r.language}`, `${T("Källa")}: ${({ setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand") })[r.source] || r.source}`, ""];
     if (r.traceback) lines.push(`== Traceback ==`, r.traceback, "");
     if (r.state?.setup_text) lines.push(`== ${T("Uppsättning")} ==`, r.state.setup_text, "");
@@ -1202,14 +1206,14 @@ class SequencerPanel extends HTMLElement {
     const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" });
     const src = { setup: T("start"), exception: T("oväntat fel"), service: T("tjänst/automation"), manual: T("för hand") };
     const rows = list.map((r) => `<div class="step" data-rid="${esc(r.id)}">
-        <span class="t"><b>${esc(r.reason)}</b><small>${ts(r.time)} · ${esc(src[r.source] || r.source)} · v${esc(r.version)}</small></span>
+        <span class="t"><b>${esc(r.reason)}</b><small>${ts(r.time)} · ${esc(src[r.source] || r.source)} · v${esc(r.version)}${(r.count || 1) > 1 ? ` · <b>${T("{0} gånger, senast {1}", r.count, ts(r.last_time))}</b>` : ""}</small></span>
         <button class="small ${this._reportOpen?.id === r.id ? "primary" : ""}" data-act="report-open">${this._reportOpen?.id === r.id ? T("Dölj") : T("Visa")}</button>
         <button class="small" data-act="report-dl-row" title="${T("Ladda ned (.txt)")}">⬇ .txt</button>
         <button class="icon" data-act="report-del" title="${T("Ta bort")}">✕</button></div>
       ${this._reportOpen?.id === r.id ? `<div class="step" style="display:block"><div class="btns" style="margin:0 0 6px"><button class="small" data-act="report-dl">${T("Ladda ned (.txt)")}</button><button class="small" data-act="report-copy">${T("Kopiera")}</button></div>
         <pre class="report">${esc(this._reportText(this._reportOpen))}</pre></div>` : ""}`).join("");
     return `<div class="card"><h2>${T("Felrapporter")}</h2>
-      <div class="hint">${T("Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Innehåller händelser, logg och status – lösenord tas bort.")}</div>
+      <div class="hint">${T("Skapas automatiskt när Sequencer inte kan starta eller får ett oväntat fel, och när en automation anropar tjänsten sequencer.create_report. Händer samma sak igen räknas det på samma rapport i stället för en ny. Innehåller uppsättning, händelser, logg och status – lösenord tas bort.")}</div>
       <div class="steps" style="margin-top:8px">${this._reports === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga rapporter.")}</span></div>`}</div>
       <div class="btns"><button class="small" data-act="report-new">${T("Skapa rapport nu")}</button>${list.length ? `<span style="flex:1"></span><button class="small danger" data-act="report-del-all">${T("Ta bort alla")}</button>` : ""}</div></div>`;
   }

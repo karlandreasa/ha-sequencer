@@ -117,7 +117,7 @@ Attributet `fault_since_ha_start` blir *true* när något har gått fel (misslyc
 
 ## Felrapporter
 
-Under **Inställningar** (kugghjulet) → *Felrapporter* finns rapporter med hela uppsättningen i läsbar form (utrustning, pilar, grupper med start- och stoppsekvenser, LED:er, fjärrkontroller och knappar), Sequencers senaste händelser, varningar/fel, status och rå konfiguration (lösenord borttagna). De skapas automatiskt när Sequencer inte kan starta (en gång tills den startat igen) eller loggar ett oväntat fel, av tjänsten `sequencer.create_report` (t.ex. från en vakthundsautomation) eller för hand. Varje rapport kan visas, kopieras, laddas ned som .txt eller tas bort. De 25 senaste sparas.
+Under **Inställningar** (kugghjulet) → *Felrapporter* finns rapporter med hela uppsättningen i läsbar form (utrustning, pilar, grupper med start- och stoppsekvenser, LED:er, fjärrkontroller och knappar), Sequencers senaste händelser, varningar/fel, status och rå konfiguration (lösenord borttagna). De skapas automatiskt när Sequencer inte kan starta (en gång tills den startat igen) eller loggar ett oväntat fel, av tjänsten `sequencer.create_report` (t.ex. från en vakthundsautomation) eller för hand. Händer samma sak igen räknas det på den befintliga rapporten (hur många gånger och när) i stället för att en ny skapas – rapporter som skapas för hand blir alltid nya. Varje rapport kan visas, kopieras, laddas ned som .txt eller tas bort. De 25 senaste sparas.
 
 ## Startsida och sidomeny
 

@@ -115,8 +115,29 @@ class ReportHub:
             lambda: {"reports": self.reports, "setup_failure_reported": self.setup_failure_reported}, 1
         )
 
+    @staticmethod
+    def _signature(reason: str, source: str, exc: str | None) -> str:
+        last = exc.strip().splitlines()[-1] if exc else ""
+        return f"{source}|{reason}|{last}"
+
     @callback
     def create(self, reason: str, *, source: str = "manual", exc: str | None = None) -> dict[str, Any]:
+        sig = self._signature(reason, source, exc)
+        if source != "manual":
+            self.fault_since_start = True
+            same = next((r for r in self.reports if r.get("signature") == sig), None)
+            if same is not None:
+                # The same problem again: no new report – count it on the existing one.
+                now = time.time()
+                same["count"] = same.get("count", 1) + 1
+                same["last_time"] = now
+                same.setdefault("times", [same["time"]]).append(now)
+                del same["times"][:-50]
+                self._save_reports()
+                self.add("report", f"Same problem again (x{same['count']}): {reason}")
+                for listener in list(self.listeners):
+                    listener()
+                return same
         state = None
         if self.state_provider:
             try:
@@ -125,6 +146,8 @@ class ReportHub:
                 state = {"error": str(err)}
         report = {
             "id": uuid.uuid4().hex[:12],
+            "signature": sig,
+            "count": 1,
             "time": time.time(),
             "reason": reason,
             "source": source,
@@ -137,8 +160,6 @@ class ReportHub:
             "log": list(self.log),
         }
         self.reports.insert(0, report)
-        if source != "manual":
-            self.fault_since_start = True
         del self.reports[REPORTS_MAX:]
         self._save_reports()
         self.add("report", f"Report created: {reason}")

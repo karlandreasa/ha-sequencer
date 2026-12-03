@@ -346,7 +346,7 @@ def _hub(hass: HomeAssistant):
 @callback
 def ws_reports(hass: HomeAssistant, connection, msg) -> None:
     hub = _hub(hass)
-    items = [{k: r.get(k) for k in ("id", "time", "reason", "source", "version")} for r in (hub.reports if hub else [])]
+    items = [{k: r.get(k) for k in ("id", "time", "reason", "source", "version", "count", "last_time")} for r in (hub.reports if hub else [])]
     connection.send_result(msg["id"], {"reports": items})
 
 
