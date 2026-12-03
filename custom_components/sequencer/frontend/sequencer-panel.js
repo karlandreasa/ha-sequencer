@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.17.0";
+const VERSION = "0.17.1";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -234,6 +234,7 @@ const EN = /*EN_DICT*/{
  "Grupp {0}": "Group {0}",
  "Grupp · anpassad": "Group · customised",
  "Grupp · automatisk": "Group · automatic",
+ "Gruppen får en switch i Home Assistant när den har sparats – på startar gruppen, av stänger av.": "The group gets a switch in Home Assistant once it has been saved – on starts the group, off turns it off.",
  "Gruppen har ändrats": "The group has changed",
  "Gruppens utrustning →": "The group's equipment →",
  "Grupper": "Groups",
@@ -250,6 +251,7 @@ const EN = /*EN_DICT*/{
  "Händelsetyp": "Event type",
  "Håll muspekaren över en grupp för att se vilken utrustning den använder. Färgprickarna visar vilka grupper som delar på en enhet.": "Hover over a group to see which equipment it uses. The coloured dots show which groups share a unit.",
  "Högtalare": "Speaker",
+ "I Home Assistant heter gruppen {0} – slå på den för att starta gruppen, av för att stänga av. Den kan användas i automationer och på instrumentpaneler.": "In Home Assistant the group is called {0} – switch it on to start the group, off to turn it off. It can be used in automations and on dashboards.",
  "IP till DMX-noden (tomt = broadcast/multicast)": "IP of the DMX node (empty = broadcast/multicast)",
  "Igång · ": "Running · ",
  "Ikon": "Icon",
@@ -516,6 +518,7 @@ const EN = /*EN_DICT*/{
  "Utrustning & regler": "Equipment & rules",
  "Utrustning som en annan grupp eller sekvens fortfarande använder hoppas över – om du inte kryssar i ”stäng alltid av”.": "Equipment still used by another group or sequence is skipped – unless you tick ”always turn off”.",
  "Utrustning som gruppen behöver": "Equipment the group needs",
+ "Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.": "Equipment that is already on (e.g. for another group) is skipped at start.",
  "Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.": "Every group gets a sequence automatically from the rules. You can adjust it by hand – it is then marked with a yellow dot. You can also create your own sequences without any groups.",
  "Villkor…": "Conditions…",
  "Visa": "Show",
@@ -2445,7 +2448,9 @@ class SequencerPanel extends HTMLElement {
       <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen eller reglerna har ändrats efter att du ändrade sekvensen") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}
         <div class="btns" style="margin-top:8px"><button class="small" data-act="goto-seq" data-id="${esc(z.id)}">${T("Visa och ändra sekvensen →")}</button></div></div>
-      <div class="hint" style="margin-top:6px">${T("Det som redan är igång hoppas över vid start. Switch i HA: {0} (ungefär) när gruppen sparats.", `<code>switch.${esc((z.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_"))}</code>`)}</div>
+      <div class="hint" style="margin-top:6px">${T("Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.")}<br>${(this._live.switches || {})[z.id]
+          ? T("I Home Assistant heter gruppen {0} – slå på den för att starta gruppen, av för att stänga av. Den kan användas i automationer och på instrumentpaneler.", `<code>${esc(this._live.switches[z.id])}</code>`)
+          : T("Gruppen får en switch i Home Assistant när den har sparats – på startar gruppen, av stänger av.")}</div>
       <div class="btns"><button class="danger small" data-act="del-zone">${T("Ta bort grupp")}</button></div>
     </div>`;
   }

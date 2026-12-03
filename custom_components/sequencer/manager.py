@@ -25,6 +25,7 @@ from .dmx import DmxEngine, parse_channels
 from .i18n import tr, translator
 from .const import (
     ALL_ZONES,
+    DOMAIN,
     EVENT_SEQUENCER,
     OFF_STATES,
     REMOTE_DEBOUNCE,
@@ -376,6 +377,20 @@ class SequencerManager:
                            + (f" · {t('fel')}: {st['error']}" if st.get("error") else ""))
         return "\n".join(out)
 
+    def _zone_switches(self) -> dict[str, str]:
+        """zone id -> the entity_id its switch actually got in HA (the user may have renamed it)."""
+        try:
+            from homeassistant.helpers import entity_registry as er
+
+            reg = er.async_get(self.hass)
+        except Exception:  # noqa: BLE001
+            return {}
+        out = {}
+        for z in self.config.get("zones", []):
+            if eid := reg.async_get_entity_id("switch", DOMAIN, f"{DOMAIN}_{z['id']}"):
+                out[z["id"]] = eid
+        return out
+
     def snapshot(self) -> dict[str, Any]:
         return {
             "zones_active": sorted(self.zones_active),
@@ -385,6 +400,7 @@ class SequencerManager:
             "remotes": self.remote_status,
             "leds": self.led_modes,
             "health": self.health,
+            "switches": self._zone_switches(),
         }
 
     @callback
