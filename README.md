@@ -77,6 +77,7 @@ Choose one or more light or switch entities, e.g. GPIO LEDs. All of them show th
 - **Shared LED:** if several groups use the same LED, it stays lit as long as any of them is on. Priority: error (fast blinking) first, then a running sequence (slow blinking), then steady light – so an error is never hidden by another group.
 - If you change or remove a group's LED, the old LED is switched off and the new one shows the current status straight away. When HA starts, LEDs of running groups are lit and the others switched off.
 - **Fast blinking** on errors, until the group runs again.
+- **Watching while on:** as long as a group is on, its equipment is watched. If something is offline or switched off for more than 10 s, the group shows an error (fast blinking, *Error* in the panel). When it is back on, the error clears and the LED is lit again. Equipment that is last in the chain (nothing in the group starts after it, e.g. an amplifier) is switched on again automatically – once; anything earlier (e.g. a mixer) is not touched, to avoid pops – restart the group instead. The same check runs 20 s after HA has started.
 
 ## Remotes
 

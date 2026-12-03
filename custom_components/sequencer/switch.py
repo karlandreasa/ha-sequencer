@@ -70,11 +70,11 @@ class ZoneSwitch(SwitchEntity):
         needed = graph.start_sequence(self._manager.config, self._zone_id)
         return {
             "zone_id": self._zone_id,
-            "status": op.get("op") or ("on" if self.is_on else "off"),
+            "status": op.get("op") or (("error" if (op.get("errors") or self._manager.health.get(self._zone_id)) else "on") if self.is_on else "off"),
             "current": op.get("node"),
             "waiting_for": op.get("waiting"),
             "equipment": [nodes[n].get("name") for n in needed if n in nodes],
-            "errors": op.get("errors") or [],
+            "errors": list(dict.fromkeys([*(op.get("errors") or []), *self._manager.health.get(self._zone_id, [])])),
         }
 
     async def async_added_to_hass(self) -> None:

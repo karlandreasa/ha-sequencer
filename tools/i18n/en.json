@@ -470,5 +470,6 @@
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences. A remote can have several buttons, e.g. one for on and one for off.",
  "Språk": "Language",
  "Som Home Assistant": "Same as Home Assistant",
- "Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.": "Applies to the panel for your user. Error messages from Home Assistant follow HA's language."
+ "Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.": "Applies to the panel for your user. Error messages from Home Assistant follow HA's language.",
+ "Fel": "Error"
 }

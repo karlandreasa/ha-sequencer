@@ -25,6 +25,7 @@ EN: dict[str, str] = {
     "Moment": "Moment",
     "bekräftelse att allt startat": "confirmation that everything started",
     "{label}: är offline": "{label}: is offline",
+    "{label}: är avstängd": "{label}: is switched off",
     "{label}: startade inte inom {seconds} s": "{label}: did not start within {seconds} s",
     "Windows svarade med felkod 0x{code}": "Windows responded with error code 0x{code}",
     "Ogiltig MAC-adress '{mac}'": "Invalid MAC address '{mac}'",

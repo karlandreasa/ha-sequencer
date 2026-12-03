@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.8.0";
+const VERSION = "0.9.0";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -177,6 +177,7 @@ const EN = /*EN_DICT*/{
  "Entiteter": "Entities",
  "Entiteter som styrs": "Controlled entities",
  "Extra data (JSON)": "Extra data (JSON)",
+ "Fel": "Error",
  "Fjärrar": "Remotes",
  "Fjärrkontroll": "Remote",
  "Fjärrkontroller": "Remotes",
@@ -761,7 +762,7 @@ input[type=checkbox], input[type=radio] { width:auto; }
 .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .badge { font-size:12px; padding:3px 10px; border-radius:12px; background:var(--divider-color,#ddd); white-space:nowrap; }
 .warn-box { padding:8px 10px; border-radius:8px; font-size:13px; background:color-mix(in srgb, var(--warn) 15%, transparent); border:1px solid color-mix(in srgb, var(--warn) 50%, transparent); }
-.badge.on { background:var(--ok); color:#fff; } .badge.busy { background:var(--warn); color:#fff; }
+.badge.on { background:var(--ok); color:#fff; } .badge.busy { background:var(--warn); color:#fff; } .badge.err { background:var(--err); color:#fff; }
 .err { color:var(--err); font-size:13px; }
 
 /* zones on control tab */
@@ -1337,8 +1338,9 @@ class SequencerPanel extends HTMLElement {
     const ops = this._live.ops || {};
     this._main.querySelectorAll("[data-zbadge]").forEach((el) => {
       const id = el.dataset.zbadge; const op = ops[id]?.op;
-      el.className = `badge ${op ? "busy" : active.has(id) ? "on" : ""}`;
-      el.textContent = op === "starting" ? T("Startar…") : op === "stopping" ? T("Stänger av…") : active.has(id) ? T("På") : T("Av");
+      const bad = !op && active.has(id) && (((this._live.ops || {})[id]?.errors || []).length || ((this._live.health || {})[id] || []).length);
+      el.className = `badge ${op ? "busy" : bad ? "err" : active.has(id) ? "on" : ""}`;
+      el.textContent = op === "starting" ? T("Startar…") : op === "stopping" ? T("Stänger av…") : bad ? T("Fel") : active.has(id) ? T("På") : T("Av");
     });
     this._main.querySelectorAll("[data-zled]").forEach((el) => { el.dataset.mode = (this._live.leds || {})[el.dataset.zled] || "off"; });
     this._main.querySelectorAll("[data-zinfo]").forEach((el) => {
@@ -1359,14 +1361,16 @@ class SequencerPanel extends HTMLElement {
 
   _opInfo(key, fallback) {
     const op = (this._live.ops || {})[key];
-    if (!op) return esc(fallback);
+    const health = (this._live.health || {})[key] || [];
+    if (!op) return esc(fallback) + (health.length ? `<div class="err">⚠ ${health.map(esc).join("<br>⚠ ")}</div>` : "");
     let html = "";
     if (op.op) {
       html += `${op.op === "starting" ? T("Startar") : T("Stänger av")}${op.node ? `: <b translate="no">${esc(op.node)}</b>` : "…"}`;
       if (op.waiting) html += ` · ${T("väntar på {0}", esc(op.waiting))}`;
       if (op.wait_until) html += ` · <span data-until="${op.wait_until}"></span> s`;
     } else html = esc(fallback);
-    if (op.errors?.length) html += `<div class="err">⚠ ${op.errors.map(esc).join("<br>⚠ ")}</div>`;
+    const all = [...(op.errors || []), ...health.filter((h) => !(op.errors || []).includes(h))];
+    if (all.length) html += `<div class="err">⚠ ${all.map(esc).join("<br>⚠ ")}</div>`;
     return html;
   }
 

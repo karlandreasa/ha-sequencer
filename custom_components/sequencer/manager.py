@@ -42,6 +42,9 @@ _LOGGER = logging.getLogger(__name__)
 ENTITY_STATE_ACTIONS = {"turn_on", "light", "wol"}
 VERIFY_SECONDS = 10
 VERIFY_WOL_SECONDS = 180
+HEALTH_DELAY = 10  # equipment offline/off this long while its group is on = error
+HEALTH_STARTUP_DELAY = 20  # after HA start, give integrations time before checking
+HEALTH_RECOVER = 1  # equipment back on: clear the error after this long
 LED_CONFIRM_SECONDS = 10
 
 EMPTY_CONFIG: dict[str, Any] = {"nodes": [], "edges": [], "zones": [], "remotes": []}
@@ -106,6 +109,11 @@ class SequencerManager:
         self.tracked: dict[str, bool] = {}  # node id -> on (for non entity-based nodes)
         self.transient: dict[str, str] = {}  # node id -> "starting" | "stopping"
         self.ops: dict[str, dict[str, Any]] = {}  # zone id / ALL -> run status
+        # Live health of running groups: equipment that should be on but is offline/off.
+        self.health: dict[str, list[str]] = {}
+        self._health_unsub: Callable[[], None] | None = None
+        self._health_timers: dict[str, Any] = {}
+        self._health_fixed: set[tuple[str, str]] = set()  # (group, equipment) switched on again once
         self.remote_status: dict[str, dict[str, Any]] = {}
 
         self._lock = asyncio.Lock()
@@ -166,6 +174,8 @@ class SequencerManager:
             async_dispatcher_send(self.hass, SIGNAL_ZONE_ADDED, zid)
         self._save_state()
         self._reconcile_leds(old_leds)
+        if self._started:
+            self._health_watch(recheck=True)
 
         if self._started:
             await self.async_setup_remotes()
@@ -201,6 +211,7 @@ class SequencerManager:
             "ops": self.ops,
             "remotes": self.remote_status,
             "leds": self.led_modes,
+            "health": self.health,
         }
 
     @callback
@@ -267,7 +278,10 @@ class SequencerManager:
             self.zones_active.discard(zone_id)
         self._save_state()
         self._set_op(zone_id, op="starting" if starting else "stopping", node=None, wait_until=None, waiting=None, errors=[])
+        self.health.pop(zone_id, None)
+        self._health_fixed = {x for x in self._health_fixed if x[0] != zone_id}
         self._led([zone_id], "slow")
+        self._health_watch()
         self._tasks[zone_id] = self.hass.async_create_background_task(
             self._async_run(zone_id, starting), f"sequencer_{zone_id}_{action}"
         )
@@ -285,6 +299,9 @@ class SequencerManager:
         self._save_state()
         for z in self.config["zones"]:
             self.ops.pop(z["id"], None)
+        self.health.clear()
+        self._health_fixed.clear()
+        self._health_watch()
         self._set_op(ALL_ZONES, op="stopping", node=None, wait_until=None, waiting=None, errors=[])
         self._led([z["id"] for z in self.config["zones"]], "slow")
         self._tasks[ALL_ZONES] = self.hass.async_create_background_task(
@@ -339,6 +356,8 @@ class SequencerManager:
                 else:
                     zones = [key]
                 self._led(zones, "fast" if errors else "on", stopped=not starting)
+                if starting and zone:
+                    self._health_schedule(key, HEALTH_DELAY)
             if key in self.ops:
                 self.ops[key].update(op=None, node=None, wait_until=None, waiting=None)
                 if key == ALL_ZONES and not self.ops[key].get("errors"):
@@ -603,6 +622,12 @@ class SequencerManager:
 
     async def async_shutdown(self) -> None:
         self._unsub_remotes()
+        if self._health_unsub:
+            self._health_unsub()
+            self._health_unsub = None
+        for unsub in self._health_timers.values():
+            unsub()
+        self._health_timers.clear()
         for unsub in self._led_timers.values():
             unsub()
         self._led_timers.clear()
@@ -715,10 +740,121 @@ class SequencerManager:
 
     @callback
     def async_reset_leds(self) -> None:
-        """At startup: running groups lit, the others dark (blink/timer state was lost)."""
+        """At startup: running groups lit, the others dark (blink/timer state was lost).
+        A little later, running groups are checked: equipment that is offline or off
+        gives an error (fast blinking) – their errors from before the restart were lost."""
         with_led = [z["id"] for z in self.config["zones"] if zone_leds(z)]
         self._led([z for z in with_led if z not in self.zones_active], "off")
         self._led([z for z in with_led if z in self.zones_active], "on")
+        self._health_watch()
+        for zid in self.zones_active:
+            self._health_schedule(zid, HEALTH_STARTUP_DELAY)
+
+    # ================================================================ health
+    def _health_entities(self) -> dict[str, set[str]]:
+        """entity -> running groups whose (entity-based) equipment it belongs to."""
+        nodes = graph.node_map(self.config)
+        out: dict[str, set[str]] = {}
+        for zid in self.zones_active:
+            if self.zone(zid) is None:
+                continue
+            for nid in graph.zone_needs(self.config, zid):
+                node = nodes.get(nid)
+                if node and self._entity_based(node):
+                    for e in node["entities"]:
+                        out.setdefault(e, set()).add(zid)
+        return out
+
+    @callback
+    def _health_watch(self, recheck: bool = False) -> None:
+        if self._health_unsub:
+            self._health_unsub()
+            self._health_unsub = None
+        ents = self._health_entities()
+        if ents:
+            self._health_unsub = async_track_state_change_event(self.hass, list(ents), self._health_changed)
+        for zid in list(self.health):
+            if zid not in self.zones_active:
+                self.health.pop(zid, None)
+        if recheck:
+            for zid in self.zones_active:
+                self._health_schedule(zid, 1)
+
+    @callback
+    def _health_changed(self, event: Event) -> None:
+        if event is None:
+            return
+        new = event.data.get("new_state")
+        bad = new is None or new.state in ("unavailable", "unknown") or new.state in OFF_STATES
+        for zid in self._health_entities().get(event.data.get("entity_id"), ()):
+            # Problems must last a while before they count; recovery is shown quickly.
+            self._health_schedule(zid, HEALTH_DELAY if bad else HEALTH_RECOVER)
+
+    async def _async_fix(self, node: dict[str, Any]) -> None:
+        try:
+            await self._async_execute(node, True)
+        except Exception as err:  # noqa: BLE001 – the follow-up check reports it
+            _LOGGER.warning("Could not switch on '%s' again: %s", node.get("name"), err)
+
+    @callback
+    def _health_schedule(self, zid: str, delay: float) -> None:
+        if unsub := self._health_timers.pop(zid, None):
+            unsub()
+        self._health_timers[zid] = async_call_later(self.hass, delay, partial(self._health_eval, zid))
+
+    @callback
+    def _health_eval(self, zid: str, _now=None) -> None:
+        self._health_timers.pop(zid, None)
+        task = self._tasks.get(zid)
+        if zid not in self.zones_active or (task and not task.done()) or self.zone(zid) is None:
+            return
+        nodes = graph.node_map(self.config)
+        needs = graph.zone_needs(self.config, zid)
+        parents = graph.parents_map(self.config)
+        has_child = {p for nid in needs for p in parents.get(nid, set()) if p in needs}
+        # Priority rules count too: "always first" starts before everything, and anything
+        # not marked "always last" starts before the ones that are.
+        ranks = {nid: (nodes[nid].get("rank") or "normal") for nid in needs if nid in nodes}
+        any_last = any(r == "last" for r in ranks.values())
+        for nid, r in ranks.items():
+            if (r == "first" and len(ranks) > 1) or (r != "last" and any_last):
+                has_child.add(nid)
+        msgs: list[str] = []
+        for nid in graph.order(self.config):
+            if nid not in needs:
+                continue
+            node = nodes[nid]
+            if not self._entity_based(node):
+                continue
+            label = node.get("name") or "?"
+            states = [self.hass.states.get(e) for e in node["entities"]]
+            if any(st is None or st.state in ("unavailable", "unknown") for st in states):
+                msgs.append(tr(self.hass, "{label}: är offline", label=label))
+            elif any(st.state in OFF_STATES for st in states):
+                if nid not in has_child and (zid, nid) not in self._health_fixed:
+                    # Last in the chain (nothing in the group starts after it): safe to switch
+                    # on again. Only one attempt until it has been seen on.
+                    self._health_fixed.add((zid, nid))
+                    _LOGGER.info("Group %s: '%s' is off – switching it on again", zid, label)
+                    self.hass.async_create_background_task(self._async_fix(node), f"sequencer_fix_{nid}")
+                    self._health_schedule(zid, self._verify_seconds(node) or VERIFY_SECONDS)
+                    continue
+                msgs.append(tr(self.hass, "{label}: är avstängd", label=label))
+            else:
+                self._health_fixed.discard((zid, nid))
+        was_bad = bool(self.health.get(zid))
+        if msgs:
+            self.health[zid] = msgs
+        else:
+            self.health.pop(zid, None)
+            if was_bad and zid in self.ops:
+                # Everything is back: earlier start errors no longer apply.
+                self.ops[zid]["errors"] = []
+        has_errors = bool(msgs) or bool((self.ops.get(zid) or {}).get("errors"))
+        want = "fast" if has_errors else "on"
+        if self.led_modes.get(zid) != want:
+            self._led([zid], want)
+        self._notify()
 
     async def _led_set(self, entity: str, on: bool) -> None:
         try:
