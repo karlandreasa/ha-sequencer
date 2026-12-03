@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.9";
+const VERSION = "0.7.10";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -92,6 +92,7 @@ const EN = /*EN_DICT*/{
  "<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.": "<b>4. Sequences</b> – every group gets a sequence automatically. Adjust it by hand if you like, or create your own sequences without groups.",
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, no automations needed.",
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, without automations. A remote can have several buttons, e.g. one for on and one for off.",
+ "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences. A remote can have several buttons, e.g. one for on and one for off.",
  "<b>Anpassad för hand.</b> Uppdateras inte längre automatiskt.": "<b>Customised by hand.</b> No longer updated automatically.",
  "<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.": "<b>Automatic.</b> Built from the rules and the group's equipment and updates itself. If you change anything below it becomes customised.",
  "<b>Automatisk</b> – byggs av reglerna": "<b>Automatic</b> – built from the rules",
@@ -1452,7 +1453,7 @@ class SequencerPanel extends HTMLElement {
         <p>${T("<b>2. Regler</b> (under Utrustning) – finjustera ordning, prioritet (\"alltid först\"), fördröjningar och villkor som \"vänta tills slutsteget rapporterar på\".")}</p>
         <p>${T("<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.")}</p>
         <p>${T("<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.")}</p>
-        <p>${T("<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.")}</p></div>
+        <p>${T("<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.")}</p></div>
         <div class="btns"><button class="primary" data-act="tab" data-tab="flow">${T("Öppna flödesschemat")}</button></div></div>
         ${withDiagram && cfg.nodes.length ? `<div class="card pad0">${this._diagram("config")}</div>` : ""}</div>`;
   }

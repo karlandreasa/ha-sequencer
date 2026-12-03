@@ -466,5 +466,6 @@
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, without automations. A remote can have several buttons, e.g. one for on and one for off.",
  "Hjälp": "Help",
  "{0} entiteter": "{0} entities",
- "endast i schemat": "diagram only"
+ "endast i schemat": "diagram only",
+ "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences. A remote can have several buttons, e.g. one for on and one for off."
 }
