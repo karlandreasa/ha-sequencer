@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.2";
+const VERSION = "0.7.3";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -433,6 +433,9 @@ const EN = /*EN_DICT*/{
  "attribut": "attribute",
  "automatiskt": "automatically",
  "av": "off",
+ "blinkar långsamt – sekvensen körs": "blinks slowly – the sequence is running",
+ "blinkar snabbt – fel, tills gruppen körs igen": "blinks fast – error, until the group runs again",
+ "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED.",
  "delas med {0}": "shared with {0}",
  "dubbeltryck": "double press",
  "eller": "or",
@@ -451,6 +454,7 @@ const EN = /*EN_DICT*/{
  "ingen tjänst vald": "no service selected",
  "knapp {0}": "button {0}",
  "kort tryck": "short press",
+ "lyser – gruppen är igång": "lit – the group is on",
  "längd": "length",
  "långt tryck": "long press",
  "moment": "moment",
@@ -484,12 +488,14 @@ const EN = /*EN_DICT*/{
  "växla": "toggle",
  "{0} används också av gruppen {1}.": "{0} is also used by the group {1}.",
  "{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.": "{0} is already used by {1}. The LED is then shared: it stays lit as long as any of the groups is on, and errors are shown first.",
+ "{0} delas med {1}": "{0} is shared with {1}",
  "{0} enheter": "{0} units",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
  "{0} knappar": "{0} buttons",
  "{0} s sedan": "{0} s ago",
  "{0} sidor är dolda i sidomenyn.": "{0} pages are hidden in the sidebar.",
  "{0} steg": "{0} steps",
+ "{0} styrs också av {1}": "{0} is also controlled by {1}",
  "{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.": "{0} is also controlled by {1}. Sequencer switches the LED on and off itself, so they may conflict – better choose another LED.",
  "{0} villkor": "{0} conditions",
  "{0} – körs ändå i din ordning": "{0} – runs in your order anyway",
@@ -858,6 +864,10 @@ table.rules input[type=number] { width:76px; }
 .legend { display:flex; flex-direction:column; gap:4px; }
 .legend > div { display:flex; align-items:flex-start; gap:8px; }
 .legend .dotw { margin-top:4px; }
+.legend .legend-sym { width:10px; flex:none; text-align:center; font-size:12px; line-height:18px; }
+.ledsym { display:inline-block; width:10px; height:10px; border-radius:50%; background:#f9b800; box-shadow:0 0 4px #f9b800; flex:none; margin-top:4px; }
+.ledsym.slow { animation:dotblink 1.4s steps(1) infinite; }
+.ledsym.fast { animation:dotblink .36s steps(1) infinite; }
 .banner { border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; line-height:1.5; }
 .banner.o { background:color-mix(in srgb, #ef6c00 14%, transparent); border:1px solid color-mix(in srgb, #ef6c00 45%, transparent); }
 .banner.y { background:color-mix(in srgb, #f9b800 14%, transparent); border:1px solid color-mix(in srgb, #f9b800 50%, transparent); }
@@ -1673,7 +1683,7 @@ class SequencerPanel extends HTMLElement {
     const msgs = [];
     for (const e of z.leds || []) {
       const others = this._draft.zones.filter((o) => o.id !== z.id && (o.leds || []).includes(e)).map((o) => o.name);
-      if (others.length) msgs.push(T("{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.", esc(this._friendly(e)), `<b>${esc(others.join(", "))}</b>`));
+      if (others.length) msgs.push(T("{0} delas med {1}", esc(this._friendly(e)), `<b>${esc(others.join(", "))}</b>`));
       const rel = this._related[e];
       if (rel === undefined) {
         this._related[e] = null;
@@ -1681,10 +1691,20 @@ class SequencerPanel extends HTMLElement {
           .then((res) => { this._related[e] = [...(res?.automation || []), ...(res?.script || [])]; this._render(); })
           .catch(() => { this._related[e] = []; });
       } else if (rel && rel.length) {
-        msgs.push(T("{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.", esc(this._friendly(e)), rel.map((a) => `<b>${esc(this._friendly(a))}</b>`).join(", ")));
+        msgs.push(T("{0} styrs också av {1}", esc(this._friendly(e)), rel.map((a) => `<b>${esc(this._friendly(a))}</b>`).join(", ")));
       }
     }
     return msgs.map((m) => `<div class="warn-box" style="margin:6px 0">⚠ ${m}</div>`).join("");
+  }
+
+  _ledLegend() {
+    const row = (sym, text) => `<div>${sym}<span>${text}</span></div>`;
+    return `<div class="hint legend" style="margin-top:8px">
+      ${row('<span class="ledsym slow"></span>', T("blinkar långsamt – sekvensen körs"))}
+      ${row('<span class="ledsym"></span>', T("lyser – gruppen är igång"))}
+      ${row('<span class="ledsym fast"></span>', T("blinkar snabbt – fel, tills gruppen körs igen"))}
+      ${row('<span class="legend-sym">⚠</span>', T("delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED."))}
+    </div>`;
   }
 
   _ledAfterStop(z) {
@@ -1807,7 +1827,7 @@ class SequencerPanel extends HTMLElement {
       <div class="row"><label class="grow">${T("LED-entiteter (light/switch)")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
       ${this._ledConflicts(z)}
       <div class="row">${this._ledAfterStop(z)}</div>
-      <div class="hint">${T("Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång, och fel visas alltid först.")}</div>
+      ${this._ledLegend()}
       <div class="lbl">${T("Sekvens")}</div>
       <div class="preview">${z.custom ? `<span class="dotw ${seqOutdated(cfg, z) ? "o" : "y"}"></span> <b>${T("Anpassad för hand")}</b>${seqOutdated(cfg, z) ? T(" – gruppen eller reglerna har ändrats efter att du ändrade sekvensen") : ""}` : T("<b>Automatisk</b> – byggs av reglerna")}<br>
         ${seq.length ? `${T("Start:")} ${startTxt}` : T("Välj utrustning ovan.")}
@@ -1855,7 +1875,7 @@ class SequencerPanel extends HTMLElement {
         <div class="swatches" style="margin-bottom:6px">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
         <details><summary>${T("Status-LED")}</summary><div class="row"><label class="grow">${T("LED-entiteter")}${this._chips(z.leds, "zled", ["light", "switch"], (z.leds || []).length ? "Lägg till LED…" : "Välj LED")}</label></div>
           ${this._ledConflicts(z)}
-          <div class="row">${this._ledAfterStop(z)}</div></details>`;
+          <div class="row">${this._ledAfterStop(z)}</div>${this._ledLegend()}</details>`;
     } else {
       head = `<div class="row-between"><h2 style="margin:0">${esc(z.name)}</h2><button class="small" data-act="goto-zone" data-id="${esc(z.id)}">${T("Gruppens utrustning →")}</button></div>`;
       if (!z.custom) head += `<div class="banner" style="background:var(--secondary-background-color)">${T("<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.")}</div>`;

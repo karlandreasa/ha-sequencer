@@ -455,5 +455,11 @@
  "ändrad för hand, men gruppen eller reglerna har ändrats efteråt – kontrollera sekvensen": "edited by hand, but the group or the rules have changed since – check the sequence",
  "Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång.": "Blinks slowly while the sequence runs and stays lit as long as the group is on. After a successful turn-off as chosen above. Blinks fast on errors until the group runs again. If several groups share an LED, it stays lit as long as any of them is on.",
  "Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång, och fel visas alltid först.": "Blinks slowly while the sequence runs and stays lit as long as the group is on. After a successful turn-off as chosen above. Blinks fast on errors until the group runs again. If several groups share an LED, it stays lit as long as any of them is on, and errors are always shown first.",
- "{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.": "{0} is already used by {1}. The LED is then shared: it stays lit as long as any of the groups is on, and errors are shown first."
+ "{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.": "{0} is already used by {1}. The LED is then shared: it stays lit as long as any of the groups is on, and errors are shown first.",
+ "{0} delas med {1}": "{0} is shared with {1}",
+ "{0} styrs också av {1}": "{0} is also controlled by {1}",
+ "blinkar långsamt – sekvensen körs": "blinks slowly – the sequence is running",
+ "lyser – gruppen är igång": "lit – the group is on",
+ "blinkar snabbt – fel, tills gruppen körs igen": "blinks fast – error, until the group runs again",
+ "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED."
 }
