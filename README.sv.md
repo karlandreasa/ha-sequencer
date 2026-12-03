@@ -117,6 +117,10 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 
 **Säkerhetskopior:** under **Inställningar** → *Säkerhetskopior av inställningar*. En kopia sparas automatiskt varje gång du sparar en ändring, före en återställning och när säkert läge startar (15 sparas, komprimerade). Du kan också göra en kopia själv med valfritt namn – de sparas tills du tar bort dem. Varje kopia kan byta namn, återställas, laddas ned eller tas bort. Du kan också ladda ned nuvarande inställningar som fil och läsa in inställningar från fil – bra inför större ändringar eller vid flytt till en annan HA.
 
+## Automationer som stör
+
+Sequencer behöver inga automationer. Om en automation eller ett skript **styr** utrustning (eller en status-LED) som Sequencer styr – slår på/av eller ändrar den, även via dess enhet eller område – visas en varning på fliken **Styrning** med var och en och vad den styr, med *Öppna* och *Dölj*. Användning av sådana automationer sker på egen risk: de kan t.ex. stänga av något mitt i en sekvens. Automationer som bara reagerar på eller kontrollerar utrustningen, och automationer som slår på/av en hel grupp (gruppens switch), är ofarliga och visas inte. Avstängda automationer visas inte heller.
+
 ## Hjärtslag (vakthund)
 
 `binary_sensor.sequencer_ok` är *på* så länge Sequencer är laddad och igång, och attributet `last_heartbeat` uppdateras var 15:e sekund (sparas inte i historiken). Är sensorn inte *på* (t.ex. *otillgänglig* för att integrationen inte startade) eller är hjärtslaget gammalt har Sequencer slutat fungera. Använd det i en automation, t.ex. ladda om integrationen med `homeassistant.reload_config_entry` (mål `binary_sensor.sequencer_ok`) och tänd en varnings-LED om det inte hjälper.

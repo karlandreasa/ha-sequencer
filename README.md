@@ -108,6 +108,10 @@ Sequences from version 1 are converted to equipment and groups automatically.
 
 **Backups:** under **Settings** → *Backups of the settings*. A copy is saved automatically every time you save a change, before a restore and when safe mode starts (15 kept, compressed). You can also make a copy yourself with a name of your choice – those are kept until you remove them. Each copy can be renamed, restored, downloaded or removed. You can also download the current settings as a file and load settings from a file – handy before larger changes or when moving to another HA.
 
+## Automations that interfere
+
+Sequencer needs no automations. If an automation or script **controls** equipment (or a status LED) that Sequencer controls – turns it on/off or changes it, also via its device or area – a warning appears on the **Control** tab, listing each one and what it controls, with *Open* and *Hide*. Using such automations is at your own risk: they can e.g. switch something off in the middle of a sequence. Automations that only react to or check the equipment, and automations that switch a whole group on/off (the group's switch), are harmless and not shown. Disabled automations are not shown either.
+
 ## Heartbeat (watchdog)
 
 `binary_sensor.sequencer_ok` is *on* while Sequencer is loaded and running, and its attribute `last_heartbeat` is updated every 15 s (not stored in history). If the sensor is not *on* (e.g. *unavailable* because the integration failed) or the heartbeat is old, Sequencer has stopped working. Use it in an automation, e.g. reload the integration with `homeassistant.reload_config_entry` (target `binary_sensor.sequencer_ok`) and light a warning LED if that doesn't help.

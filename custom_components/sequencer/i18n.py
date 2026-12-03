@@ -16,6 +16,7 @@ EN: dict[str, str] = {
     "Inställningarna som Sequencer inte kunde starta med": "The settings Sequencer could not start with",
     "Säkert läge: Sequencer kunde inte starta {n} gånger i rad med dina inställningar": "Safe mode: Sequencer could not start {n} times in a row with your settings",
     "Före ändring": "Before a change",
+    "Status-LED för {name}": "Status LED for {name}",
     "Skapat i säkert läge": "Made in safe mode",
     "Före återställning": "Before a restore",
     "Före inläsning från fil": "Before loading from a file",

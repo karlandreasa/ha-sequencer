@@ -246,7 +246,7 @@ def async_register(hass: HomeAssistant) -> None:
     for handler in (ws_config, ws_save, ws_subscribe, ws_zone, ws_test_node, ws_learn,
                     ws_reports, ws_report_get, ws_report_delete, ws_report_create,
                     ws_backups, ws_backup_get, ws_backup_restore, ws_backup_delete, ws_backup_import,
-                    ws_safe_retry, ws_safe_keep, ws_backup_create, ws_backup_rename):
+                    ws_safe_retry, ws_safe_keep, ws_backup_create, ws_backup_rename, ws_conflicts):
         websocket_api.async_register_command(hass, handler)
 
 
@@ -486,6 +486,31 @@ def ws_backup_rename(hass: HomeAssistant, connection, msg) -> None:
         connection.send_error(msg["id"], "not_found", tr(hass, "Ingen sådan säkerhetskopia"))
         return
     connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/conflicts"})
+@websocket_api.require_admin
+@callback
+def ws_conflicts(hass: HomeAssistant, connection, msg) -> None:
+    """Automations/scripts whose actions control equipment or LEDs Sequencer controls."""
+    if (m := _manager(hass, connection, msg)) is None:
+        return
+    from .conflicts import find_conflicts
+    from .manager import zone_leds
+
+    controlled: dict[str, str] = {}
+    for n in m.config.get("nodes", []):
+        for e in n.get("entities", []):
+            controlled[e] = n.get("name") or e
+    for z in m.config.get("zones", []):
+        for e in zone_leds(z):
+            controlled.setdefault(e, tr(hass, "Status-LED för {name}", name=z.get("name") or z["id"]))
+    try:
+        items = find_conflicts(hass, controlled)
+    except Exception as err:  # noqa: BLE001
+        connection.send_error(msg["id"], "failed", str(err))
+        return
+    connection.send_result(msg["id"], {"conflicts": items})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sequencer/safe_mode/retry"})

@@ -567,5 +567,13 @@
  "T.ex. Före ombyggnad av koret": "E.g. Before rebuilding the choir",
  "Obs: osparade ändringar kommer inte med – spara först om de ska ingå.": "Note: unsaved changes are not included – save first if they should be.",
  "Säkerhetskopian är skapad.": "The backup has been created.",
- "<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.": "<b>Have the backup as a file?</b> Open the page and tap the three dots <b>⋮</b> at the top right → <i>Upload backup</i>."
+ "<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.": "<b>Have the backup as a file?</b> Open the page and tap the three dots <b>⋮</b> at the top right → <i>Upload backup</i>.",
+ "skript": "script",
+ "automation": "automation",
+ "styr: {0}": "controls: {0}",
+ "Öppna": "Open",
+ "Visa inte varningen för den här igen": "Don't show the warning for this one again",
+ "Automationer styr utrustning som Sequencer också styr": "Automations control equipment that Sequencer also controls",
+ "De här automationerna och skripten slår på, stänger av eller ändrar utrustning som Sequencer styr. Det kan störa sekvenserna – t.ex. att något stängs av mitt i, eller att bevakningen visar fel och slår på det igen. <b>Användning av sådana automationer sker på egen risk.</b>": "These automations and scripts turn on, turn off or change equipment that Sequencer controls. This can interfere with the sequences – e.g. something being turned off midway, or the monitoring showing an error and switching it on again. <b>Using such automations is at your own risk.</b>",
+ "Sequencer behöver inga automationer för att fungera – grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.": "Sequencer needs no automations to work – groups, sequences, remotes and LEDs are handled here. Automations that only react to the equipment or start/stop a whole group (the group's switch) are harmless and are not shown."
 }

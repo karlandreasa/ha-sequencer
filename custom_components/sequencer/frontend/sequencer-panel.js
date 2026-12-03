@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.14.3";
+const VERSION = "0.15.0";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
@@ -127,6 +127,7 @@ const EN = /*EN_DICT*/{
  "Används av": "Used by",
  "Art-Net": "Art-Net",
  "Attribut": "Attribute",
+ "Automationer styr utrustning som Sequencer också styr": "Automations control equipment that Sequencer also controls",
  "Automatiska säkerhetskopior är inte inställda i Home Assistant, så kopian sparas bara lokalt – går enheten sönder försvinner den också. Ställ in dem en gång (plats och kryptering), så sparas kopiorna även på t.ex. en NAS eller i molnet.": "Automatic backups are not set up in Home Assistant, so the backup is only stored locally – if the device breaks, it is lost too. Set them up once (location and encryption), and backups are also stored on e.g. a NAS or in the cloud.",
  "Av": "Off",
  "Avancerat": "Advanced",
@@ -158,6 +159,7 @@ const EN = /*EN_DICT*/{
  "Data (JSON)": "Data (JSON)",
  "Dator": "Computer",
  "Dator (IP eller namn)": "Computer (IP or name)",
+ "De här automationerna och skripten slår på, stänger av eller ändrar utrustning som Sequencer styr. Det kan störa sekvenserna – t.ex. att något stängs av mitt i, eller att bevakningen visar fel och slår på det igen. <b>Användning av sådana automationer sker på egen risk.</b>": "These automations and scripts turn on, turn off or change equipment that Sequencer controls. This can interfere with the sequences – e.g. something being turned off midway, or the monitoring showing an error and switching it on again. <b>Using such automations is at your own risk.</b>",
  "Delas med {0}": "Shared with {0}",
  "Den automatiska ordningen har ändrats.": "The automatic order has changed.",
  "Den regeln finns redan.": "That rule already exists.",
@@ -373,6 +375,7 @@ const EN = /*EN_DICT*/{
  "Senast tryckt {0}": "Last pressed {0}",
  "Senaste felet:": "Latest error:",
  "Senaste lyckade automatiska säkerhetskopia: {0}": "Latest successful automatic backup: {0}",
+ "Sequencer behöver inga automationer för att fungera – grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.": "Sequencer needs no automations to work – groups, sequences, remotes and LEDs are handled here. Automations that only react to the equipment or start/stop a whole group (the group's switch) are harmless and are not shown.",
  "Sequencer i säkert läge": "Sequencer in safe mode",
  "Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.": "Sequencer could not start {0} times in a row with your settings and has therefore started as after a new installation ({1}). <b>Your settings have not been deleted</b> – they are saved as a backup.",
  "Sequencer startas om…": "Sequencer is restarting…",
@@ -489,6 +492,7 @@ const EN = /*EN_DICT*/{
  "Villkor…": "Conditions…",
  "Visa": "Show",
  "Visa felrapport": "Show debug report",
+ "Visa inte varningen för den här igen": "Don't show the warning for this one again",
  "Visa och ändra sekvensen →": "View and edit the sequence →",
  "Välj LED": "Choose LED",
  "Välj det som är unikt för gruppen, t.ex. rummets slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).": "Choose what is unique to the group, e.g. the room's amplifier. Whatever must be running before it is included automatically (dashed frame).",
@@ -522,6 +526,7 @@ const EN = /*EN_DICT*/{
  "anslutningen till HA bröts": "the connection to HA was lost",
  "antal gånger": "number of times",
  "attribut": "attribute",
+ "automation": "automation",
  "automatiskt": "automatically",
  "av": "off",
  "blinkar långsamt – sekvensen körs": "blinks slowly – the sequence is running",
@@ -563,6 +568,7 @@ const EN = /*EN_DICT*/{
  "sekvensen är ändrad för hand": "the sequence has been edited by hand",
  "sist ⑨": "last ⑨",
  "skakning": "shake",
+ "skript": "script",
  "släpp": "release",
  "släpp efter håll": "release after hold",
  "sparas": "kept",
@@ -570,6 +576,7 @@ const EN = /*EN_DICT*/{
  "startas alltid före": "always starts before",
  "steg ner": "step down",
  "steg upp": "step up",
+ "styr: {0}": "controls: {0}",
  "stäng alltid av": "always turn off",
  "säkert läge": "safe mode",
  "t.ex. media_player.select_source": "e.g. media_player.select_source",
@@ -621,6 +628,7 @@ const EN = /*EN_DICT*/{
  "Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia.": "Restore this backup? Your current settings are saved as a new backup first.",
  "Återställa till den automatiska sekvensen? Dina ändringar försvinner.": "Reset to the automatic sequence? Your changes will be lost.",
  "Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.": "Restoring is done on HA's own backup page – there you choose what to restore and enter the encryption key. HA restarts afterwards.",
+ "Öppna": "Open",
  "Öppna flödesschemat": "Open the flow chart",
  "Övergång": "Transition",
  "Övrigt": "Other",
@@ -865,6 +873,8 @@ const STYLE = `
 .toolbar .title { flex:1; margin-left:8px; }
 .toolbar .ver { font-size:12px; opacity:.7; margin-right:4px; }
 pre.report { max-height:50vh; overflow:auto; font-size:11px; line-height:1.35; background:var(--secondary-background-color,#f5f5f5); padding:8px 10px; border-radius:6px; margin:0; white-space:pre-wrap; word-break:break-word; }
+.warn-card { border:1px solid var(--warn); background:color-mix(in srgb, var(--warn) 8%, var(--card-background-color,#fff)); }
+.warn-card h2 { color:color-mix(in srgb, var(--warn) 80%, #000); }
 .safe-banner { border:2px solid var(--err); background:color-mix(in srgb, var(--err) 6%, var(--card-background-color,#fff)); }
 .safe-banner h2 { color:var(--err); }
 .safe-banner .update-note { background:color-mix(in srgb, var(--ok) 12%, transparent); border:1px solid var(--ok); border-radius:8px; padding:8px 10px; }
@@ -1225,6 +1235,7 @@ class SequencerPanel extends HTMLElement {
       this._render();
       await this._loadLangChoice();  // first, so messages below are in the right language
       this._maybeApplyStartPage(res.setup);
+      this._loadConflicts();
     } catch (err) {
       // Typically the connection to HA was paused while the browser tab was in the
       // background and is being re-established: try again quietly instead of showing
@@ -1322,6 +1333,31 @@ class SequencerPanel extends HTMLElement {
       this._toast(T("Sidomenyn är återställd."));
       this._render();
     } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", errText(e)), true); }
+  }
+
+  /* ------------------------------------- automations that interfere */
+  async _loadConflicts() {
+    try {
+      const [res, mine] = await Promise.all([this._hass.callWS({ type: "sequencer/conflicts" }), this._userData("sequencer")]);
+      this._conflicts = res.conflicts || [];
+      this._ignoredConflicts = new Set(mine?.ignored_conflicts || []);
+    } catch (e) { this._conflicts = []; }
+    if (this._tab === "control") this._render();
+  }
+
+  _conflictCard() {
+    const list = (this._conflicts || []).filter((c) => c.enabled && !this._ignoredConflicts?.has(c.entity_id));
+    if (!list.length) return "";
+    const rows = list.map((c) => `<div class="step" data-cid="${esc(c.entity_id)}">
+        <span class="t"><b>${esc(c.name)}</b> <small style="display:inline">(${c.domain === "script" ? T("skript") : T("automation")})</small>
+          <small>${T("styr: {0}", esc(c.targets.join(", ")))}</small></span>
+        ${c.edit_id ? `<button class="small" data-act="conflict-open" data-domain="${c.domain}" data-edit="${esc(c.edit_id)}">${T("Öppna")}</button>` : ""}
+        <button class="small" data-act="conflict-ignore" title="${T("Visa inte varningen för den här igen")}">${T("Dölj")}</button></div>`).join("");
+    return `<div class="card warn-card">
+      <h2>⚠ ${T("Automationer styr utrustning som Sequencer också styr")}</h2>
+      <div class="hint" style="font-size:14px">${T("De här automationerna och skripten slår på, stänger av eller ändrar utrustning som Sequencer styr. Det kan störa sekvenserna – t.ex. att något stängs av mitt i, eller att bevakningen visar fel och slår på det igen. <b>Användning av sådana automationer sker på egen risk.</b>")}</div>
+      <div class="steps" style="margin-top:8px">${rows}</div>
+      <div class="hint" style="margin-top:8px">${T("Sequencer behöver inga automationer för att fungera – grupper, sekvenser, fjärrkontroller och LED:er sköts här. Automationer som bara reagerar på utrustningen eller startar/stänger av en hel grupp (gruppens switch) är ofarliga och visas inte.")}</div></div>`;
   }
 
   /* --------------------------------------------------------- safe mode */
@@ -1912,7 +1948,7 @@ class SequencerPanel extends HTMLElement {
         <div class="btns"><button class="primary" data-act="zone" data-id="${esc(z.id)}" data-action="start">▶ ${T("Starta")}</button>
           <button data-act="zone" data-id="${esc(z.id)}" data-action="stop">■ ${T("Stäng av")}</button></div></div>`;
     }).join("");
-    return `<div class="content wide">
+    return `<div class="content wide">${this._conflictCard()}
       <div class="zone-grid">${cards}</div>
       <div class="row-between"><h2>${T("Anläggningen just nu")}</h2>
         <div style="display:flex;gap:10px;align-items:center"><span class="hint" data-zinfo="${ALL}" data-default=""></span>
@@ -2819,6 +2855,16 @@ class SequencerPanel extends HTMLElement {
         history.pushState(null, "", "/config/backup/backups");
         window.dispatchEvent(new CustomEvent("location-changed"));
         return;
+      case "conflict-open":
+        history.pushState(null, "", `/config/${btn.dataset.domain}/edit/${encodeURIComponent(btn.dataset.edit)}`);
+        window.dispatchEvent(new CustomEvent("location-changed"));
+        return;
+      case "conflict-ignore": {
+        const id = btn.closest("[data-cid]").dataset.cid;
+        (this._ignoredConflicts ||= new Set()).add(id); this._render();
+        this._userData("sequencer").then((mine) => this._setUserData("sequencer", { ...(mine || {}), ignored_conflicts: [...this._ignoredConflicts] }));
+        return;
+      }
       case "settings-close": this._tab = this._prevTab || "control"; this._render(); return;
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
       case "start-only": this._startInfo = null; this._applyStartPage(true, false); return;
@@ -2827,7 +2873,9 @@ class SequencerPanel extends HTMLElement {
         const next = btn.dataset.tab;
         if (next === "settings" && this._tab === "settings") { this._tab = this._prevTab || "control"; this._hl = null; this._render(); return; }
         if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; }
-        this._tab = next; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
+        this._tab = next; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0);
+        if (next === "control") this._loadConflicts();
+        return;
       }
       case "zone":
         try { await this._hass.callWS({ type: "sequencer/zone", zone_id: btn.dataset.id, action: btn.dataset.action }); }
