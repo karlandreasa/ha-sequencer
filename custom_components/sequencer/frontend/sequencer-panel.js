@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.4";
+const VERSION = "0.7.5";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -91,6 +91,7 @@ const EN = /*EN_DICT*/{
  "<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.": "<b>3. Groups</b> – e.g. one group per room, and choose the equipment the room needs. Shared equipment (e.g. a common mixer) starts with the first group and is only turned off when the last group turns off.",
  "<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.": "<b>4. Sequences</b> – every group gets a sequence automatically. Adjust it by hand if you like, or create your own sequences without groups.",
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, no automations needed.",
+ "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, without automations. A remote can have several buttons, e.g. one for on and one for off.",
  "<b>Anpassad för hand.</b> Uppdateras inte längre automatiskt.": "<b>Customised by hand.</b> No longer updated automatically.",
  "<b>Automatisk.</b> Byggs av reglerna och gruppens utrustning och uppdateras av sig själv. Ändrar du något nedan blir den anpassad.": "<b>Automatic.</b> Built from the rules and the group's equipment and updates itself. If you change anything below it becomes customised.",
  "<b>Automatisk</b> – byggs av reglerna": "<b>Automatic</b> – built from the rules",
@@ -197,6 +198,7 @@ const EN = /*EN_DICT*/{
  "Gäller din användare och följer med till alla dina enheter. Inställningar och Utvecklarverktyg döljs aldrig.": "Applies to your user and follows you to all your devices. Settings and Developer tools are never hidden.",
  "Gör": "Do",
  "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
+ "Hjälp": "Help",
  "Hämtar…": "Loading…",
  "Händelse": "Event",
  "Händelsedata som ska matcha (JSON)": "Event data to match (JSON)",
@@ -1199,7 +1201,8 @@ class SequencerPanel extends HTMLElement {
     const sb = this.shadowRoot.getElementById("settings-btn");
     if (sb) { sb.title = T("Inställningar"); sb.classList.toggle("sel", this._tab === "settings"); }
     const tabs = [["control", T("Styrning"), T("Styrning"), "mdi:play-circle-outline"], ["flow", T("Utrustning & regler"), T("Utrustning"), "mdi:sitemap-outline"],
-      ["zones", T("Grupper"), T("Grupper"), "mdi:speaker-multiple"], ["seqs", T("Sekvenser"), T("Sekvenser"), "mdi:playlist-play"], ["remotes", T("Fjärrkontroller"), T("Fjärrar"), "mdi:remote"]];
+      ["zones", T("Grupper"), T("Grupper"), "mdi:speaker-multiple"], ["seqs", T("Sekvenser"), T("Sekvenser"), "mdi:playlist-play"], ["remotes", T("Fjärrkontroller"), T("Fjärrar"), "mdi:remote"],
+      ["intro", T("Kom igång"), T("Hjälp"), "mdi:help-circle-outline"]];
     this.shadowRoot.getElementById("tabs").innerHTML = tabs
       .map(([k, l, short, icon]) => `<button class="tab ${this._tab === k ? "sel" : ""}" data-act="tab" data-tab="${k}"><ha-icon icon="${icon}"></ha-icon><span>${this._mobile ? short : l}</span></button>`).join("");
 
@@ -1210,7 +1213,7 @@ class SequencerPanel extends HTMLElement {
 
     if (this._tab !== "control" && !this._draft) this._resetDraft();
     if (this._tab !== "control") this._fillDatalistsOnce();
-    const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab(), settings: () => this._settingsTab() }[this._tab]();
+    const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab(), intro: () => this._introTab(), settings: () => this._settingsTab() }[this._tab]();
     this._main.innerHTML = html;
     this.toggleAttribute("sheet", !!this._main.querySelector(".sheet"));
 
@@ -1424,19 +1427,23 @@ class SequencerPanel extends HTMLElement {
       <div class="sheet-body"><div class="card">${inner}</div></div></div>`;
   }
 
-  /* --------------------------------------------------------- tab: control */
-  _controlTab() {
+  /* --------------------------------------------------------- tab: intro ("Kom igång") */
+  _introTab() {
     const cfg = this._config;
-    if (!cfg.zones.length) {
-      return `<div class="content"><div class="card"><h2>${T("Kom igång")}</h2><div class="hint" style="font-size:14px">
+    return `<div class="content"><div class="card"><h2>${T("Kom igång")}</h2><div class="hint" style="font-size:14px">
         <p>${T("<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>.")}</p>
         <p>${T("<b>2. Regler</b> (under Utrustning) – finjustera ordning, prioritet (\"alltid först\"), fördröjningar och villkor som \"vänta tills slutsteget rapporterar på\".")}</p>
         <p>${T("<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.")}</p>
         <p>${T("<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.")}</p>
-        <p>${T("<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer.")}</p></div>
+        <p>${T("<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.")}</p></div>
         <div class="btns"><button class="primary" data-act="tab" data-tab="flow">${T("Öppna flödesschemat")}</button></div></div>
         ${cfg.nodes.length ? `<div class="card pad0">${this._diagram("config")}</div>` : ""}</div>`;
-    }
+  }
+
+  /* --------------------------------------------------------- tab: control */
+  _controlTab() {
+    const cfg = this._config;
+    if (!cfg.zones.length) return this._introTab();
     const cards = cfg.zones.map((z, i) => {
       const col = z.color || ZONE_COLORS[i % ZONE_COLORS.length];
       const n = zoneNeeds(cfg, z.id).size;

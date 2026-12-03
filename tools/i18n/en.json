@@ -462,5 +462,7 @@
  "lyser – gruppen är igång": "lit – the group is on",
  "blinkar snabbt – fel, tills gruppen körs igen": "blinks fast – error, until the group runs again",
  "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED.",
- "delad LED: lyser så länge någon av grupperna är igång, fel prioriteras": "shared LED: lit as long as any of the groups is on, errors take priority"
+ "delad LED: lyser så länge någon av grupperna är igång, fel prioriteras": "shared LED: lit as long as any of the groups is on, errors take priority",
+ "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, without automations. A remote can have several buttons, e.g. one for on and one for off.",
+ "Hjälp": "Help"
 }
