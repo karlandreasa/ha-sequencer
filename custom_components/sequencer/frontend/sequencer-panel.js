@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.7.5";
+const VERSION = "0.7.6";
 const PANEL_PATH = "sequencer";
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
 const GROUP_ICONS = [
@@ -442,6 +442,7 @@ const EN = /*EN_DICT*/{
  "delas med {0}": "shared with {0}",
  "dubbeltryck": "double press",
  "eller": "or",
+ "endast i schemat": "diagram only",
  "enkeltryck": "single press",
  "fall": "drop",
  "fyrdubbeltryck": "quadruple press",
@@ -493,6 +494,7 @@ const EN = /*EN_DICT*/{
  "{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.": "{0} is already used by {1}. The LED is then shared: it stays lit as long as any of the groups is on, and errors are shown first.",
  "{0} delas med {1}": "{0} is shared with {1}",
  "{0} enheter": "{0} units",
+ "{0} entiteter": "{0} entities",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
  "{0} knappar": "{0} buttons",
  "{0} s sedan": "{0} s ago",
@@ -1359,10 +1361,10 @@ class SequencerPanel extends HTMLElement {
     const nodes = cfg.nodes.map((n) => {
       const img = IMAGES[n.image] || IMAGES.generic;
       const one = (n.entities || []).length === 1 ? (this._friendly(n.entities[0]) === n.name ? n.entities[0] : this._friendly(n.entities[0])) : "";
-      const sub = (n.entities || []).length ? (one || `${n.entities.length} entiteter`)
+      const sub = (n.entities || []).length ? (one || T("{0} entiteter", n.entities.length))
         : n.on?.action === "service" ? n.on.service
         : n.on?.action === "dmx" ? `DMX ${n.on.protocol === "sacn" ? "sACN" : "Art-Net"} U${n.on.universe ?? 0}${n.on.host ? " · " + n.on.host : ""}`
-        : n.on?.action === "wol" ? "Wake on LAN" : "endast i schemat";
+        : n.on?.action === "wol" ? "Wake on LAN" : T("endast i schemat");
       const cls = ["node", this._sel.node === n.id && editable ? "sel" : "", hlSet?.has(n.id) ? "hl" : "", dimOthers && hlSet && !hlSet.has(n.id) ? "dim" : ""].join(" ");
       return `<div class="${cls}" data-id="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--hlc:${hlColor}">
         ${n.rank && n.rank !== "normal" ? `<span class="rank">${n.rank === "first" ? T("① först") : T("sist ⑨")}</span>` : ""}
@@ -1391,10 +1393,17 @@ class SequencerPanel extends HTMLElement {
       const w = Number(c.dataset.w), h = Number(c.dataset.h);
       const avail = sc.clientWidth || w;
       const fit = Math.max(0.4, Math.min(1, avail / w));
-      const k = sc.classList.contains("zoomable") ? (this._zoom ?? (this._mobile ? fit : 1)) : fit;
+      const editable = sc.classList.contains("zoomable");
+      const k = editable ? (this._zoom ?? (this._mobile ? fit : 1)) : fit;
+      // The editor always gets room to work in (at least ~55 % of the window high and the full
+      // width), not just the area the equipment happens to occupy.
+      const cw = editable ? Math.max(w, avail / k) : w;
+      const ch = editable ? Math.max(h, (window.innerHeight * (this._mobile ? 0.5 : 0.55)) / k) : h;
       c.dataset.k = k;
       c.style.transform = k !== 1 ? `scale(${k})` : "";
-      sizer.style.width = `${w * k}px`; sizer.style.height = `${h * k}px`;
+      c.style.width = `${cw}px`; c.style.height = `${ch}px`;
+      const svg = c.querySelector("svg.edges"); if (svg) { svg.setAttribute("width", cw); svg.setAttribute("height", ch); }
+      sizer.style.width = `${cw * k}px`; sizer.style.height = `${ch * k}px`;
     });
   }
 
