@@ -104,7 +104,7 @@ Keep the names *Led 1*–*Led 4*: Sequencer offers GPIO LEDs with exactly those 
 
 **Status LEDs** are chosen with checkboxes: the Raspberry Pi's GPIO LEDs named *Led 1*, *Led 2* … and the LEDs on Sequencer's Zigbee remote. Another entity can still be chosen under *Other entity (advanced)*.
 
-**Status lamp (optional):** an ordinary lamp, e.g. a ceiling light, that is switched on last when the group has started and off last when it has been turned off. If it has colour it shows **orange** while starting/turning off, **green** when on and **red** if something failed (red stays until the group runs again). The three colours can be changed, and after a chosen time green changes to normal white light (0 = keep green).
+**Status lamp (optional):** a controllable lamp, e.g. a desk lamp, that is switched on last when the group has started and off last when it has been turned off. If it has colour it shows **orange** while starting/turning off, **green** when on and **red** if something failed (red stays until the group runs again). The three colours can be changed, and after a chosen time green changes to normal white light (0 = keep green).
 
 ### Status LED behaviour
 

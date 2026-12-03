@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.17.2";
+const VERSION = "0.17.3";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -199,6 +199,7 @@ const EN = /*EN_DICT*/{
  "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode. The 15 latest are kept.",
  "En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.": "A local backup is being created. Automatic backups are not set up in HA, so it is only stored on this device.",
  "En sekvens saknar namn.": "A sequence has no name.",
+ "En styrbar lampa, t.ex. en skrivbordslampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.": "A controllable lamp, e.g. a desk lamp, that is switched on last when the group has started and off last when it has been turned off. If it has colour, it also shows what is happening.",
  "En vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.": "An ordinary lamp, e.g. a ceiling light, that is switched on last when the group has started and off last when it has been turned off. If it has colour, it also shows what is happening.",
  "Enhet": "Device",
  "Enheten har inga knapphändelser. Prova Lyssna eller Entitet.": "The device has no button events. Try Listen or Entity.",
@@ -2183,7 +2184,7 @@ class SequencerPanel extends HTMLElement {
 
   /** HA's own entity picker (icon, name, area, device) – falls back to a plain search box. */
   _entityField(attrs, value, { domains = null, placeholder: phSv = "Välj entitet…", grow = true } = {}) {
-    const placeholder = T(phSv);
+    const placeholder = phSv ? T(phSv) : "";
     if (this._usePicker) {
       return `<ha-entity-picker data-ep="1" ${attrs} data-value="${esc(value || "")}" ${domains ? `data-domains="${esc(domains.join(","))}"` : ""}
         data-label="${esc(placeholder)}" style="display:block;${grow ? "flex:1;min-width:220px;" : ""}"></ha-entity-picker>`;
@@ -2302,8 +2303,8 @@ class SequencerPanel extends HTMLElement {
     const hex = (rgb) => "#" + (rgb || [255, 255, 255]).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
     const colorRow = (key, label, def) => `<label class="color-pick">${label}<input type="color" data-zslc="${key}" value="${hex(sl?.[key] || def)}"></label>`;
     return `<div class="lbl" style="margin-top:14px">${T("Statuslampa (valfritt)")}</div>
-      <div class="hint">${T("En vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.")}</div>
-      <div class="row"><label class="grow">${this._entityField('data-zsl="1"', sl?.entity_id || "", { domains: ["light", "switch"], placeholder: "Välj lampa…" })}</label></div>
+      <div class="hint">${T("En styrbar lampa, t.ex. en skrivbordslampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.")}</div>
+      <div class="row"><label class="grow">${this._entityField('data-zsl="1"', sl?.entity_id || "", { domains: ["light", "switch"], placeholder: "" })}</label></div>
       ${sl && color ? `<div class="row" style="gap:16px;flex-wrap:wrap">
           ${colorRow("busy", T("Startar/stänger av"), [255, 140, 0])}${colorRow("ok", T("På"), [0, 200, 0])}${colorRow("fail", T("Misslyckades"), [255, 0, 0])}
           <label>${T("Visa grönt i (s)")}<input type="number" min="0" step="1" data-zslt value="${esc(sl.timeout ?? 0)}" style="width:90px"></label>

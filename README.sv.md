@@ -104,7 +104,7 @@ Behåll namnen *Led 1*–*Led 4*: Sequencer erbjuder GPIO-LED:er med just de nam
 
 **Status-LED:er** väljs med kryssrutor: Raspberry Pi:ns GPIO-LED:er som heter *Led 1*, *Led 2* … och LED:erna på Sequencers Zigbee-fjärrkontroll. En annan entitet kan fortfarande väljas under *Annan entitet (avancerat)*.
 
-**Statuslampa (valfritt):** en vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den **orange** medan den startar/stänger av, **grönt** när den är på och **rött** om något misslyckades (rött ligger kvar tills gruppen körs igen). De tre färgerna går att ändra, och efter vald tid byter grönt till vanligt vitt ljus (0 = behåll grönt).
+**Statuslampa (valfritt):** en styrbar lampa, t.ex. en skrivbordslampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den **orange** medan den startar/stänger av, **grönt** när den är på och **rött** om något misslyckades (rött ligger kvar tills gruppen körs igen). De tre färgerna går att ändra, och efter vald tid byter grönt till vanligt vitt ljus (0 = behåll grönt).
 
 ### Status-LED:ens beteende
 
