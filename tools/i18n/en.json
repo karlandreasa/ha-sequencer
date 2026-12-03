@@ -536,5 +536,9 @@
  "Ladda ned felrapport": "Download debug report",
  "Försök igen kan krascha igen – då hamnar du här efter några försök.": "Trying again may crash again – then you end up here after a few attempts.",
  "Behöver du hjälp? Kontakta {0} på {1} och bifoga felrapporten och inställningsfilen (ladda ned dem med knapparna ovan).": "Need help? Contact {0} at {1} and attach the debug report and the settings file (download them with the buttons above).",
- "Sequencer i säkert läge": "Sequencer in safe mode"
+ "Sequencer i säkert läge": "Sequencer in safe mode",
+ "Ansluter till Home Assistant igen…": "Reconnecting to Home Assistant…",
+ "Försöker igen automatiskt. ({0})": "Trying again automatically. ({0})",
+ "Försök nu": "Try now",
+ "anslutningen till HA bröts": "the connection to HA was lost"
 }

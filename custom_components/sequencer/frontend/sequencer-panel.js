@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.13.3";
+const VERSION = "0.13.4";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
@@ -119,6 +119,7 @@ const EN = /*EN_DICT*/{
  "Anpassa": "Fit",
  "Anpassad för hand": "Customised by hand",
  "Anropa tjänst…": "Call service…",
+ "Ansluter till Home Assistant igen…": "Reconnecting to Home Assistant…",
  "Använd": "Use",
  "Användare": "User",
  "Används av": "Used by",
@@ -205,6 +206,8 @@ const EN = /*EN_DICT*/{
  "Försök igen kan krascha igen – då hamnar du här efter några försök.": "Trying again may crash again – then you end up here after a few attempts.",
  "Försök igen kan krascha igen – då hamnar du här efter några försök. Skicka gärna felrapporten och inställningsfilen till den som hjälper dig.": "Trying again may crash again – then you end up here after a few attempts. Feel free to send the debug report and the settings file to whoever is helping you.",
  "Försök igen med mina inställningar": "Try again with my settings",
+ "Försök nu": "Try now",
+ "Försöker igen automatiskt. ({0})": "Trying again automatically. ({0})",
  "Grupp / sekvens": "Group / sequence",
  "Grupp {0}": "Group {0}",
  "Grupp · anpassad": "Group · customised",
@@ -492,6 +495,7 @@ const EN = /*EN_DICT*/{
  "Zooma in": "Zoom in",
  "Zooma ut": "Zoom out",
  "ange minst en kanal": "enter at least one channel",
+ "anslutningen till HA bröts": "the connection to HA was lost",
  "antal gånger": "number of times",
  "attribut": "attribute",
  "automatiskt": "automatically",
@@ -653,6 +657,16 @@ function langFromHass(hass) {
   if (LANG_CHOICE) return LANG_CHOICE;
   const l = String(hass?.locale?.language || hass?.language || "en").toLowerCase();
   return l.startsWith("sv") ? "sv" : "en";
+}
+
+/** Readable text from any error – HA's websocket errors are objects like {code, message}. */
+function errText(err) {
+  if (!err) return "?";
+  if (typeof err === "string") return err;
+  if (err.message) return String(err.message);
+  if (err.error?.message) return String(err.error.message);
+  if (err.code !== undefined) return err.code === 3 ? T("anslutningen till HA bröts") : `code ${err.code}`;
+  try { return JSON.stringify(err); } catch (e) { return String(err); }
 }
 
 const esc = (s) =>
@@ -1099,10 +1113,15 @@ class SequencerPanel extends HTMLElement {
 
   connectedCallback() {
     if (this._onWinResize) window.addEventListener("resize", this._onWinResize);
+    this._onVisible ||= () => { if (document.visibilityState === "visible" && this._hass && (!this._loaded || this._loadError)) this._load(); };
+    document.addEventListener("visibilitychange", this._onVisible);
     if (this._hass && !this._unsubP) this._connect();
   }
   disconnectedCallback() {
     if (this._onWinResize) window.removeEventListener("resize", this._onWinResize);
+    if (this._onVisible) document.removeEventListener("visibilitychange", this._onVisible);
+    if (this._onReady) { this._readyConn?.removeEventListener?.("ready", this._onReady); this._onReady = null; }
+    clearTimeout(this._retryTimer); clearTimeout(this._connTimer);
     this._unsubP?.then((u) => u()).catch(() => {});
     this._unsubP = null;
     this._stopLearn();
@@ -1148,14 +1167,30 @@ class SequencerPanel extends HTMLElement {
 
   _connect() {
     if (this._unsubP || !this._hass) return;
-    this._unsubP = this._hass.connection.subscribeMessage((ev) => this._onEvent(ev), { type: "sequencer/subscribe" });
-    this._unsubP.catch((err) => this._toast(err.message || String(err), true));
+    const conn = this._hass.connection;
+    this._unsubP = conn.subscribeMessage((ev) => this._onEvent(ev), { type: "sequencer/subscribe" });
+    this._unsubP.catch(() => { this._unsubP = null; this._retryConnect(); });
+    // After HA's connection comes back (tab woken up, HA restarted …): fetch everything again.
+    if (!this._onReady) {
+      this._onReady = () => { this._load(); };
+      conn.addEventListener?.("ready", this._onReady);
+      this._readyConn = conn;
+    }
     this._load();
   }
 
+  _retryConnect() {
+    clearTimeout(this._connTimer);
+    this._connTimer = setTimeout(() => { if (this.isConnected && !this._unsubP) this._connect(); }, 3000);
+  }
+
   async _load() {
+    if (this._loading) return;
+    this._loading = true;
+    clearTimeout(this._retryTimer);
     try {
       const res = await this._hass.callWS({ type: "sequencer/config" });
+      this._loaded = true; this._loadError = null; this._retries = 0;
       this._config = res.config;
       this._live = res.state;
       this._safe = res.safe_mode || null;
@@ -1163,7 +1198,24 @@ class SequencerPanel extends HTMLElement {
       this._render();
       await this._loadLangChoice();  // first, so messages below are in the right language
       this._maybeApplyStartPage(res.setup);
-    } catch (err) { this._toast(T("Kunde inte ladda: {0}", err.message || err), true); }
+    } catch (err) {
+      // Typically the connection to HA was paused while the browser tab was in the
+      // background and is being re-established: try again quietly instead of showing
+      // an empty panel.
+      this._loadError = errText(err);
+      this._retries = (this._retries || 0) + 1;
+      const delay = Math.min(30000, 1000 * 2 ** Math.min(this._retries - 1, 5));
+      this._retryTimer = setTimeout(() => this._load(), delay);
+      if (!this._loaded || this._retries > 4) this._render();
+    } finally { this._loading = false; }
+  }
+
+  /** Shown instead of the tabs' content until the settings have been loaded. */
+  _loadingView() {
+    return `<div class="content"><div class="card empty">
+      ${this._loadError ? `<b>${T("Ansluter till Home Assistant igen…")}</b><div class="hint" style="margin-top:6px">${T("Försöker igen automatiskt. ({0})", esc(this._loadError))}</div>
+        <div class="btns" style="justify-content:center"><button data-act="reload-now">${T("Försök nu")}</button></div>` : T("Hämtar…")}
+    </div></div>`;
   }
 
   /* -------------------------------------------- start page & sidebar */
@@ -1200,7 +1252,7 @@ class SequencerPanel extends HTMLElement {
     try {
       const mine = (await this._userData("sequencer")) || {};
       await this._setUserData("sequencer", { ...mine, lang: LANG_CHOICE });
-    } catch (e) { this._toast(e.message || String(e), true); }
+    } catch (e) { this._toast(errText(e), true); }
     this._render();
   }
 
@@ -1226,7 +1278,7 @@ class SequencerPanel extends HTMLElement {
       await this._setUserData("sequencer", { ...mine, applied: true, prev });
       this._toast(T("Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet)."));
       if (this._tab === "settings") this._render();
-    } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", e.message || e), true); }
+    } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", errText(e)), true); }
   }
 
   async _restoreStartPage() {
@@ -1242,7 +1294,7 @@ class SequencerPanel extends HTMLElement {
       await this._setUserData("sequencer", { applied: true, prev: null });
       this._toast(T("Sidomenyn är återställd."));
       this._render();
-    } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", e.message || e), true); }
+    } catch (e) { this._toast(T("Kunde inte ändra sidomenyn: {0}", errText(e)), true); }
   }
 
   /* --------------------------------------------------------- safe mode */
@@ -1302,7 +1354,7 @@ class SequencerPanel extends HTMLElement {
       const res = await this._hass.callWS({ type: "sequencer/backups/import", config: data });
       this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
       this._toast(T("Inställningarna är inlästa.")); this._backups = undefined; this._render();
-    } catch (e) { this._toast(T("Kunde inte läsa in filen: {0}", e.message || e), true); }
+    } catch (e) { this._toast(T("Kunde inte läsa in filen: {0}", errText(e)), true); }
   }
 
   _backupsCard() {
@@ -1327,7 +1379,7 @@ class SequencerPanel extends HTMLElement {
   /* ------------------------------------------------------ debug reports */
   async _loadReports() {
     try { this._reports = (await this._hass.callWS({ type: "sequencer/reports" })).reports; }
-    catch (e) { this._reports = []; this._toast(e.message || String(e), true); }
+    catch (e) { this._reports = []; this._toast(errText(e), true); }
     this._render();
   }
 
@@ -1357,7 +1409,7 @@ class SequencerPanel extends HTMLElement {
   async _openReport(id) {
     if (this._reportOpen?.id === id) { this._reportOpen = null; this._render(); return; }
     try { this._reportOpen = await this._hass.callWS({ type: "sequencer/reports/get", id }); }
-    catch (e) { this._toast(e.message || String(e), true); }
+    catch (e) { this._toast(errText(e), true); }
     this._render();
   }
 
@@ -1519,7 +1571,7 @@ class SequencerPanel extends HTMLElement {
     if (this._tab !== "control" && !this._draft) this._resetDraft();
     if (this._tab !== "control") this._fillDatalistsOnce();
     const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab(), intro: () => this._introTab(), settings: () => this._settingsTab() }[this._tab]();
-    this._main.innerHTML = this._safeBanner() + html;
+    this._main.innerHTML = this._loaded ? this._safeBanner() + html : this._loadingView();
     this.toggleAttribute("sheet", !!this._main.querySelector(".sheet"));
 
     this._main.querySelectorAll(".canvas").forEach((c) => this._drawEdges(c));
@@ -2505,7 +2557,7 @@ class SequencerPanel extends HTMLElement {
       this._learn.cands = this._learn.cands.slice(0, 25);
       this._render();
     }, { type: "sequencer/learn", mode });
-    this._learn.unsubP.catch((e) => { this._toast(e.message || String(e), true); this._learn = null; });
+    this._learn.unsubP.catch((e) => { this._toast(errText(e), true); this._learn = null; });
   }
   _stopLearn() {
     if (!this._learn) return;
@@ -2595,18 +2647,18 @@ class SequencerPanel extends HTMLElement {
       case "safe-retry":
         if (!confirm(T("Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök."))) return;
         this._hass.callWS({ type: "sequencer/safe_mode/retry" }).then(() => { this._toast(T("Sequencer startas om…")); setTimeout(() => location.reload(), 4000); })
-          .catch((e) => this._toast(e.message || String(e), true));
+          .catch((e) => this._toast(errText(e), true));
         return;
       case "safe-keep":
         if (!confirm(T("Fortsätta utan dina gamla inställningar? De finns kvar under Säkerhetskopior och kan återställas senare."))) return;
         this._hass.callWS({ type: "sequencer/safe_mode/keep" }).then(() => { this._safe = null; this._toast(T("Sequencer startas om…")); setTimeout(() => location.reload(), 4000); })
-          .catch((e) => this._toast(e.message || String(e), true));
+          .catch((e) => this._toast(errText(e), true));
         return;
       case "backup-dl": {
         const id = btn.dataset.id;
         const b = (this._backups || []).find((x) => x.id === id);
         this._hass.callWS({ type: "sequencer/backups/get", backup_id: id }).then((r) => this._settingsFile(r.config, b?.time))
-          .catch((e) => this._toast(e.message || String(e), true));
+          .catch((e) => this._toast(errText(e), true));
         return;
       }
       case "backup-restore": {
@@ -2616,7 +2668,7 @@ class SequencerPanel extends HTMLElement {
         this._hass.callWS({ type: "sequencer/backups/restore", backup_id: id }).then((res) => {
           this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
           this._toast(T("Säkerhetskopian är återställd.")); this._backups = undefined; this._render();
-        }).catch((e) => this._toast(e.message || String(e), true));
+        }).catch((e) => this._toast(errText(e), true));
         return;
       }
       case "backup-del": {
@@ -2628,13 +2680,14 @@ class SequencerPanel extends HTMLElement {
       case "settings-import": { const inp = this.shadowRoot.getElementById("settings-file"); inp.value = ""; inp.click(); return; }
       case "report-open": this._openReport(btn.closest("[data-rid]").dataset.rid); return;
       case "report-dl": if (this._reportOpen) this._downloadReport(this._reportOpen); return;
+      case "reload-now": this._retries = 0; this._load(); return;
       case "report-dl-id":
         this._hass.callWS({ type: "sequencer/reports/get", id: btn.dataset.id })
-          .then((r) => this._downloadReport(r)).catch((e) => this._toast(e.message || String(e), true));
+          .then((r) => this._downloadReport(r)).catch((e) => this._toast(errText(e), true));
         return;
       case "report-dl-row":
         this._hass.callWS({ type: "sequencer/reports/get", id: btn.closest("[data-rid]").dataset.rid })
-          .then((r) => this._downloadReport(r)).catch((e) => this._toast(e.message || String(e), true));
+          .then((r) => this._downloadReport(r)).catch((e) => this._toast(errText(e), true));
         return;
       case "report-copy": if (this._reportOpen) navigator.clipboard?.writeText(this._reportText(this._reportOpen)).then(() => this._toast(T("Kopierat"))); return;
       case "report-del": {
@@ -2646,7 +2699,7 @@ class SequencerPanel extends HTMLElement {
         this._hass.callWS({ type: "sequencer/reports/delete", report_id: null }).then(() => { this._reportOpen = null; this._loadReports(); });
         return;
       case "report-new":
-        this._hass.callWS({ type: "sequencer/reports/create" }).then(() => this._loadReports()).catch((e) => this._toast(e.message || String(e), true));
+        this._hass.callWS({ type: "sequencer/reports/create" }).then(() => this._loadReports()).catch((e) => this._toast(errText(e), true));
         return;
       case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
       case "start-apply": this._startInfo = null; this._applyStartPage(true, true); return;
@@ -2655,7 +2708,7 @@ class SequencerPanel extends HTMLElement {
       case "tab": this._tab = btn.dataset.tab; this._hl = null; if (this._tab === "settings") { this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; } this._stopLearn(); this._render(); window.scrollTo(0, 0); return;
       case "zone":
         try { await this._hass.callWS({ type: "sequencer/zone", zone_id: btn.dataset.id, action: btn.dataset.action }); }
-        catch (e) { this._toast(e.message || String(e), true); }
+        catch (e) { this._toast(errText(e), true); }
         return;
       case "save": await this._save(); return;
       case "revert": this._resetDraft(); this._sel = { node: null, edge: null, zone: null, remote: null, btn: null }; this._load(); return;
@@ -2700,7 +2753,7 @@ class SequencerPanel extends HTMLElement {
         const n = this._node(this._sel.node);
         if (btn.dataset.on !== "1" && n.off?.action === "rpc_shutdown" && !confirm(T("Stänga av datorn {0} nu?", n.off.host || ""))) return;
         try { await this._hass.callWS({ type: "sequencer/node/test", node: this._cleanNode(n), on: btn.dataset.on === "1" }); }
-        catch (e) { this._toast(T("Test misslyckades: {0}", e.message || e), true); }
+        catch (e) { this._toast(T("Test misslyckades: {0}", errText(e)), true); }
         return;
       }
       case "edit-node": this._tab = "flow"; this._sub = "schema"; this._sel.node = btn.dataset.id; this._sel.edge = null; this._render(); return;
@@ -3175,7 +3228,7 @@ class SequencerPanel extends HTMLElement {
       this._render();
       this._toast("Sparat ✓");
     } catch (e) {
-      this._saveError = T("Kunde inte spara: {0}", e.message || e); this._renderSaveBar();
+      this._saveError = T("Kunde inte spara: {0}", errText(e)); this._renderSaveBar();
     } finally { this._saving = false; }
   }
 }
