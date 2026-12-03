@@ -557,5 +557,15 @@
  "En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.": "A local backup is being created. Automatic backups are not set up in HA, so it is only stored on this device.",
  "Kunde inte skapa säkerhetskopian: {0}": "Could not create the backup: {0}",
  "Automatiska säkerhetskopior är inte inställda i Home Assistant, så kopian sparas bara lokalt – går enheten sönder försvinner den också. Ställ in dem en gång (plats och kryptering), så sparas kopiorna även på t.ex. en NAS eller i molnet.": "Automatic backups are not set up in Home Assistant, so the backup is only stored locally – if the device breaks, it is lost too. Set them up once (location and encryption), and backups are also stored on e.g. a NAS or in the cloud.",
- "Ställ in automatiska säkerhetskopior…": "Set up automatic backups…"
+ "Ställ in automatiska säkerhetskopior…": "Set up automatic backups…",
+ "Avbryt": "Cancel",
+ "Gjord för hand – tas inte bort automatiskt": "Made by hand – not removed automatically",
+ "sparas": "kept",
+ "Byt namn": "Rename",
+ "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge – de 15 senaste behålls. Kopior du gör själv sparas tills du tar bort dem.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode – the 15 latest are kept. Copies you make yourself are kept until you remove them.",
+ "Namn på ny säkerhetskopia (valfritt)": "Name of new backup (optional)",
+ "T.ex. Före ombyggnad av koret": "E.g. Before rebuilding the choir",
+ "Obs: osparade ändringar kommer inte med – spara först om de ska ingå.": "Note: unsaved changes are not included – save first if they should be.",
+ "Säkerhetskopian är skapad.": "The backup has been created.",
+ "<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.": "<b>Have the backup as a file?</b> Open the page and tap the three dots <b>⋮</b> at the top right → <i>Upload backup</i>."
 }

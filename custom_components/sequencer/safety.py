@@ -113,18 +113,29 @@ class Safety:
     def _save_backups(self) -> None:
         self._backups.async_delay_save(lambda: {"backups": self.backups}, 1)
 
-    def add_backup(self, cfg: dict[str, Any], note: str, *, dedupe: bool = True) -> dict[str, Any] | None:
-        if not cfg or not (cfg.get("nodes") or cfg.get("zones") or cfg.get("remotes")):
+    def add_backup(self, cfg: dict[str, Any], note: str, *, dedupe: bool = True, manual: bool = False) -> dict[str, Any] | None:
+        if not manual and (not cfg or not (cfg.get("nodes") or cfg.get("zones") or cfg.get("remotes"))):
             return None  # nothing worth keeping
         packed = _pack(cfg)
-        if dedupe and self.backups and self.backups[0]["packed"] == packed:
+        if dedupe and not manual and self.backups and self.backups[0]["packed"] == packed:
             return self.backups[0]
         entry = {"id": uuid.uuid4().hex[:10], "time": time.time(), "note": note, "version": VERSION,
-                 **summary(cfg), "packed": packed}
+                 "manual": manual, **summary(cfg), "packed": packed}
         self.backups.insert(0, entry)
-        del self.backups[BACKUPS_MAX:]
+        # Only automatic copies are rotated; copies made by hand stay until removed.
+        autos = [b for b in self.backups if not b.get("manual")]
+        for old in autos[BACKUPS_MAX:]:
+            self.backups.remove(old)
         self._save_backups()
         return entry
+
+    def rename_backup(self, backup_id: str, note: str) -> bool:
+        b = next((x for x in self.backups if x["id"] == backup_id), None)
+        if b is None:
+            return False
+        b["note"] = note.strip()[:120] or b["note"]
+        self._save_backups()
+        return True
 
     def get_backup(self, backup_id: str) -> dict[str, Any] | None:
         b = next((x for x in self.backups if x["id"] == backup_id), None)

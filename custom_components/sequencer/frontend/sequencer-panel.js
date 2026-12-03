@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.14.2";
+const VERSION = "0.14.3";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** Icons offered in the group icon chooser: [mdi name, search words]. */
@@ -100,6 +100,7 @@ const EN = /*EN_DICT*/{
  "<b>Automatisk</b> – byggs av reglerna": "<b>Automatic</b> – built from the rules",
  "<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "<b>There is an update for Sequencer</b> ({0}). It may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
  "<b>Gruppen eller reglerna har ändrats</b> sedan du anpassade sekvensen.": "<b>The group or the rules have changed</b> since you customised the sequence.",
+ "<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.": "<b>Have the backup as a file?</b> Open the page and tap the three dots <b>⋮</b> at the top right → <i>Upload backup</i>.",
  "<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.": "<b>What does this mean?</b> If Sequencer works now, something in your settings is probably causing the problem. Had Sequencer not been able to start even now, the fault would be in Sequencer itself.",
  "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
  "<b>stängs alltid av</b>": "<b>always turned off</b>",
@@ -129,6 +130,7 @@ const EN = /*EN_DICT*/{
  "Automatiska säkerhetskopior är inte inställda i Home Assistant, så kopian sparas bara lokalt – går enheten sönder försvinner den också. Ställ in dem en gång (plats och kryptering), så sparas kopiorna även på t.ex. en NAS eller i molnet.": "Automatic backups are not set up in Home Assistant, so the backup is only stored locally – if the device breaks, it is lost too. Set them up once (location and encryption), and backups are also stored on e.g. a NAS or in the cloud.",
  "Av": "Off",
  "Avancerat": "Advanced",
+ "Avbryt": "Cancel",
  "Avbryt sekvensen": "Abort the sequence",
  "Avstängning": "Turning off",
  "Avstängning (allt):": "Turn-off order (everything):",
@@ -145,6 +147,7 @@ const EN = /*EN_DICT*/{
  "Broadcast-adress (valfritt)": "Broadcast address (optional)",
  "Byt knapp eller avancerade inställningar": "Change button or advanced settings",
  "Byt knapp – lyssna igen": "Change button – listen again",
+ "Byt namn": "Rename",
  "Börja lyssna": "Start listening",
  "DMX (Art-Net / sACN)": "DMX (Art-Net / sACN)",
  "DMX – egna värden": "DMX – own values",
@@ -180,6 +183,7 @@ const EN = /*EN_DICT*/{
  "En grupp kör bara den del av ordningen som den behöver. Se fliken Sekvenser.": "A group only runs the part of the order it needs. See the Sequences tab.",
  "En grupp saknar namn.": "A group has no name.",
  "En grupp är t.ex. ett rum eller en zon. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.": "A group is e.g. a room or a zone. Choose the equipment it needs. Whatever is required before it (according to the diagram) is included automatically, and equipment shared with another group that is running is not turned off.",
+ "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge – de 15 senaste behålls. Kopior du gör själv sparas tills du tar bort dem.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode – the 15 latest are kept. Copies you make yourself are kept until you remove them.",
  "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode. The 15 latest are kept.",
  "En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.": "A local backup is being created. Automatic backups are not set up in HA, so it is only stored on this device.",
  "En sekvens saknar namn.": "A sequence has no name.",
@@ -211,6 +215,7 @@ const EN = /*EN_DICT*/{
  "Försök igen med mina inställningar": "Try again with my settings",
  "Försök nu": "Try now",
  "Försöker igen automatiskt. ({0})": "Trying again automatically. ({0})",
+ "Gjord för hand – tas inte bort automatiskt": "Made by hand – not removed automatically",
  "Grupp / sekvens": "Group / sequence",
  "Grupp {0}": "Group {0}",
  "Grupp · anpassad": "Group · customised",
@@ -324,6 +329,7 @@ const EN = /*EN_DICT*/{
  "Moment (färg, paus, DMX-scen …) följer inga regler och ger aldrig varningar. I en automatisk sekvens låser de den inte heller – den fortsätter följa reglerna.": "Moments (colour, pause, DMX scene …) follow no rules and never give warnings. In an automatic sequence they don't lock it either – it keeps following the rules.",
  "Moving head": "Moving head",
  "Namn": "Name",
+ "Namn på ny säkerhetskopia (valfritt)": "Name of new backup (optional)",
  "Namnlös fjärrkontroll": "Unnamed remote",
  "Namnlös knapp": "Unnamed button",
  "Normal": "Normal",
@@ -333,6 +339,7 @@ const EN = /*EN_DICT*/{
  "Nästa: {0}": "Next: {0}",
  "Nätverk": "Network",
  "Något (X eller Y)": "Any (X or Y)",
+ "Obs: osparade ändringar kommer inte med – spara först om de ska ingå.": "Note: unsaved changes are not included – save first if they should be.",
  "Offline: {0}": "Offline: {0}",
  "Okänd enhet": "Unknown device",
  "Om tiden går ut": "On timeout",
@@ -430,6 +437,7 @@ const EN = /*EN_DICT*/{
  "Subwoofer": "Subwoofer",
  "System": "System",
  "Säkerhetskopia av hela Home Assistant": "Backup of the whole of Home Assistant",
+ "Säkerhetskopian är skapad.": "The backup has been created.",
  "Säkerhetskopian är startad. Du ser den under Återställ / visa alla när den är klar.": "The backup has started. You will see it under Restore / show all when it is done.",
  "Säkerhetskopian är återställd.": "The backup has been restored.",
  "Säkerhetskopior av inställningar": "Backups of the settings",
@@ -438,6 +446,7 @@ const EN = /*EN_DICT*/{
  "Sök, t.ex. kyrka, ljud, kök …": "Search, e.g. church, sound, kitchen …",
  "T.ex. Fjärr vardagsrum": "E.g. Living room remote",
  "T.ex. Fjärr vardagsrum – PÅ": "E.g. Living room remote – ON",
+ "T.ex. Före ombyggnad av koret": "E.g. Before rebuilding the choir",
  "T.ex. Gudstjänst": "E.g. Sunday service",
  "T.ex. Slutsteg kök": "E.g. Kitchen amplifier",
  "T.ex. Vardagsrum": "E.g. Living room",
@@ -556,6 +565,7 @@ const EN = /*EN_DICT*/{
  "skakning": "shake",
  "släpp": "release",
  "släpp efter håll": "release after hold",
+ "sparas": "kept",
  "start": "start-up",
  "startas alltid före": "always starts before",
  "steg ner": "step down",
@@ -1379,12 +1389,18 @@ class SequencerPanel extends HTMLElement {
     const ts = (t) => new Date(t * 1000).toLocaleString(LANG === "sv" ? "sv-SE" : undefined, { dateStyle: "short", timeStyle: "short" });
     const count = (b) => T("{0} utrustning · {1} grupper · {2} sekvenser · {3} fjärrar", b.nodes, b.zones, b.sequences, b.remotes);
     const rows = (this._backups || []).map((b) => `<div class="step" data-bid="${esc(b.id)}">
-        <span class="t"><b>${ts(b.time)}</b> · ${esc(b.note)}<small>${count(b)} · v${esc(b.version)}</small></span>
+        ${this._renaming === b.id
+          ? `<span class="t"><input data-backup-name value="${esc(b.note)}" style="width:100%"></span>
+             <button class="small primary" data-act="backup-rename-save">${T("Spara")}</button><button class="small" data-act="backup-rename-cancel">${T("Avbryt")}</button>`
+          : `<span class="t"><b>${ts(b.time)}</b> · ${esc(b.note)}${b.manual ? ` <span class="badge" title="${T("Gjord för hand – tas inte bort automatiskt")}">📌 ${T("sparas")}</span>` : ""}<small>${count(b)} · v${esc(b.version)}</small></span>
+             <button class="small" data-act="backup-rename" title="${T("Byt namn")}">✎</button>`}
         <button class="small" data-act="backup-restore">${T("Återställ")}</button>
         <button class="small" data-act="backup-dl" data-id="${esc(b.id)}" title="${T("Ladda ned")}">⬇</button>
         <button class="icon" data-act="backup-del" title="${T("Ta bort")}">✕</button></div>`).join("");
     return `<div class="card"><h2>${T("Säkerhetskopior av inställningar")}</h2>
-      <div class="hint">${T("En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.")}</div>
+      <div class="hint">${T("En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge – de 15 senaste behålls. Kopior du gör själv sparas tills du tar bort dem.")}</div>
+      <div class="row" style="margin-top:8px;align-items:flex-end"><label class="grow">${T("Namn på ny säkerhetskopia (valfritt)")}<input data-new-backup-name placeholder="${T("T.ex. Före ombyggnad av koret")}"></label>
+        <button class="primary" data-act="backup-create" style="margin-bottom:2px">${T("Skapa säkerhetskopia nu")}</button></div>
       <div class="btns" style="margin-top:8px">
         <button class="small" data-act="settings-dl">⬇ ${T("Ladda ned nuvarande inställningar")}</button>
         <button class="small" data-act="settings-import">${T("Läs in från fil…")}</button>
@@ -1410,7 +1426,8 @@ class SequencerPanel extends HTMLElement {
       </div>
       ${this._haLocalOnly ? `<div class="warn-box" style="margin-top:8px">${T("Automatiska säkerhetskopior är inte inställda i Home Assistant, så kopian sparas bara lokalt – går enheten sönder försvinner den också. Ställ in dem en gång (plats och kryptering), så sparas kopiorna även på t.ex. en NAS eller i molnet.")}
         <div class="btns" style="margin-top:6px"><button class="small" data-act="ha-backup-settings">${T("Ställ in automatiska säkerhetskopior…")}</button></div></div>` : ""}
-      <div class="hint" style="margin-top:6px">${T("Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.")}</div></div>`;
+      <div class="hint" style="margin-top:6px">${T("Återställning görs i HA:s egen säkerhetskopiesida – där väljer du vad som ska återställas och anger krypteringsnyckeln. HA startar om efteråt.")}</div>
+      <div class="hint" style="margin-top:4px">${T("<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.")}</div></div>`;
   }
 
   /** Are HA's automatic backups set up (at least one location chosen)? null = unknown. */
@@ -2743,6 +2760,23 @@ class SequencerPanel extends HTMLElement {
           this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
           this._toast(T("Säkerhetskopian är återställd.")); this._backups = undefined; this._render();
         }).catch((e) => this._toast(errText(e), true));
+        return;
+      }
+      case "backup-create": {
+        const note = this.shadowRoot.querySelector("[data-new-backup-name]")?.value || "";
+        if (this._dirty) this._toast(T("Obs: osparade ändringar kommer inte med – spara först om de ska ingå."));
+        this._hass.callWS({ type: "sequencer/backups/create", note }).then(() => { this._toast(T("Säkerhetskopian är skapad.")); this._loadBackups(); })
+          .catch((e) => this._toast(errText(e), true));
+        return;
+      }
+      case "backup-rename": this._renaming = btn.closest("[data-bid]").dataset.bid; this._render();
+        setTimeout(() => this.shadowRoot.querySelector("[data-backup-name]")?.focus(), 0); return;
+      case "backup-rename-cancel": this._renaming = null; this._render(); return;
+      case "backup-rename-save": {
+        const id = btn.closest("[data-bid]").dataset.bid;
+        const note = this.shadowRoot.querySelector("[data-backup-name]")?.value || "";
+        this._hass.callWS({ type: "sequencer/backups/rename", backup_id: id, note }).then(() => { this._renaming = null; this._loadBackups(); })
+          .catch((e) => this._toast(errText(e), true));
         return;
       }
       case "backup-del": {

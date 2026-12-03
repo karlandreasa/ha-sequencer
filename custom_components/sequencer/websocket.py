@@ -246,7 +246,7 @@ def async_register(hass: HomeAssistant) -> None:
     for handler in (ws_config, ws_save, ws_subscribe, ws_zone, ws_test_node, ws_learn,
                     ws_reports, ws_report_get, ws_report_delete, ws_report_create,
                     ws_backups, ws_backup_get, ws_backup_restore, ws_backup_delete, ws_backup_import,
-                    ws_safe_retry, ws_safe_keep):
+                    ws_safe_retry, ws_safe_keep, ws_backup_create, ws_backup_rename):
         websocket_api.async_register_command(hass, handler)
 
 
@@ -459,6 +459,33 @@ async def ws_backup_import(hass: HomeAssistant, connection, msg) -> None:
         return
     raw = msg["config"].get("sequencer_config", msg["config"])
     await _apply_config(hass, connection, msg, m, raw, tr(hass, "Före inläsning från fil"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sequencer/backups/create", vol.Optional("note"): str})
+@websocket_api.require_admin
+@callback
+def ws_backup_create(hass: HomeAssistant, connection, msg) -> None:
+    """Backup made by hand – kept until the user removes it."""
+    m = hass.data.get(DOMAIN)
+    s = _safety(hass)
+    if m is None or s is None:
+        connection.send_error(msg["id"], "not_loaded", tr(hass, "Sequencer är inte laddad"))
+        return
+    entry = s.add_backup(m.config, (msg.get("note") or "").strip() or tr(hass, "Skapad för hand"), dedupe=False, manual=True)
+    connection.send_result(msg["id"], {"id": entry["id"] if entry else None})
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "sequencer/backups/rename", vol.Required("backup_id"): str, vol.Required("note"): str}
+)
+@websocket_api.require_admin
+@callback
+def ws_backup_rename(hass: HomeAssistant, connection, msg) -> None:
+    s = _safety(hass)
+    if s is None or not s.rename_backup(msg["backup_id"], msg["note"]):
+        connection.send_error(msg["id"], "not_found", tr(hass, "Ingen sådan säkerhetskopia"))
+        return
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sequencer/safe_mode/retry"})
