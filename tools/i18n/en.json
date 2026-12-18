@@ -743,5 +743,6 @@
  "Kan inte spara:": "Cannot save:",
  "(+{0} till)": "(+{0} more)",
  "{0} används också av {1}. En entitet kan bara styras från ett ställe – ta bort den här eller där.": "{0} is also used by {1}. An entity can only be controlled from one place – remove it here or there.",
- "Samma tryck används också på {0}.": "The same press is also used on {0}."
+ "Samma tryck används också på {0}.": "The same press is also used on {0}.",
+ "{0}: statuslampan {1} används också av {2}.": "{0}: the status lamp {1} is also used by {2}."
 }

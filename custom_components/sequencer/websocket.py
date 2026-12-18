@@ -563,8 +563,11 @@ def ws_conflicts(hass: HomeAssistant, connection, msg) -> None:
         for e in n.get("entities", []):
             controlled[e] = n.get("name") or e
     for z in m.config.get("zones", []):
+        # One entity = one job (the panel enforces it), so no entity is both equipment and LED/lamp.
         for e in zone_leds(z):
-            controlled.setdefault(e, tr(hass, "Status-LED för {name}", name=z.get("name") or z["id"]))
+            controlled[e] = tr(hass, "Status-LED för {name}", name=z.get("name") or z["id"])
+        if lamp := (z.get("status_light") or {}).get("entity_id"):
+            controlled[lamp] = tr(hass, "Statuslampa för {name}", name=z.get("name") or z["id"])
     from .conflicts import recommended_status
 
     try:

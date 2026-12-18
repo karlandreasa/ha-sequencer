@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.1";
+const VERSION = "0.19.2";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -784,6 +784,7 @@ const EN = /*EN_DICT*/{
  "{0}: ogiltig MAC-adress.": "{0}: invalid MAC address.",
  "{0}: ogiltig entitet \"{1}\" i villkor.": "{0}: invalid entity \"{1}\" in condition.",
  "{0}: samma tryck används också på {1}.": "{0}: the same press is also used on {1}.",
+ "{0}: statuslampan {1} används också av {2}.": "{0}: the status lamp {1} is also used by {2}.",
  "{0}: välj entitet att vänta på.": "{0}: choose an entity to wait for.",
  "{0}: {1} används också av {2}.": "{0}: {1} is also used by {2}.",
  "Ändra": "Edit",
@@ -2929,7 +2930,9 @@ class SequencerPanel extends HTMLElement {
     const color = modes.some((m) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(m));
     const hex = (rgb) => "#" + (rgb || [255, 255, 255]).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
     const colorRow = (key, label, def) => `<label class="color-pick">${label}<input type="color" data-zslc="${key}" value="${hex(sl?.[key] || def)}"></label>`;
+    const slTaken = sl?.entity_id && this._entityTaken(sl.entity_id, "lamp", z);
     return `<div class="lbl" style="margin-top:14px">${T("Statuslampa (valfritt)")}</div>
+      ${slTaken ? `<div class="warn-box" style="margin:4px 0">${T("{0} används också av {1}. En entitet kan bara styras från ett ställe – ta bort den här eller där.", esc(this._friendly(sl.entity_id)), esc(slTaken))}</div>` : ""}
       <div class="hint">${T("En styrbar lampa, t.ex. en skrivbordslampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.")}</div>
       <div class="row"><label class="grow">${this._entityField('data-zsl="1"', sl?.entity_id || "", { domains: ["light", "switch"], placeholder: "" })}</label></div>
       ${sl && color ? `<div class="row" style="gap:16px;flex-wrap:wrap">
@@ -3887,6 +3890,10 @@ class SequencerPanel extends HTMLElement {
   _exclusiveErrors() {
     const d = this._draft; const errs = [];
     for (const n of d.nodes) for (const e of n.entities || []) { const w = this._entityTaken(e, "node", n); if (w) errs.push(T("{0}: {1} används också av {2}.", n.name || "?", this._friendly(e), w)); }
+    for (const z of d.zones) {
+      const lamp = z.status_light?.entity_id; const w = lamp && this._entityTaken(lamp, "lamp", z);
+      if (w) errs.push(T("{0}: statuslampan {1} används också av {2}.", z.name, this._friendly(lamp), w));
+    }
     for (const r of d.remotes || []) for (const b of r.buttons || []) { const w = this._pressTaken(b); if (w) errs.push(T("{0}: samma tryck används också på {1}.", r.name || T("Fjärrkontroll"), w)); }
     return [...new Set(errs)];
   }
