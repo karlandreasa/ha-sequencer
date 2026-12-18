@@ -2,7 +2,7 @@
 
 🇬🇧 [English](README.md) · 🇸🇪 Svenska
 
-Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning, till exempel mixer → DSP → slutsteg, och delar in den i grupper, t.ex. stora salen, sidosalen, aulan eller läktaren. Sedan startar och stänger du grupperna i rätt ordning, från panelen, från en switch eller direkt från en fjärrkontroll. Inga automationer behövs.
+Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning, till exempel mixer → DSP → slutsteg och hörslinga, och delar in den i grupper, t.ex. stora salen, sidosalen, aulan, läktaren eller källarvåningen. Sedan startar och stänger du grupperna i rätt ordning, från panelen, från en switch eller direkt från en fjärrkontroll. Inga automationer behövs.
 
 ## Flikar
 

@@ -2,7 +2,7 @@
 
 🇬🇧 English · 🇸🇪 [Svenska](README.sv.md)
 
-Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer → DSP → amplifiers, and divide it into groups, e.g. the main hall, side hall, auditorium or gallery. Then start and stop the groups in the right order: from the panel, from a switch, or directly from a remote control. No automations needed.
+Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer → DSP → amplifiers and hearing loop, and divide it into groups, e.g. the main hall, side hall, auditorium, gallery or basement. Then start and stop the groups in the right order: from the panel, from a switch, or directly from a remote control. No automations needed.
 
 ## Tabs
 
