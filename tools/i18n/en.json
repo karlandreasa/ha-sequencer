@@ -629,7 +629,6 @@
  "Home Assistant har hittat ditt Plejd-nät.": "Home Assistant has found your Plejd network.",
  "Home Assistant hittar ingen Bluetooth-adapter som kan ansluta. Kontrollera Bluetooth under Enheter och tjänster (en Bluetooth-proxy fungerar också).": "Home Assistant finds no Bluetooth adapter that can connect. Check Bluetooth under Devices & services (a Bluetooth proxy works too).",
  "Ingen Bluetooth hittades i Home Assistant. Plejd behöver en Bluetooth-adapter (eller en Bluetooth-proxy) nära lamporna.": "No Bluetooth found in Home Assistant. Plejd needs a Bluetooth adapter (or a Bluetooth proxy) near the lights.",
- "Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen.": "No new device found. Check that it is in pairing mode and close by, and search again.",
  "Ingen wifi-accesspunkt-app hittades i Home Assistant.": "No wifi access point app found in Home Assistant.",
  "Inställningen avbröts: {0}": "Setup was cancelled: {0}",
  "Klar · fjärrkontroll": "Ready · remote",
@@ -696,5 +695,8 @@
  "Wifi-nätet som Home Assistant sänder ut. App: {0} · {1}": "The wifi network Home Assistant broadcasts. App: {0} · {1}",
  "Lösenordet: 8–63 tecken. Använd bara a–z, A–Z, siffror och vanliga tecken (inte å, ä, ö) i både namn och lösenord – annars startar accesspunkten inte.": "Password: 8–63 characters. Use only a–z, A–Z, digits and common symbols (no å, ä, ö) in both name and password – otherwise the access point does not start.",
  "<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen i hålet ovanför enheten – den nås med något vasst, t.ex. ett gem. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.": "<b>Turn on and off:</b> a short press on the small white button in the hole above the unit – reach it with something pointed, e.g. a paper clip. While the access point is on, the bottom red light blinks – two blinks at a time.",
- "Kunde inte byta namn: {0}": "Could not rename: {0}"
+ "Kunde inte byta namn: {0}": "Could not rename: {0}",
+ "<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.": "<b>{0}</b> has been removed. Pairing it again, here or in another system? <b>Reset it first</b> (factory reset) – otherwise it thinks it still belongs to the old network and won't join. Its manual says how, often: hold the button 5–10 seconds until it blinks, or switch the power off and on 5–6 times.",
+ "OK": "OK",
+ "Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.": "No new device found. Check that it is in pairing mode and close by, and search again. Has it been paired before (here or elsewhere)? Reset it first."
 }

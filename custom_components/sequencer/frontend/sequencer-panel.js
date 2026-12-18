@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.18.2";
+const VERSION = "0.18.3";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -112,6 +112,7 @@ const EN = /*EN_DICT*/{
  "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
  "<b>stängs alltid av</b>": "<b>always turned off</b>",
  "<b>{0}</b> startas före <b>{1}</b> och stängs av efter": "<b>{0}</b> starts before <b>{1}</b> and turns off after",
+ "<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.": "<b>{0}</b> has been removed. Pairing it again, here or in another system? <b>Reset it first</b> (factory reset) – otherwise it thinks it still belongs to the old network and won't join. Its manual says how, often: hold the button 5–10 seconds until it blinks, or switch the power off and on 5–6 times.",
  "= värde": "= value",
  "Accesspunkten startas om med de nya uppgifterna. Den som är ansluten via den (kanske du själv) kopplas bort och får ansluta igen med det nya lösenordet. Fortsätta?": "The access point restarts with the new details. Anyone connected through it (maybe you) is disconnected and has to reconnect with the new password. Continue?",
  "Aktiv": "Enabled",
@@ -293,7 +294,7 @@ const EN = /*EN_DICT*/{
  "Ingen automatisk säkerhetskopia hittades.": "No automatic backup found.",
  "Ingen grupp ännu": "No group yet",
  "Ingen knapp vald än": "No button chosen yet",
- "Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen.": "No new device found. Check that it is in pairing mode and close by, and search again.",
+ "Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.": "No new device found. Check that it is in pairing mode and close by, and search again. Has it been paired before (here or elsewhere)? Reset it first.",
  "Ingen utrustning ännu.": "No equipment yet.",
  "Ingen wifi-accesspunkt-app hittades i Home Assistant.": "No wifi access point app found in Home Assistant.",
  "Ingen åtgärd": "No action",
@@ -416,6 +417,7 @@ const EN = /*EN_DICT*/{
  "Nätverksnamnet ska vara 1–32 tecken.": "The network name must be 1–32 characters.",
  "Nätverksnamnet ska vara 2–32 tecken.": "The network name must be 2–32 characters.",
  "Något (X eller Y)": "Any (X or Y)",
+ "OK": "OK",
  "Obs: osparade ändringar kommer inte med – spara först om de ska ingå.": "Note: unsaved changes are not included – save first if they should be.",
  "Offline: {0}": "Offline: {0}",
  "Okänd enhet": "Unknown device",
@@ -1835,6 +1837,7 @@ class SequencerPanel extends HTMLElement {
     try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "remove", service_data: { ieee: dev.ieee } }); }
     catch (e) { this._toast(T("Kunde inte ta bort enheten: {0}", errText(e)), true); return false; }
     this._zbList = (this._zbList || []).filter((x) => x.ieee !== dev.ieee);
+    this._zbRemoved = dev.user_given_name || dev.name;
     setTimeout(() => this._zbLoadList(), 3000);
     return true;
   }
@@ -1905,6 +1908,8 @@ class SequencerPanel extends HTMLElement {
     }).join("");
     return `<div class="row-between" style="margin-top:12px"><b>${T("Parade Zigbee-enheter")}</b><button class="small" data-act="zb-list">${T("Dölj")}</button></div>
       <div class="hint">${T("Ta bort tar enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte här.")}</div>
+      ${this._zbRemoved ? `<div class="warn-box" style="margin-top:6px">${T("<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.", esc(this._zbRemoved))}
+        <div class="btns" style="margin-top:6px"><button class="small" data-act="zb-removed-ok">${T("OK")}</button></div></div>` : ""}
       <div class="steps" style="margin-top:6px">${this._zbList === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga parade enheter.")}</span></div>`}</div>`;
   }
 
@@ -1935,7 +1940,7 @@ class SequencerPanel extends HTMLElement {
         : `<button class="small primary" data-act="zb-start">${z ? T("Sök igen") : T("Sök efter Zigbee-enheter")}</button>`}
         <span style="flex:1"></span><button class="small" data-act="zb-all">${T("Alla Zigbee-enheter…")}</button></div>
       ${this._zbReplace ? `<div class="warn-box" style="margin-top:8px">${T("Väntar på en ny enhet till {0}.", `<b>${esc(this._zbReplace.name)}</b>`)} <button class="small" data-act="zb-replace-cancel">${T("Avbryt")}</button></div>` : ""}
-      ${rows ? `<div class="steps" style="margin-top:8px">${rows}</div>` : z && !left ? `<div class="hint" style="margin-top:6px">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen.")}</div>` : ""}
+      ${rows ? `<div class="steps" style="margin-top:8px">${rows}</div>` : z && !left ? `<div class="hint" style="margin-top:6px">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.")}</div>` : ""}
       ${this._zbListSection()}`;
   }
 
@@ -3441,6 +3446,7 @@ class SequencerPanel extends HTMLElement {
       case "zb-rm-replace": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee, "replace"); return;
       case "zb-rm-remove": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee, "remove"); return;
       case "zb-rm-cancel": this._zbAsk = null; this._render(); return;
+      case "zb-removed-ok": this._zbRemoved = null; this._render(); return;
       case "zb-rename": { const ieee = btn.closest("[data-zbieee]").dataset.zbieee; const x = (this._zbList || []).find((d) => d.ieee === ieee); if (!x) return; this._zbRename = { ieee, value: x.user_given_name || x.name || "" }; this._zbAsk = null; this._render(); this._main.querySelector("[data-zbname]")?.focus(); return; }
       case "zb-rename-save": this._zbRenameSave(); return;
       case "zb-rename-cancel": this._zbRename = null; this._render(); return;
@@ -3494,7 +3500,7 @@ class SequencerPanel extends HTMLElement {
       case "tab": {
         const next = btn.dataset.tab;
         if (next === "settings" && this._tab === "settings") { this._tab = this._prevTab || "control"; this._hl = null; this._render(); return; }
-        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; this._hs = undefined; this._plejd = undefined; this._cf = null; this._zbListOpen = false; this._zbList = undefined; this._zbAsk = null; this._zbRename = null; }
+        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; this._hs = undefined; this._plejd = undefined; this._cf = null; this._zbListOpen = false; this._zbList = undefined; this._zbAsk = null; this._zbRename = null; this._zbRemoved = null; }
         this._tab = next; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0);
         if (next === "control") this._loadConflicts();
         return;
