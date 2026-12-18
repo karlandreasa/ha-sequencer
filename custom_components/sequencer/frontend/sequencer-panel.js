@@ -1920,7 +1920,7 @@ class SequencerPanel extends HTMLElement {
     if (!dv || !this._deviceEntityCount(devId)) return false;
     const [kind, id] = (z.target || "").split(":");
     if (kind === "node") {
-      const n = this._node(id); const ents = this._deviceEntities(devId);
+      const n = this._node(id); const ents = this._deviceEntities(devId).filter((e) => !this._entityTaken(e, "node", n));
       if (!n || !ents.length) return false;
       const olds = (n.entities || []).filter((e) => z.replace.includes(e));
       n.entities = [...(n.entities || []).filter((e) => !z.replace.includes(e)), ...ents.filter((e) => !(n.entities || []).includes(e))];
