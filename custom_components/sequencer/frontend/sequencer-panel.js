@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.6";
+const VERSION = "0.19.7";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -1368,7 +1368,15 @@ class SequencerPanel extends HTMLElement {
     if (lang !== LANG) { LANG = lang; if (!first) this._render(); }
     if (this._menu) this._menu.hass = hass;
     if (first) { this._build(); this._connect(); }
-    else this._onHassUpdate();
+    else {
+      // HA can hand us a new connection object: move the listener and subscription to it.
+      if (this._readyConn && hass.connection && hass.connection !== this._readyConn) {
+        this._readyConn.removeEventListener?.("ready", this._onReady); this._onReady = null;
+        this._unsubP?.then((u) => u()).catch(() => {}); this._unsubP = null;
+        if (this.isConnected) this._connect();
+      }
+      this._onHassUpdate();
+    }
   }
   get hass() { return this._hass; }
   set narrow(v) { this._narrow = v; if (this._menu) this._menu.narrow = v; }
@@ -1441,7 +1449,11 @@ class SequencerPanel extends HTMLElement {
     this._unsubP.catch(() => { this._unsubP = null; this._retryConnect(); });
     // After HA's connection comes back (tab woken up, HA restarted …): fetch everything again.
     if (!this._onReady) {
-      this._onReady = () => { this._load(); };
+      this._onReady = () => {
+        this._reconnectAt = Date.now(); this._retries = 0;
+        this._unsubP?.then((u) => u()).catch(() => {}); this._unsubP = null;
+        this._connect();
+      };
       conn.addEventListener?.("ready", this._onReady);
       this._readyConn = conn;
     }
@@ -1476,7 +1488,9 @@ class SequencerPanel extends HTMLElement {
       // an empty panel.
       this._loadError = errText(err);
       this._retries = (this._retries || 0) + 1;
-      const delay = Math.min(30000, 1000 * 2 ** Math.min(this._retries - 1, 5));
+      // Right after HA restarted, Sequencer is soon there again: ask every 2 s for two minutes (so the
+      // page can reload itself to a new version at once), otherwise back off up to 30 s.
+      const delay = Date.now() - (this._reconnectAt || 0) < 120000 ? 2000 : Math.min(30000, 1000 * 2 ** Math.min(this._retries - 1, 5));
       this._retryTimer = setTimeout(() => this._load(), delay);
       if (!this._loaded || this._retries > 4) this._render();
     } finally { this._loading = false; }
