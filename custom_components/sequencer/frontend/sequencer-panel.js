@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.12";
+const VERSION = "0.19.13";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -198,6 +198,7 @@ const EN = /*EN_DICT*/{
  "Den har inget som Sequencer kan slå på och av.": "It has nothing Sequencer can switch on and off.",
  "Den nya enheten är kopplad till {0}. Spara för att använda den.": "The new device is connected to {0}. Save to use it.",
  "Den regeln finns redan.": "That rule already exists.",
+ "Det finns inga grupper än – fjärrkontrollen styr alla grupper tills du väljer en här.": "There are no groups yet – the remote controls all groups until you choose one here.",
  "Det går inte – då skulle reglerna motsäga varandra (en loop).": "Not possible – the rules would then contradict each other (a loop).",
  "Det här ser ut att vara en fjärrkontroll, inte ett uttag eller en lampa.": "This looks like a remote, not a plug or a light.",
  "Det här ser ut att vara ett uttag eller en lampa, inte en fjärrkontroll.": "This looks like a plug or a light, not a remote.",
@@ -3411,8 +3412,9 @@ class SequencerPanel extends HTMLElement {
     const list = cfg.remotes.map((x) => `<div class="list-item ${x.id === this._sel.remote ? "sel" : ""}" data-act-item="remote" data-id="${esc(x.id)}">
       <span class="t">${esc(title(x))}${x.enabled === false ? ` <small style='display:inline'>(${T("av")})</small>` : ""}
       <small>→ ${zname(x.target)} · ${((x.buttons || []).length === 1 ? T("1 knapp") : T("{0} knappar", (x.buttons || []).length))}</small><small data-rstat="${esc(x.id)}"></small></span></div>`).join("");
-    const addBtn = `<button class="primary" data-act="add-remote" ${cfg.zones.length ? "" : "disabled"}>${T("+ Ny fjärrkontroll")}</button>`;
-    const noZone = cfg.zones.length ? "" : `<div class="hint" style="margin-top:8px">${T("Skapa en grupp först.")}</div>`;
+    // Never greyed out: things can be set up in any order (a remote without groups controls "All groups").
+    const addBtn = `<button class="primary" data-act="add-remote">${T("+ Ny fjärrkontroll")}</button>`;
+    const noZone = "";
     if (this._mobile) {
       return `<div class="content"><div class="card"><h2>${T("Fjärrkontroller")}</h2>${list || `<div class="hint">${T("Inga fjärrkontroller ännu. En fjärrkontroll styr en grupp eller sekvens och kan ha flera knappar, t.ex. en för på och en för av.")}</div>`}
         <div class="btns">${addBtn}</div>${noZone}</div>
@@ -3445,6 +3447,7 @@ class SequencerPanel extends HTMLElement {
     return `<div class="card">
       <div class="row"><label class="grow">${T("Namn")}<input data-rf="name" value="${esc(r.name || "")}" placeholder="${T("T.ex. Fjärr läktaren")}"></label>
         <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" data-rf="enabled" ${r.enabled !== false ? "checked" : ""}> ${T("Aktiv")}</label></div>
+      ${cfg.zones.length ? "" : `<div class="hint" style="margin-bottom:6px">${T("Det finns inga grupper än – fjärrkontrollen styr alla grupper tills du väljer en här.")}</div>`}
       <div class="row"><label class="grow">${T("Styr")}<select data-rf="target">${cfg.zones.map((z) => `<option value="${esc(z.id)}" ${r.target === z.id ? "selected" : ""}>${z.standalone ? T("Sekvens: ") : ""}${esc(z.name)}</option>`).join("")}<option value="${ALL}" ${r.target === ALL ? "selected" : ""}>${T("Alla grupper")}</option></select></label></div>
       ${this._hass.services?.zha?.permit ? `<div class="lbl">${T("Ny Zigbee-fjärrkontroll som inte är parad än?")}</div>${this._zbPairUI(`remote:${r.id}`, T("Para fjärrkontroll"))}` : ""}
       <div class="lbl">${T("Knappar")}</div>

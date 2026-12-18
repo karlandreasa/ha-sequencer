@@ -774,5 +774,6 @@
  "Sätt enheten i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).": "Put the device in pairing mode now (see its manual – often hold the button until it blinks, or switch the power off and on a few times).",
  "Para en till": "Pair another",
  "Para ny Zigbee-enhet": "Pair new Zigbee device",
- "Nya uttag och lampor kan du också para direkt på utrustningen, och fjärrkontroller på fjärrkontrollens sida. ✎ byter namn, ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.": "New plugs and lights can also be paired right on the equipment, and remotes on the remote's page. ✎ renames, ✕ removes the device from the Zigbee network and Home Assistant in one step. The Zigbee adapter (e.g. ZBT-2) is not shown."
+ "Nya uttag och lampor kan du också para direkt på utrustningen, och fjärrkontroller på fjärrkontrollens sida. ✎ byter namn, ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.": "New plugs and lights can also be paired right on the equipment, and remotes on the remote's page. ✎ renames, ✕ removes the device from the Zigbee network and Home Assistant in one step. The Zigbee adapter (e.g. ZBT-2) is not shown.",
+ "Det finns inga grupper än – fjärrkontrollen styr alla grupper tills du väljer en här.": "There are no groups yet – the remote controls all groups until you choose one here."
 }
