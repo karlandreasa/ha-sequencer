@@ -156,13 +156,16 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 
 **Säkerhetskopior:** under **Inställningar** → *Säkerhetskopior av inställningar*. En kopia sparas automatiskt varje gång du sparar en ändring, före en återställning och när säkert läge startar (15 sparas, komprimerade). Du kan också göra en kopia själv med valfritt namn – de sparas tills du tar bort dem. Varje kopia kan byta namn, återställas, laddas ned eller tas bort. Du kan också ladda ned nuvarande inställningar som fil och läsa in inställningar från fil – bra inför större ändringar eller vid flytt till en annan HA.
 
-## Lägg till enheter (Zigbee och Plejd)
+## Enheter (Zigbee och Plejd)
 
-Under **Inställningar** → *Lägg till enheter*:
+- **Para ett nytt uttag eller en ny lampa:** öppna utrustningen (Utrustning & regler) → *Vad slår på och av den?* → **Para nytt uttag eller ny lampa (Zigbee)**. Zigbee-nätet öppnas i 3 minuter; sätt enheten i parningsläge. När den har anslutit kopplas dess switchar/lampor till utrustningen direkt (namn och bild fylls i om de saknas). Enheter som redan finns i HA väljer du som förut, under *Entiteter som styrs* eller med *Lyssna*.
+- **Byt enhet** (t.ex. om ett uttag gått sönder): på utrustningen → **Byt enhet**. Du väljer om den gamla ska tas bort från Zigbee-nätet eller behållas, och parar sedan den nya. Villkor, moment och LED:er som pekade på den gamla flyttas till den nya (när det är en switch mot en).
+- **Ny fjärrkontroll:** Fjärrkontroller → välj fjärr → **Para fjärrkontroll**, lär sedan in knapparna som vanligt.
+- **Ta bort utrustning eller en fjärrkontroll** som använder en Zigbee-enhet (som inget annat i Sequencer använder): du får välja **Ta bort båda** (enheten tas bort ur Zigbee-nätet när du sparar) eller **Ta bort, behåll enheten** för användning på annat håll.
+- **Inställningar → Enheter:** listan över parade Zigbee-enheter (inte Zigbee-adaptern, t.ex. ZBT-2) med var de används i Sequencer. ✎ byter namn (entitets-id:n ändras inte), ✕ tar bort enheten ur Zigbee-nätet och HA i ett steg – används den av utrustning kan du i stället byta enhet. Efter borttagning påminner Sequencer om att nollställa (fabriksåterställa) enheten innan den paras igen. Med Zigbee2MQTT parar du på dess egen sida.
+- **Plejd:** kräver integrationen *Plejd BLE* (hass-plejd) från HACS och Bluetooth i HA (adapter eller Bluetooth-proxy). Efter installation och omstart ansluter du under **Inställningar → Enheter**: logga in med Plejd-appens konto och välj anläggning. Lamporna går sedan att välja på utrustningen.
 
-- **Zigbee (ZHA):** *Sök efter Zigbee-enheter* öppnar Zigbee-nätet i 3 minuter (`zha.permit`). Sätt enheten i parningsläge – nya enheter visas direkt med *Öppna enhetssidan* och *Använd i Sequencer* (blir ny utrustning med enhetens switchar/lampor; en seq-remote öppnar fliken Fjärrkontroller). *Visa parade Zigbee-enheter* listar alla parade enheter (inte Zigbee-adaptern, t.ex. ZBT-2) och visar var de används i Sequencer. ✎ byter namn på enheten (entitets-id:n ändras inte, så Sequencer fortsätter fungera). ✕ tar bort en enhet ur både Zigbee-nätet och HA i ett steg (`zha.remove`). Används enheten av utrustning i Sequencer får du välja: **para en ny enhet till samma utrustning** (t.ex. om ett uttag gått sönder – den nya kopplas till utrustningen med *Koppla till …*) eller **bara ta bort den** (utrustningen finns kvar utan enhet). Spara efteråt. Efter borttagning påminner Sequencer om att nollställa (fabriksåterställa) enheten innan den paras igen – annars ansluter den ofta inte. Med Zigbee2MQTT parar du på dess egen sida.
-- **Plejd:** kräver integrationen *Plejd BLE* (hass-plejd) från HACS och Bluetooth i HA (adapter eller Bluetooth-proxy). Efter installation och omstart görs resten här: logga in med Plejd-appens konto och välj anläggning.
-- **Annat:** knapp till HA:s *Lägg till integration*.
+Alla frågor i panelen (ta bort, återställ …) visas i en egen ruta med riktiga knappar, så de fungerar likadant i mobilappen.
 
 ## Wifi-accesspunkt
 

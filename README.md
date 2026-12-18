@@ -147,13 +147,16 @@ Sequences from version 1 are converted to equipment and groups automatically.
 
 **Backups:** under **Settings** → *Backups of the settings*. A copy is saved automatically every time you save a change, before a restore and when safe mode starts (15 kept, compressed). You can also make a copy yourself with a name of your choice – those are kept until you remove them. Each copy can be renamed, restored, downloaded or removed. You can also download the current settings as a file and load settings from a file – handy before larger changes or when moving to another HA.
 
-## Add devices (Zigbee and Plejd)
+## Devices (Zigbee and Plejd)
 
-Under **Settings** → *Add devices*:
+- **Pair a new plug or light:** open the equipment (Equipment & rules) → *What switches it on and off?* → **Pair new plug or light (Zigbee)**. The Zigbee network opens for 3 minutes; put the device in pairing mode. Once it has joined, its switches/lights are connected to the equipment right away (name and picture are filled in if missing). Devices already in HA are chosen as before, under *Entities controlled* or with *Listen*.
+- **Replace device** (e.g. if a plug broke): on the equipment → **Replace device**. You choose whether the old one is removed from the Zigbee network or kept, then pair the new one. Conditions, moments and LEDs that pointed at the old one move to the new one (when it is one switch for one).
+- **New remote:** Remotes → choose remote → **Pair remote**, then learn the buttons as usual.
+- **Removing equipment or a remote** that uses a Zigbee device (that nothing else in Sequencer uses): you choose **Remove both** (the device is removed from the Zigbee network when you save) or **Remove, keep the device** for use elsewhere.
+- **Settings → Devices:** the list of paired Zigbee devices (not the Zigbee adapter, e.g. ZBT-2) with where Sequencer uses them. ✎ renames (entity IDs are not changed), ✕ removes the device from the Zigbee network and HA in one step – if equipment uses it, you can replace the device instead. After removal Sequencer reminds you to factory reset the device before pairing it again. With Zigbee2MQTT, pair on its own page.
+- **Plejd:** needs the *Plejd BLE* integration (hass-plejd) from HACS and Bluetooth in HA (adapter or Bluetooth proxy). After installing and restarting, connect under **Settings → Devices**: log in with the Plejd app account and choose the site. The lights can then be chosen on the equipment.
 
-- **Zigbee (ZHA):** *Search for Zigbee devices* opens the Zigbee network for 3 minutes (`zha.permit`). Put the device in pairing mode – new devices show up right away with *Open device page* and *Use in Sequencer* (becomes new equipment with the device's switches/lights; a seq-remote opens the Remotes tab). *Show paired Zigbee devices* lists all paired devices (not the Zigbee adapter, e.g. ZBT-2) and where Sequencer uses them. ✎ renames the device (entity IDs are not changed, so Sequencer keeps working). ✕ removes a device from both the Zigbee network and HA in one step (`zha.remove`). If equipment in Sequencer uses it, you choose: **pair a new device to the same equipment** (e.g. if a plug broke – connect the new one with *Connect to …*) or **just remove it** (the equipment stays, without a device). Save afterwards. After removal Sequencer reminds you to factory reset the device before pairing it again – otherwise it often won't join. With Zigbee2MQTT, pair on its own page.
-- **Plejd:** needs the *Plejd BLE* integration (hass-plejd) from HACS and Bluetooth in HA (adapter or Bluetooth proxy). After installing and restarting, do the rest here: log in with the Plejd app account and choose the site.
-- **Other:** button to HA's *Add integration*.
+All questions in the panel (remove, restore …) appear in a box of their own with real buttons, so they work the same in the mobile app.
 
 ## Wifi access point
 

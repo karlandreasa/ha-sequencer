@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.18.3";
+const VERSION = "0.19.0";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -94,7 +94,7 @@ const EN = /*EN_DICT*/{
  "2. Tillåt <i>Fil- och skrivardelning</i> i Windows-brandväggen (port 445).": "2. Allow <i>File and Printer Sharing</i> in Windows Firewall (port 445).",
  "3. För ett <b>lokalt</b> konto (inte domän/Microsoft-konto): kör som admin": "3. For a <b>local</b> account (not domain/Microsoft account): run as admin",
  "30 s": "30 s",
- "<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>.": "<b>1. Equipment</b> – add your equipment (mixer, DSP, amplifiers …) and draw arrows between them. An arrow means something is <i>started before</i> the next thing and <i>turned off after</i> it.",
+ "<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>. Har du ett nytt Zigbee-uttag eller en ny lampa? Öppna utrustningen och tryck <i>Para nytt uttag eller ny lampa</i> – den kopplas till utrustningen direkt.": "<b>1. Equipment</b> – add your equipment (mixer, DSP, amplifiers …) and draw arrows between them. An arrow means something is <i>started before</i> the next thing and <i>turned off after</i> it. Got a new Zigbee plug or light? Open the equipment and press <i>Pair new plug or light</i> – it is connected to the equipment right away.",
  "<b>2. Regler</b> (under Utrustning) – finjustera ordning, prioritet (\"alltid först\"), fördröjningar och villkor som \"vänta tills slutsteget rapporterar på\".": "<b>2. Rules</b> (under Equipment) – fine-tune order, priority (\"always first\"), delays and conditions such as \"wait until the amplifier reports on\".",
  "<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.": "<b>3. Groups</b> – e.g. one group per room, and choose the equipment the room needs. Shared equipment (e.g. a common mixer) starts with the first group and is only turned off when the last group turns off.",
  "<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.": "<b>4. Sequences</b> – every group gets a sequence automatically. Adjust it by hand if you like, or create your own sequences without groups.",
@@ -159,6 +159,7 @@ const EN = /*EN_DICT*/{
  "Avstängning (allt):": "Turn-off order (everything):",
  "Bara startsida": "Start page only",
  "Behåll": "Keep",
+ "Behåll den gamla": "Keep the old one",
  "Behåll min version": "Keep my version",
  "Behöver du hjälp? Kontakta {0} på {1} och bifoga felrapporten och inställningsfilen (ladda ned dem med knapparna ovan).": "Need help? Contact {0} at {1} and attach the debug report and the settings file (download them with the buttons above).",
  "Bekräftelse (s)": "Confirmation (s)",
@@ -168,9 +169,12 @@ const EN = /*EN_DICT*/{
  "Blinkar långsamt medan sekvensen körs och lyser fast så länge gruppen är igång. Efter lyckad avstängning enligt valet ovan. Blinkar snabbt vid fel tills gruppen körs igen. Delar flera grupper på samma LED lyser den så länge någon av dem är igång.": "Blinks slowly while the sequence runs and stays lit as long as the group is on. After a successful turn-off as chosen above. Blinks fast on errors until the group runs again. If several groups share an LED, it stays lit as long as any of them is on.",
  "Blinkar långsamt medan sekvensen körs. Efter lyckad start lyser den fast i angiven tid (0 = tills nästa gång), efter lyckad avstängning enligt valet nedan. Blinkar snabbt vid fel tills gruppen körs igen.": "Blinks slowly while the sequence runs. After a successful start it stays lit for the given time (0 = until next time), after a successful turn-off as chosen below. Blinks fast on errors until the group runs again.",
  "Broadcast-adress (valfritt)": "Broadcast address (optional)",
+ "Byt enhet": "Replace device",
+ "Byt enhet på {0}…": "Replace device on {0}…",
  "Byt knapp eller avancerade inställningar": "Change button or advanced settings",
  "Byt knapp – lyssna igen": "Change button – listen again",
  "Byt namn": "Rename",
+ "Byt {0} på {1}? Den nya enheten ersätter den gamla när den har parats.": "Replace {0} on {1}? The new device replaces the old one once it has been paired.",
  "Börja lyssna": "Start listening",
  "DMX (Art-Net / sACN)": "DMX (Art-Net / sACN)",
  "DMX – egna värden": "DMX – own values",
@@ -184,7 +188,9 @@ const EN = /*EN_DICT*/{
  "De här automationerna och skripten slår på, stänger av eller ändrar utrustning som Sequencer styr. Det kan störa sekvenserna – t.ex. att något stängs av mitt i, eller att bevakningen visar fel och slår på det igen. <b>Användning av sådana automationer sker på egen risk.</b>": "These automations and scripts turn on, turn off or change equipment that Sequencer controls. This can interfere with the sequences – e.g. something being turned off midway, or the monitoring showing an error and switching it on again. <b>Using such automations is at your own risk.</b>",
  "De här tre automationerna hör till Sequencer-lådan: wifi-knappen, fel-LED:en och vakthunden. Sequencer varnar aldrig för dem. Saknas eller är någon gammal: kopiera YAML, skapa en ny automation i HA, välj ⋮ → Redigera i YAML och klistra in.": "These three automations belong to the Sequencer box: the wifi button, the error LED and the watchdog. Sequencer never warns about them. If one is missing or old: copy the YAML, create a new automation in HA, choose ⋮ → Edit in YAML and paste.",
  "Delas med {0}": "Shared with {0}",
+ "Den använder Zigbee-enheten <b>{0}</b>. Ska den tas bort från Zigbee-nätet också, eller behållas så att du kan använda den till något annat?": "It uses the Zigbee device <b>{0}</b>. Should it be removed from the Zigbee network too, or kept so you can use it for something else?",
  "Den automatiska ordningen har ändrats.": "The automatic order has changed.",
+ "Den gamla används även på annat håll i Sequencer och behålls därför.": "The old one is also used elsewhere in Sequencer and is therefore kept.",
  "Den nya enheten är kopplad till {0}. Spara för att använda den.": "The new device is connected to {0}. Save to use it.",
  "Den regeln finns redan.": "That rule already exists.",
  "Det går inte – då skulle reglerna motsäga varandra (en loop).": "Not possible – the rules would then contradict each other (a loop).",
@@ -220,6 +226,7 @@ const EN = /*EN_DICT*/{
  "En vanlig lampa, t.ex. en taklampa, som tänds sist när gruppen har startat och släcks sist när den stängts av. Har den färg visar den också vad som händer.": "An ordinary lamp, e.g. a ceiling light, that is switched on last when the group has started and off last when it has been turned off. If it has colour, it also shows what is happening.",
  "Enhet": "Device",
  "Enheten har inga knapphändelser. Prova Lyssna eller Entitet.": "The device has no button events. Try Listen or Entity.",
+ "Enheter": "Devices",
  "Enskilda sidor kan du också visa eller dölja själv: håll inne rubriken högst upp i sidomenyn.": "You can also show or hide individual pages yourself: press and hold the title at the top of the sidebar.",
  "Entitet": "Entity",
  "Entiteter": "Entities",
@@ -229,6 +236,7 @@ const EN = /*EN_DICT*/{
  "Fel": "Error",
  "Fel e-post eller lösenord.": "Wrong email or password.",
  "Felrapporter": "Debug reports",
+ "Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag. Plejd-lampor: anslut Plejd under Inställningar – sedan finns de att välja här.": "Already in Home Assistant? Choose it under Entities or press Listen. Computer or DMX? Choose under Turn on. Plejd lights: connect Plejd under Settings – then they can be chosen here.",
  "Fjärrar": "Remotes",
  "Fjärrkontroll": "Remote",
  "Fjärrkontroller": "Remotes",
@@ -262,6 +270,7 @@ const EN = /*EN_DICT*/{
  "Gäller panelen för din användare. Felmeddelanden från Home Assistant följer HA:s språk.": "Applies to the panel for your user. Error messages from Home Assistant follow HA's language.",
  "Gör": "Do",
  "Gör Sequencer till startsida och dölj övriga sidor": "Make Sequencer the start page and hide other pages",
+ "Har den varit parad förut? Nollställ den först.": "Has it been paired before? Reset it first.",
  "Har hänt {0} gånger": "Has happened {0} times",
  "Hjälp": "Help",
  "Home Assistant har hittat ditt Plejd-nät.": "Home Assistant has found your Plejd network.",
@@ -320,6 +329,7 @@ const EN = /*EN_DICT*/{
  "Konfigurationen ändrades någon annanstans. Spara skriver över den.": "The configuration was changed elsewhere. Saving will overwrite it.",
  "Kontrollera att den startat inom (s)": "Check that it started within (s)",
  "Kontrollera igen": "Check again",
+ "Kontrollera villkor och moment som pekade på den gamla enheten ({0}).": "Check conditions and moments that pointed at the old device ({0}).",
  "Kopiera": "Copy",
  "Kopiera YAML": "Copy YAML",
  "Kopierat": "Copied",
@@ -340,6 +350,7 @@ const EN = /*EN_DICT*/{
  "Kunde inte skapa säkerhetskopian: {0}. Ställ in automatiska säkerhetskopior i HA först.": "Could not create the backup: {0}. Set up automatic backups in HA first.",
  "Kunde inte spara: {0}": "Could not save: {0}",
  "Kunde inte ta bort enheten: {0}": "Could not remove the device: {0}",
+ "Kunde inte ta bort {0} från Zigbee: {1}": "Could not remove {0} from Zigbee: {1}",
  "Kunde inte ändra sidomenyn: {0}": "Could not change the sidebar: {0}",
  "Kunde inte öppna Zigbee-nätet: {0}": "Could not open the Zigbee network: {0}",
  "Källa": "Source",
@@ -407,6 +418,9 @@ const EN = /*EN_DICT*/{
  "Namnlös knapp": "Unnamed button",
  "Normal": "Normal",
  "Normal – följer pilarna": "Normal – follows the arrows",
+ "Nu: {0}": "Now: {0}",
+ "Ny Zigbee-fjärrkontroll som inte är parad än?": "New Zigbee remote that is not paired yet?",
+ "Nya uttag och lampor parar du direkt på utrustningen (Utrustning & regler → välj utrustning), nya fjärrkontroller under Fjärrkontroller. Här byter du namn på och tar bort enheter – ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.": "New plugs and lights are paired directly on the equipment (Equipment & rules → choose equipment), new remotes under Remotes. Here you rename and remove devices – ✕ removes the device from the Zigbee network and Home Assistant in one step. The Zigbee adapter (e.g. ZBT-2) is not shown.",
  "När knappen trycks": "When the button is pressed",
  "När läget blir (tomt = varje ändring)": "When the state becomes (empty = every change)",
  "Nästa": "Next",
@@ -426,6 +440,9 @@ const EN = /*EN_DICT*/{
  "Orsak": "Reason",
  "PAR-lampa": "PAR can",
  "Para en ny enhet till {0}": "Pair a new device to {0}",
+ "Para fjärrkontroll": "Pair remote",
+ "Para ny": "Pair new",
+ "Para nytt uttag eller ny lampa (Zigbee)": "Pair new plug or light (Zigbee)",
  "Parade Zigbee-enheter": "Paired Zigbee devices",
  "Paus": "Pause",
  "Placering": "Position",
@@ -470,6 +487,7 @@ const EN = /*EN_DICT*/{
  "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
  "Sequencers logg, även debug": "Sequencer's log, including debug",
  "Sidomenyn är återställd.": "The sidebar has been restored.",
+ "Ska du byta till en annan enhet på {0} (t.ex. om den här gått sönder), eller bara ta bort den?": "Do you want to switch {0} to another device (e.g. if this one broke), or just remove it?",
  "Skapa en grupp först.": "Create a group first.",
  "Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden.": "Create a backup of the whole of Home Assistant now? It can take a few minutes; HA works as usual meanwhile.",
  "Skapa grupper så får de sekvenser automatiskt, eller gör en egen sekvens för hand.": "Create groups and they get sequences automatically, or make your own sequence by hand.",
@@ -538,6 +556,8 @@ const EN = /*EN_DICT*/{
  "Säkerhetskopian är återställd.": "The backup has been restored.",
  "Säkerhetskopior av inställningar": "Backups of the settings",
  "Säkert läge – Sequencer har startat utan dina inställningar": "Safe mode – Sequencer has started without your settings",
+ "Sätt fjärrkontrollen i parningsläge nu (se dess manual – ofta håll inne en knapp tills den blinkar).": "Put the remote in pairing mode now (see its manual – often hold a button until it blinks).",
+ "Sätt uttaget eller lampan i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).": "Put the plug or light in pairing mode now (see its manual – often hold the button until it blinks, or switch the power off and on a few times).",
  "Så förbereder du Windows-datorn": "How to prepare the Windows PC",
  "Sök efter Zigbee-enheter": "Search for Zigbee devices",
  "Sök igen": "Search again",
@@ -553,6 +573,8 @@ const EN = /*EN_DICT*/{
  "Ta bort": "Remove",
  "Ta bort \"{0}\"?": "Remove \"{0}\"?",
  "Ta bort alla": "Remove all",
+ "Ta bort båda": "Remove both",
+ "Ta bort den gamla från Zigbee": "Remove the old one from Zigbee",
  "Ta bort enheten": "Remove the device",
  "Ta bort fjärrkontrollen": "Remove the remote",
  "Ta bort grupp": "Remove group",
@@ -567,6 +589,7 @@ const EN = /*EN_DICT*/{
  "Ta bort utrustning": "Remove equipment",
  "Ta bort vald koppling": "Remove selected connection",
  "Ta bort {0} från Zigbee-nätet och Home Assistant?": "Remove {0} from the Zigbee network and Home Assistant?",
+ "Ta bort, behåll {0}": "Remove, keep {0}",
  "Takhögtalare": "Ceiling speaker",
  "Temperatur:": "Temperature:",
  "Test misslyckades: {0}": "Test failed: {0}",
@@ -589,6 +612,8 @@ const EN = /*EN_DICT*/{
  "Utrustning som en annan grupp eller sekvens fortfarande använder hoppas över – om du inte kryssar i ”stäng alltid av”.": "Equipment still used by another group or sequence is skipped – unless you tick ”always turn off”.",
  "Utrustning som gruppen behöver": "Equipment the group needs",
  "Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.": "Equipment that is already on (e.g. for another group) is skipped at start.",
+ "Vad ska hända med den gamla?": "What should happen to the old one?",
+ "Vad slår på och av den?": "What switches it on and off?",
  "Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.": "Every group gets a sequence automatically from the rules. You can adjust it by hand – it is then marked with a yellow dot. You can also create your own sequences without any groups.",
  "Vill du para en annan enhet till {0} (t.ex. om den gamla gått sönder), eller bara ta bort den?": "Do you want to pair another device to {0} (e.g. if the old one broke), or just remove it?",
  "Villkor…": "Conditions…",
@@ -656,6 +681,7 @@ const EN = /*EN_DICT*/{
  "fall": "drop",
  "felrapport": "debug report",
  "finns": "present",
+ "fjärrkontrollen": "the remote",
  "fungerar inte just nu": "not working right now",
  "fyrdubbeltryck": "quadruple press",
  "för hand": "by hand",
@@ -720,14 +746,18 @@ const EN = /*EN_DICT*/{
  "{0} delas med {1}": "{0} is shared with {1}",
  "{0} enheter": "{0} units",
  "{0} entiteter": "{0} entities",
+ "{0} finns kvar i Sequencer utan enhet – spara när du är klar.": "{0} remains in Sequencer without a device – save when you are done.",
  "{0} finns redan i schemat.": "{0} is already in the diagram.",
  "{0} gånger, senast {1}": "{0} times, latest {1}",
+ "{0} har anslutit – läser in…": "{0} has joined – reading…",
+ "{0} hittades men har inget som kan slås på och av.": "{0} was found but has nothing that can be switched on and off.",
  "{0} knappar": "{0} buttons",
  "{0} s sedan": "{0} s ago",
  "{0} sidor är dolda i sidomenyn.": "{0} pages are hidden in the sidebar.",
  "{0} steg": "{0} steps",
  "{0} styrs också av {1}": "{0} is also controlled by {1}",
  "{0} styrs också av {1}. Sequencer släcker och tänder LED:en själv, så de kan krocka – välj hellre en annan LED.": "{0} is also controlled by {1}. Sequencer switches the LED on and off itself, so they may conflict – better choose another LED.",
+ "{0} tas bort från Zigbee-nätet när du sparar.": "{0} is removed from the Zigbee network when you save.",
  "{0} utrustning · {1} grupper · {2} sekvenser · {3} fjärrar": "{0} equipment · {1} groups · {2} sequences · {3} remotes",
  "{0} villkor": "{0} conditions",
  "{0} är borttagen.": "{0} has been removed.",
@@ -768,6 +798,8 @@ const EN = /*EN_DICT*/{
  "⏻ Slå på entitet": "⏻ Turn on entity",
  "① först": "① first",
  "⚙ Tjänst": "⚙ Service",
+ "✓ {0} är kopplad hit. Spara när du är klar.": "✓ {0} is connected here. Save when you are done.",
+ "✓ {0} är parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.": "✓ {0} is paired. Now add buttons below: click a button here and then press the remote.",
  "⭘ Stäng av entitet": "⭘ Turn off entity",
  "🎚 DMX-scen": "🎚 DMX scene",
  "💡 Ljus: färg / dimning": "💡 Light: colour / dimming"
@@ -1078,6 +1110,13 @@ input[type=checkbox], input[type=radio] { width:auto; }
 .empty { text-align:center; color:var(--secondary-text-color); padding:28px 16px; line-height:1.6; }
 .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .badge { font-size:12px; padding:3px 10px; border-radius:12px; background:var(--divider-color,#ddd); white-space:nowrap; }
+.dlg-wrap { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+.dlg { background:var(--card-background-color,#fff); color:var(--primary-text-color); border-radius:12px; padding:20px; max-width:460px; width:100%; box-shadow:0 8px 32px rgba(0,0,0,.3); max-height:85vh; overflow:auto; }
+.dlg-text { font-size:15px; line-height:1.45; }
+.dlg-btns { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:18px; }
+:host([mobile]) .dlg-btns { flex-direction:column; }
+:host([mobile]) .dlg-btns button { width:100%; padding:10px; }
+.ok-box { padding:8px 10px; border-radius:8px; font-size:13px; margin:6px 0; background:color-mix(in srgb, #4caf50 15%, transparent); border:1px solid color-mix(in srgb, #4caf50 50%, transparent); }
 .form { display:flex; flex-direction:column; gap:8px; max-width:420px; }
 .sub-card { padding:10px; border-radius:8px; border:1px solid var(--divider-color); }
 .warn-box { padding:8px 10px; border-radius:8px; font-size:13px; background:color-mix(in srgb, var(--warn) 15%, transparent); border:1px solid color-mix(in srgb, var(--warn) 50%, transparent); }
@@ -1592,7 +1631,7 @@ class SequencerPanel extends HTMLElement {
   async _importFile(file) {
     try {
       const data = JSON.parse(await file.text());
-      if (!confirm(T("Läsa in inställningarna från filen? Dina nuvarande inställningar sparas först som en säkerhetskopia."))) return;
+      if (!(await this._ask(T("Läsa in inställningarna från filen? Dina nuvarande inställningar sparas först som en säkerhetskopia.")))) return;
       const res = await this._hass.callWS({ type: "sequencer/backups/import", config: data });
       this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
       this._toast(T("Inställningarna är inlästa.")); this._backups = undefined; this._render();
@@ -1654,7 +1693,7 @@ class SequencerPanel extends HTMLElement {
   }
 
   async _haBackupNow() {
-    if (!confirm(T("Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden."))) return;
+    if (!(await this._ask(T("Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden.")))) return;
     this._haBackup = "busy"; this._render();
     // call_service via the websocket directly, so a failure doesn't also pop up HA's own error message.
     const call = (domain, service, data = {}) => this._hass.callWS({ type: "call_service", domain, service, service_data: data });
@@ -1745,13 +1784,39 @@ class SequencerPanel extends HTMLElement {
       <div class="btns"><button class="small" data-act="report-new">${T("Skapa rapport nu")}</button>${list.length ? `<span style="flex:1"></span><button class="small danger" data-act="report-del-all">${T("Ta bort alla")}</button>` : ""}</div></div>`;
   }
 
-  /* ------------------------------------------------- add devices (Zigbee + Plejd) */
-  /** Calls into HA's own REST/websocket APIs the same way HA's frontend does. */
+  /* ------------------------------------------------- Zigbee devices (ZHA) */
   _nav(path) { history.pushState(null, "", path); window.dispatchEvent(new CustomEvent("location-changed")); }
+
+  /** Our own dialog instead of confirm(): real buttons, also in the mobile app.
+   *  buttons: [[value, label, class], …]; resolves with the value (cancel/backdrop/Esc → `cancel`). */
+  _ask(text, { ok, danger = false, buttons, cancel = false, html = false } = {}) {
+    const list = buttons || [[true, ok || T("OK"), danger ? "danger" : "primary"], [false, T("Avbryt"), ""]];
+    return new Promise((resolve) => {
+      this._dlgClose?.(cancel);
+      const wrap = document.createElement("div");
+      wrap.className = "dlg-wrap";
+      wrap.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><div class="dlg-text">${html ? text : esc(text)}</div>
+        <div class="dlg-btns">${list.map(([, l, c], i) => `<button class="${c || ""}" data-dlg="${i}">${esc(l)}</button>`).join("")}</div></div>`;
+      const done = (v) => { wrap.remove(); document.removeEventListener("keydown", onKey, true); this._dlgClose = null; resolve(v); };
+      // While open, keys belong to the dialog (e.g. Delete must not delete a selected box behind it).
+      const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); done(cancel); } else if (!["Tab", "Enter", " "].includes(e.key)) e.stopPropagation(); };
+      wrap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const b = e.target.closest("[data-dlg]");
+        if (b) done(list[Number(b.dataset.dlg)][0]); else if (e.target === wrap) done(cancel);
+      });
+      document.addEventListener("keydown", onKey, true);
+      this._dlgClose = done;
+      this.shadowRoot.appendChild(wrap);
+      wrap.querySelector(".dlg-btns button")?.focus();
+    });
+  }
 
   _zhaDevices() {
     return Object.values(this._hass.devices || {}).filter((d) => (d.identifiers || []).some((i) => i[0] === "zha"));
   }
+  _zhaIeee(dv) { return (dv?.identifiers || []).find((i) => i[0] === "zha")?.[1] || null; }
+  _devName(dv) { return dv?.name_by_user || dv?.name || dv?.model || T("Okänd enhet"); }
 
   /** Controllable, non-config entities of a device – what Sequencer can switch. */
   _deviceEntities(devId) {
@@ -1760,10 +1825,59 @@ class SequencerPanel extends HTMLElement {
       .filter((e) => e.device_id === devId && !e.entity_category && !e.hidden && ok.includes(e.entity_id.split(".")[0]))
       .map((e) => e.entity_id);
   }
+  _deviceEntityCount(devId) { return Object.values(this._hass.entities || {}).filter((e) => e.device_id === devId).length; }
 
-  async _zbStart() {
+  /** ZHA devices that obj refers to – by entity id, device id or IEEE address. */
+  _zhaIn(obj) {
+    const s = JSON.stringify(obj || {});
+    const out = [];
+    for (const dv of this._zhaDevices()) {
+      const ieee = this._zhaIeee(dv);
+      const ents = Object.values(this._hass.entities || {}).filter((e) => e.device_id === dv.id).map((e) => e.entity_id);
+      if (s.includes(`"${dv.id}"`) || (ieee && s.includes(`"${ieee}"`)) || ents.some((e) => s.includes(`"${e}"`))) out.push({ id: dv.id, ieee, name: this._devName(dv), ents });
+    }
+    return out;
+  }
+
+  /** The draft without one node/remote – to see whether a device is still used elsewhere. */
+  _draftWithout(obj) {
+    const d = this._draft;
+    return { nodes: d.nodes.filter((x) => x !== obj), zones: d.zones, remotes: (d.remotes || []).filter((x) => x !== obj) };
+  }
+
+  /** Deleting equipment or a remote: also take its Zigbee device(s) out of the network, or keep them?
+   *  Returns false = cancelled. The device is removed from Zigbee when the change is saved. */
+  async _askDeleteWithDevices(obj, label) {
+    const rest = this._zhaIn(this._draftWithout(obj));
+    const own = this._zhaIn(obj).filter((dv) => !rest.some((x) => x.id === dv.id));
+    if (!own.length) return await this._ask(T("Ta bort \"{0}\"?", label), { ok: T("Ta bort"), danger: true });
+    const names = own.map((dv) => dv.name).join(", ");
+    const v = await this._ask(`${T("Ta bort \"{0}\"?", esc(label))}<br><br>${T("Den använder Zigbee-enheten <b>{0}</b>. Ska den tas bort från Zigbee-nätet också, eller behållas så att du kan använda den till något annat?", esc(names))}`,
+      { html: true, cancel: null, buttons: [["both", T("Ta bort båda"), "danger"], ["keep", T("Ta bort, behåll {0}", names), ""], [null, T("Avbryt"), ""]] });
+    if (!v) return false;
+    if (v === "both") { (this._zbPending ||= []).push(...own); this._toast(T("{0} tas bort från Zigbee-nätet när du sparar.", names)); }
+    return true;
+  }
+
+  /** After a successful save: take devices the user chose to delete out of the Zigbee network. */
+  async _zbRemovePending(list) {
+    const done = [];
+    for (const dv of list || []) {
+      try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "remove", service_data: { ieee: dv.ieee } }); done.push(dv.name); }
+      catch (e) { this._toast(T("Kunde inte ta bort {0} från Zigbee: {1}", dv.name, errText(e)), true); }
+    }
+    if (done.length) {
+      this._zbRemoved = done.join(", "); this._zbList = undefined;
+      await this._ask(T("<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.", esc(this._zbRemoved)),
+        { html: true, buttons: [[true, T("OK"), "primary"]] });
+      this._zbRemoved = null;
+    }
+  }
+
+  /* Pairing – always for a target: a piece of equipment ("node:<id>") or a remote ("remote:<id>"). */
+  async _zbStart(target, replace = []) {
     const secs = 180;
-    this._zb = { until: Date.now() + secs * 1000, before: new Set(this._zhaDevices().map((d) => d.id)), found: this._zb?.found || [] };
+    this._zb = { until: Date.now() + secs * 1000, before: new Set(this._zhaDevices().map((d) => d.id)), found: [], target, replace, linked: null };
     try {
       await this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: secs } });
     } catch (e) { this._zb = null; this._toast(T("Kunde inte öppna Zigbee-nätet: {0}", errText(e)), true); this._render(); return; }
@@ -1776,14 +1890,43 @@ class SequencerPanel extends HTMLElement {
     const z = this._zb;
     if (!z || !this.isConnected) { clearInterval(this._zbTimer); return; }
     const fresh = this._zhaDevices().filter((d) => !z.before.has(d.id) && !z.found.includes(d.id)).map((d) => d.id);
-    const sig = z.found.concat(fresh).map((id) => `${id}:${Object.values(this._hass.entities || {}).filter((e) => e.device_id === id).length}:${this._deviceEntities(id).length}:${this._hass.devices?.[id]?.name_by_user || this._hass.devices?.[id]?.name || ""}`).join("|");
     z.found.push(...fresh);
-    if (fresh.length && this._zbListOpen) this._zbList = undefined;
+    if (fresh.length) this._zbList = undefined;
+    if (!z.linked) for (const id of z.found) if (this._zbLink(id)) break;
+    const sig = z.found.map((id) => `${id}:${this._deviceEntityCount(id)}`).join("|") + `|${z.linked?.id || ""}`;
     const left = Math.max(0, Math.round((z.until - Date.now()) / 1000));
-    if (sig !== z.sig || (left === 0) !== z.ended) { z.sig = sig; z.ended = left === 0; if (this._tab === "settings") this._render(); }
+    if (sig !== z.sig || (left === 0) !== z.ended) { z.sig = sig; z.ended = left === 0; this._render(); }
     else { const el = this._main?.querySelector("[data-zb-left]"); if (el) el.textContent = this._zbLeftText(left); }
-    const allRead = z.found.every((id) => Object.values(this._hass.entities || {}).some((e) => e.device_id === id) || !this._hass.devices?.[id]);
-    if (left === 0 && (allRead || Date.now() - z.until > 5 * 60000)) clearInterval(this._zbTimer);
+    const allRead = z.found.every((id) => this._deviceEntityCount(id) || !this._hass.devices?.[id]);
+    if ((left === 0 || z.linked) && (allRead || Date.now() - z.until > 5 * 60000)) clearInterval(this._zbTimer);
+  }
+
+  /** A newly joined device is ready: connect it to the equipment / name the remote. */
+  _zbLink(devId) {
+    const z = this._zb; const dv = this._hass.devices?.[devId];
+    if (!dv || !this._deviceEntityCount(devId)) return false;
+    const [kind, id] = (z.target || "").split(":");
+    if (kind === "node") {
+      const n = this._node(id); const ents = this._deviceEntities(devId);
+      if (!n || !ents.length) return false;
+      const olds = (n.entities || []).filter((e) => z.replace.includes(e));
+      n.entities = [...(n.entities || []).filter((e) => !z.replace.includes(e)), ...ents.filter((e) => !(n.entities || []).includes(e))];
+      // One old switch → one new: move every other reference too (wait conditions, moments, LEDs …).
+      if (olds.length === 1 && ents.length === 1) {
+        const d = this._draft; const re = new RegExp(`"${olds[0].replace(/\./g, "\\.")}"`, "g");
+        for (const k of ["nodes", "zones", "remotes"]) d[k] = JSON.parse(JSON.stringify(d[k]).replace(re, JSON.stringify(ents[0])));
+      } else if (olds.length) z.checkRefs = olds;
+      if (!n.name) n.name = this._devName(dv);
+      if (!n.image || n.image === "generic") n.image = guessImage({ entity_id: `${dv.model || ""} ${(ents[0] || "").split(".")[1] || ""}`, name: n.name, domain: ents[0].split(".")[0] });
+    } else if (kind === "remote") {
+      const r = (this._draft.remotes || []).find((x) => x.id === id);
+      if (r && !r.name) r.name = this._devName(dv);
+    } else return false;
+    z.linked = { id: devId, name: this._devName(dv) };
+    this._markDirty();
+    this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: 0 } }).catch(() => {});
+    z.until = Math.min(z.until, Date.now());
+    return true;
   }
 
   _zbLeftText(left) { return T("Söker… {0}", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`); }
@@ -1791,28 +1934,57 @@ class SequencerPanel extends HTMLElement {
   async _zbStop() {
     clearInterval(this._zbTimer);
     try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: 0 } }); } catch (e) { /* closes by itself anyway */ }
-    if (this._zb) this._zb.until = Date.now();
+    this._zb = null;
     this._render();
   }
 
-  _zbUse(devId) {
-    const dv = this._hass.devices?.[devId]; const d = this._draft;
-    if (!dv || !d) return;
-    if (/seq-remote/i.test(`${dv.model || ""} ${dv.name || ""}`)) { this._tab = "remotes"; this._render(); window.scrollTo(0, 0); return; }
-    const ents = this._deviceEntities(devId);
-    const name = dv.name_by_user || dv.name || dv.model || "";
-    const exists = d.nodes.find((n) => (n.entities || []).some((e) => ents.includes(e)));
-    if (exists) { this._sel.node = exists.id; this._toast(T("{0} finns redan i schemat.", name)); }
-    else {
-      const n = { id: uid(), name, image: guessImage({ entity_id: `${dv.model || ""} ${(ents[0] || "").split(".")[1] || ""}`, name, domain: (ents[0] || "").split(".")[0] }), entities: ents,
-        on: { action: "turn_on", _dataText: "" }, off: { action: "turn_off", _dataText: "" },
-        delay_on: 2, delay_off: 1, rank: "normal", wait_on: null, wait_off: null, ...this._freeSpot() };
-      d.nodes.push(n); this._sel.node = n.id; this._sel.edge = null; this._markDirty();
-    }
-    this._tab = "flow"; this._sub = null; this._render(); window.scrollTo(0, 0);
+  /** Pairing status box for equipment / remote panels. */
+  _zbPairBox(target, what) {
+    const z = this._zb?.target === target ? this._zb : null;
+    if (!z) return "";
+    const left = Math.max(0, Math.round((z.until - Date.now()) / 1000));
+    if (z.linked) return `<div class="ok-box">${what === "remote"
+      ? T("✓ {0} är parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.", `<b>${esc(z.linked.name)}</b>`)
+      : T("✓ {0} är kopplad hit. Spara när du är klar.", `<b>${esc(z.linked.name)}</b>`)}${z.checkRefs ? `<br>${T("Kontrollera villkor och moment som pekade på den gamla enheten ({0}).", esc(z.checkRefs.join(", ")))}` : ""}</div>`;
+    const odd = z.found.map((id) => this._hass.devices?.[id]).filter(Boolean)
+      .map((dv) => !this._deviceEntityCount(dv.id) ? T("{0} har anslutit – läser in…", esc(this._devName(dv))) : T("{0} hittades men har inget som kan slås på och av.", esc(this._devName(dv))));
+    return `<div class="sub-card" style="margin:6px 0">
+      ${left > 0 ? `<b data-zb-left>${this._zbLeftText(left)}</b>
+        <div class="hint" style="margin-top:4px">${what === "remote" ? T("Sätt fjärrkontrollen i parningsläge nu (se dess manual – ofta håll inne en knapp tills den blinkar).") : T("Sätt uttaget eller lampan i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).")} ${T("Har den varit parad förut? Nollställ den först.")}</div>`
+      : `<div class="hint">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.")}</div>`}
+      ${odd.map((t) => `<div class="hint" style="margin-top:4px">${t}</div>`).join("")}
+      <div class="btns" style="margin-top:6px">${left > 0 ? `<button class="small" data-act="zb-stop">${T("Sluta söka")}</button>` : `<button class="small primary" data-act="zb-again">${T("Sök igen")}</button><button class="small" data-act="zb-stop">${T("Stäng")}</button>`}</div></div>`;
   }
 
-  /* Paired Zigbee devices: list + remove (never the coordinator, e.g. the ZBT-2). */
+  /** "What switches it on and off?" – top of the equipment panel. */
+  _nodeDeviceBox(n) {
+    if (!this._hass.services?.zha?.permit) return "";
+    const own = this._zhaIn({ entities: n.entities || [] });
+    const busy = this._zb?.target === `node:${n.id}`;
+    return `<div class="lbl">${T("Vad slår på och av den?")}</div>
+      ${busy ? this._zbPairBox(`node:${n.id}`, "node") : `<div class="btns" style="margin-top:0">${own.length
+        ? `<button class="small" data-act="node-replace">${T("Byt enhet")}</button><span class="hint" style="align-self:center">${T("Nu: {0}", esc(own.map((d) => d.name).join(", ")))}</span>`
+        : `<button class="small primary" data-act="node-pair">${T("Para nytt uttag eller ny lampa (Zigbee)")}</button>`}</div>`}
+      <div class="hint" style="margin-top:4px">${T("Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag. Plejd-lampor: anslut Plejd under Inställningar – sedan finns de att välja här.")}</div>`;
+  }
+
+  async _nodeReplace(n) {
+    const own = this._zhaIn({ entities: n.entities || [] });
+    if (!own.length) { this._zbStart(`node:${n.id}`); return; }
+    const names = own.map((d) => d.name).join(", ");
+    // Only another piece of equipment or a remote *using* the device keeps it; conditions that
+    // merely watch it (e.g. "wait until Mixer is on") are moved to the new device when it is linked.
+    const d = this._draft;
+    const rest = this._zhaIn({ nodes: d.nodes.filter((x) => x !== n).map((x) => ({ entities: x.entities || [] })), remotes: d.remotes || [] });
+    const shared = own.some((dv) => rest.some((x) => x.id === dv.id));
+    const v = await this._ask(`${T("Byt {0} på {1}? Den nya enheten ersätter den gamla när den har parats.", `<b>${esc(names)}</b>`, `<b>${esc(n.name || T("utrustningen"))}</b>`)}${shared ? `<br><br>${T("Den gamla används även på annat håll i Sequencer och behålls därför.")}` : `<br><br>${T("Vad ska hända med den gamla?")}`}`,
+      { html: true, cancel: null, buttons: shared ? [["keep", T("Para ny"), "primary"], [null, T("Avbryt"), ""]]
+        : [["rm", T("Ta bort den gamla från Zigbee"), "primary"], ["keep", T("Behåll den gamla"), ""], [null, T("Avbryt"), ""]] });
+    if (!v) return;
+    if (v === "rm") { (this._zbPending ||= []).push(...own); }
+    this._zbStart(`node:${n.id}`, own.flatMap((d) => d.ents));
+  }
+
   async _zbLoadList() {
     try {
       const all = await this._hass.callWS({ type: "zha/devices" });
@@ -1822,47 +1994,47 @@ class SequencerPanel extends HTMLElement {
     this._render();
   }
 
-  /** Where Sequencer uses a device: equipment (nodes) and other places (groups, remotes). */
-  _zbUsage(dev) {
-    const d = this._draft; if (!d) return { nodes: [], other: [] };
-    const devId = dev.device_reg_id;
-    const ents = Object.values(this._hass.entities || {}).filter((e) => e.device_id === devId).map((e) => e.entity_id);
-    const hit = (obj) => { const s = JSON.stringify(obj); return ents.some((e) => s.includes(`"${e}"`)) || (devId && s.includes(`"${devId}"`)) || (dev.ieee && s.includes(dev.ieee)); };
-    const nodes = d.nodes.filter((n) => (n.entities || []).some((e) => ents.includes(e)));
-    const other = [...d.zones.filter((z) => hit({ ...z, nodes: [], custom: null })).map((z) => z.name), ...(d.remotes || []).filter(hit).map((r) => r.name || T("Fjärrkontroll"))];
+  /** Where Sequencer uses a device (list in Settings). */
+  _zbUsage(x) {
+    const d = this._draft; if (!d) return { nodes: [], other: [], ents: [] };
+    const hitDev = (obj) => this._zhaIn(obj).some((dv) => dv.ieee === x.ieee);
+    const ents = Object.values(this._hass.entities || {}).filter((e) => e.device_id === x.device_reg_id).map((e) => e.entity_id);
+    const nodes = d.nodes.filter((n) => hitDev({ entities: n.entities || [] }));
+    const other = [...d.zones.filter((z) => hitDev({ ...z, nodes: [], custom: null })).map((z) => z.name), ...(d.remotes || []).filter(hitDev).map((r) => r.name || T("Fjärrkontroll"))];
     return { nodes, other, ents };
   }
 
-  async _zbRemove(dev) {
-    try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "remove", service_data: { ieee: dev.ieee } }); }
-    catch (e) { this._toast(T("Kunde inte ta bort enheten: {0}", errText(e)), true); return false; }
-    this._zbList = (this._zbList || []).filter((x) => x.ieee !== dev.ieee);
-    this._zbRemoved = dev.user_given_name || dev.name;
-    setTimeout(() => this._zbLoadList(), 3000);
-    return true;
-  }
-
-  async _zbRemoveClick(ieee, how) {
-    const dev = (this._zbList || []).find((x) => x.ieee === ieee); if (!dev) return;
-    const name = dev.user_given_name || dev.name;
-    const u = this._zbUsage(dev);
-    if (!how && (u.nodes.length || u.other.length)) { this._zbAsk = ieee; this._render(); return; }
-    if (!how && !confirm(T("Ta bort {0} från Zigbee-nätet och Home Assistant?", name))) return;
-    this._zbAsk = null;
-    if (!(await this._zbRemove(dev))) { this._render(); return; }
-    if (how === "replace") {
+  async _zbRemoveClick(ieee) {
+    const x = (this._zbList || []).find((d) => d.ieee === ieee); if (!x) return;
+    const name = x.user_given_name || x.name;
+    const u = this._zbUsage(x);
+    const used = [...u.nodes.map((n) => n.name), ...u.other];
+    let v;
+    if (used.length) {
+      v = await this._ask(`${T("{0} används i Sequencer av: {1}.", `<b>${esc(name)}</b>`, esc(used.join(", ")))}<br><br>${u.nodes.length
+        ? T("Ska du byta till en annan enhet på {0} (t.ex. om den här gått sönder), eller bara ta bort den?", `<b>${esc(u.nodes[0].name)}</b>`) : T("Det slutar fungera där om du tar bort enheten.")}`,
+        { html: true, cancel: null, buttons: [...(u.nodes.length ? [["replace", T("Byt enhet på {0}…", u.nodes[0].name), "primary"]] : []), ["remove", T("Ta bort enheten"), "danger"], [null, T("Avbryt"), ""]] });
+    } else v = (await this._ask(T("Ta bort {0} från Zigbee-nätet och Home Assistant?", name), { ok: T("Ta bort"), danger: true })) ? "remove" : null;
+    if (!v) return;
+    if (v === "replace") {
       const n = u.nodes[0];
-      this._zbReplace = { nodeId: n.id, name: n.name, old: u.ents };
-      this._toast(T("{0} är borttagen. Sätt den nya enheten i parningsläge – sedan kopplar du den till {1}.", name, n.name));
-      this._zbStart();
+      this._tab = "flow"; this._sub = null; this._sel.node = n.id; this._sel.edge = null;
+      this._render(); window.scrollTo(0, 0);
+      this._nodeReplace(n);
       return;
     }
-    if (how === "remove" && u.nodes.length) {
-      for (const n of u.nodes) n.entities = n.entities.filter((e) => !u.ents.includes(e));
+    try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "remove", service_data: { ieee: x.ieee } }); }
+    catch (e) { this._toast(T("Kunde inte ta bort enheten: {0}", errText(e)), true); return; }
+    this._zbList = (this._zbList || []).filter((d) => d.ieee !== x.ieee);
+    setTimeout(() => { this._zbList = undefined; if (this._tab === "settings") this._render(); }, 3000);
+    if (u.nodes.length) {
+      for (const n of u.nodes) n.entities = (n.entities || []).filter((e) => !u.ents.includes(e));
       this._markDirty();
-      this._toast(T("{0} är borttagen. {1} finns kvar i Sequencer utan enhet – spara när du är klar.", name, u.nodes.map((n) => n.name).join(", ")));
-    } else this._toast(T("{0} är borttagen.", name));
+      this._toast(T("{0} finns kvar i Sequencer utan enhet – spara när du är klar.", u.nodes.map((n) => n.name).join(", ")));
+    }
     this._render();
+    await this._ask(T("<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.", esc(name)),
+      { html: true, buttons: [[true, T("OK"), "primary"]] });
   }
 
   async _zbRenameSave() {
@@ -1878,39 +2050,19 @@ class SequencerPanel extends HTMLElement {
     this._render();
   }
 
-  _zbConnect(devId) {
-    const r = this._zbReplace; const n = r && this._node(r.nodeId);
-    if (!n) { this._zbReplace = null; this._render(); return; }
-    const ents = this._deviceEntities(devId);
-    n.entities = [...(n.entities || []).filter((e) => !r.old.includes(e)), ...ents.filter((e) => !(n.entities || []).includes(e))];
-    this._zbReplace = null; this._markDirty();
-    this._toast(T("Den nya enheten är kopplad till {0}. Spara för att använda den.", n.name));
-    this._render();
-  }
-
   _zbListSection() {
-    if (!this._zbListOpen) return `<div class="btns" style="margin-top:8px"><button class="small" data-act="zb-list">${T("Visa parade Zigbee-enheter…")}</button></div>`;
     if (this._zbList === undefined) { this._zbList = null; this._zbLoadList(); }
     const rows = (this._zbList || []).map((x) => {
       const u = this._zbUsage(x);
       const used = [...u.nodes.map((n) => n.name), ...u.other];
       const name = x.user_given_name || x.name;
-      const ask = this._zbAsk === x.ieee ? `<div class="warn-box" style="margin:6px 0 0;flex-basis:100%">${T("{0} används i Sequencer av: {1}.", `<b>${esc(name)}</b>`, esc(used.join(", ")))}
-        ${u.nodes.length ? ` ${T("Vill du para en annan enhet till {0} (t.ex. om den gamla gått sönder), eller bara ta bort den?", `<b>${esc(u.nodes[0].name)}</b>`)}` : ""}
-        ${u.other.length && !u.nodes.length ? ` ${T("Det slutar fungera där om du tar bort enheten.")}` : ""}
-        <div class="btns" style="margin-top:6px">${u.nodes.length ? `<button class="small primary" data-act="zb-rm-replace">${T("Para en ny enhet till {0}", esc(u.nodes[0].name))}</button>` : ""}
-          <button class="small danger" data-act="zb-rm-remove">${T("Ta bort enheten")}</button><button class="small" data-act="zb-rm-cancel">${T("Avbryt")}</button></div></div>` : "";
       if (this._zbRename?.ieee === x.ieee) return `<div class="step" data-zbieee="${esc(x.ieee)}"><span class="t"><input data-zbname value="${esc(this._zbRename.value)}" style="width:100%" placeholder="${esc(x.name || "")}"></span>
         <button class="small primary" data-act="zb-rename-save">${T("Spara")}</button><button class="small" data-act="zb-rename-cancel">${T("Avbryt")}</button></div>`;
-      return `<div class="step" data-zbieee="${esc(x.ieee)}" data-dev="${esc(x.device_reg_id || "")}" style="flex-wrap:wrap"><span class="t"><b>${esc(name)}</b><small>${esc([x.manufacturer, x.model].filter(Boolean).join(" · "))}${x.available === false ? ` · <b>${T("offline")}</b>` : ""}${used.length ? ` · ${T("i Sequencer: {0}", esc(used.join(", ")))}` : ""}</small></span>
+      return `<div class="step" data-zbieee="${esc(x.ieee)}" data-dev="${esc(x.device_reg_id || "")}"><span class="t"><b>${esc(name)}</b><small>${esc([x.manufacturer, x.model].filter(Boolean).join(" · "))}${x.available === false ? ` · <b>${T("offline")}</b>` : ""}${used.length ? ` · ${T("i Sequencer: {0}", esc(used.join(", ")))}` : ""}</small></span>
         ${x.device_reg_id ? `<button class="small" data-act="zb-rename" title="${T("Byt namn")}">✎</button><button class="small" data-act="dev-open">${T("Öppna")}</button>` : ""}
-        <button class="icon" data-act="zb-rm" title="${T("Ta bort")}">✕</button>${ask}</div>`;
+        <button class="icon" data-act="zb-rm" title="${T("Ta bort")}">✕</button></div>`;
     }).join("");
-    return `<div class="row-between" style="margin-top:12px"><b>${T("Parade Zigbee-enheter")}</b><button class="small" data-act="zb-list">${T("Dölj")}</button></div>
-      <div class="hint">${T("Ta bort tar enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte här.")}</div>
-      ${this._zbRemoved ? `<div class="warn-box" style="margin-top:6px">${T("<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.", esc(this._zbRemoved))}
-        <div class="btns" style="margin-top:6px"><button class="small" data-act="zb-removed-ok">${T("OK")}</button></div></div>` : ""}
-      <div class="steps" style="margin-top:6px">${this._zbList === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga parade enheter.")}</span></div>`}</div>`;
+    return `<div class="steps" style="margin-top:6px">${this._zbList === null ? `<div class="step"><span class="hint">${T("Hämtar…")}</span></div>` : rows || `<div class="step"><span class="hint">${T("Inga parade enheter.")}</span></div>`}</div>`;
   }
 
   _zigbeeSection() {
@@ -1919,28 +2071,8 @@ class SequencerPanel extends HTMLElement {
         <div class="btns" style="margin-top:6px"><button class="small" data-act="zb-setup">${T("Lägg till Zigbee-integrationen…")}</button></div>
         <div class="hint" style="margin-top:4px">${T("Använder du Zigbee2MQTT parar du enheter på dess egen sida.")}</div>`;
     }
-    const z = this._zb;
-    const left = z ? Math.max(0, Math.round((z.until - Date.now()) / 1000)) : 0;
-    const rows = (z?.found || []).map((id) => {
-      const dv = this._hass.devices?.[id];
-      if (!dv) return "";
-      const ents = this._deviceEntities(id);
-      const all = Object.values(this._hass.entities || {}).filter((e) => e.device_id === id).length;
-      const remote = /seq-remote/i.test(`${dv.model || ""} ${dv.name || ""}`);
-      const status = !all ? T("Ansluten – läser in enheten…") : remote ? T("Klar · fjärrkontroll") : ents.length ? T("Klar · {0} att styra", ents.length) : T("Klar · inget som Sequencer kan slå på/av");
-      return `<div class="step" data-dev="${esc(id)}"><span class="t"><b>${esc(dv.name_by_user || dv.name || T("Okänd enhet"))}</b><small>${esc([dv.manufacturer, dv.model].filter(Boolean).join(" · "))} · ${status}</small></span>
-        <button class="small" data-act="dev-open">${T("Öppna enhetssidan")}</button>
-        ${this._zbReplace && ents.length ? `<button class="small primary" data-act="zb-connect">${T("Koppla till {0}", esc(this._zbReplace.name))}</button>`
-          : remote || ents.length ? `<button class="small primary" data-act="zb-use">${remote ? T("Använd som fjärrkontroll") : T("Använd i Sequencer")}</button>` : ""}</div>`;
-    }).join("");
-    return `<h3>Zigbee</h3>
-      <div class="hint">${T("Tryck på Sök och sätt sedan enheten i parningsläge (se dess manual – ofta håll inne en knapp tills den blinkar, eller slå av och på strömmen några gånger). Nya enheter visas här när de anslutit.")}</div>
-      <div class="btns" style="margin-top:6px">${left > 0
-        ? `<button class="small" disabled><span data-zb-left>${this._zbLeftText(left)}</span></button><button class="small" data-act="zb-stop">${T("Sluta söka")}</button>`
-        : `<button class="small primary" data-act="zb-start">${z ? T("Sök igen") : T("Sök efter Zigbee-enheter")}</button>`}
-        <span style="flex:1"></span><button class="small" data-act="zb-all">${T("Alla Zigbee-enheter…")}</button></div>
-      ${this._zbReplace ? `<div class="warn-box" style="margin-top:8px">${T("Väntar på en ny enhet till {0}.", `<b>${esc(this._zbReplace.name)}</b>`)} <button class="small" data-act="zb-replace-cancel">${T("Avbryt")}</button></div>` : ""}
-      ${rows ? `<div class="steps" style="margin-top:8px">${rows}</div>` : z && !left ? `<div class="hint" style="margin-top:6px">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.")}</div>` : ""}
+    return `<div class="row-between"><h3 style="margin:0">${T("Parade Zigbee-enheter")}</h3><button class="small" data-act="zb-all">${T("Alla Zigbee-enheter…")}</button></div>
+      <div class="hint" style="margin-top:4px">${T("Nya uttag och lampor parar du direkt på utrustningen (Utrustning & regler → välj utrustning), nya fjärrkontroller under Fjärrkontroller. Här byter du namn på och tar bort enheter – ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.")}</div>
       ${this._zbListSection()}`;
   }
 
@@ -2040,7 +2172,7 @@ class SequencerPanel extends HTMLElement {
   }
 
   _devicesCard() {
-    return `<div class="card"><h2>${T("Lägg till enheter")}</h2>${this._zigbeeSection()}${this._plejdSection()}
+    return `<div class="card"><h2>${T("Enheter")}</h2>${this._zigbeeSection()}${this._plejdSection()}
       <div class="hint" style="margin-top:16px">${T("Annat, t.ex. wifi-uttag eller nätverksprylar:")} <button class="small" data-act="dev-add-other">${T("Lägg till integration…")}</button></div></div>`;
   }
 
@@ -2077,7 +2209,7 @@ class SequencerPanel extends HTMLElement {
     if (pw.length < 8 || pw.length > 63) { this._toast(T("Lösenordet ska vara 8–63 tecken."), true); return; }
     if (!ascii.test(pw)) { this._toast(T("Lösenordet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji."), true); return; }
     const running = h.state === "started";
-    if (running && !confirm(T("Accesspunkten startas om med de nya uppgifterna. Den som är ansluten via den (kanske du själv) kopplas bort och får ansluta igen med det nya lösenordet. Fortsätta?"))) return;
+    if (running && !(await this._ask(T("Accesspunkten startas om med de nya uppgifterna. Den som är ansluten via den (kanske du själv) kopplas bort och får ansluta igen med det nya lösenordet. Fortsätta?")))) return;
     const api = (endpoint, method, data) => this._hass.callWS({ type: "supervisor/api", endpoint, method, ...(data ? { data } : {}), timeout: 60 });
     h.busy = true; this._render();
     try {
@@ -2185,6 +2317,7 @@ class SequencerPanel extends HTMLElement {
     }
     this._draft = d;
     this._dirty = false;
+    this._zbPending = [];  // chosen device removals only happen when the change is saved
     this._external = false;
     this._saveError = null;
   }
@@ -2473,7 +2606,7 @@ class SequencerPanel extends HTMLElement {
   _introTab(withDiagram = false) {
     const cfg = this._config;
     return `<div class="content"><div class="card"><h2>${T("Kom igång")}</h2><div class="hint" style="font-size:14px">
-        <p>${T("<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>.")}</p>
+        <p>${T("<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>. Har du ett nytt Zigbee-uttag eller en ny lampa? Öppna utrustningen och tryck <i>Para nytt uttag eller ny lampa</i> – den kopplas till utrustningen direkt.")}</p>
         <p>${T("<b>2. Regler</b> (under Utrustning) – finjustera ordning, prioritet (\"alltid först\"), fördröjningar och villkor som \"vänta tills slutsteget rapporterar på\".")}</p>
         <p>${T("<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.")}</p>
         <p>${T("<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.")}</p>
@@ -2548,6 +2681,7 @@ class SequencerPanel extends HTMLElement {
       <label>${T("Namn")}<input data-nf="name" value="${esc(n.name)}" placeholder="${T("T.ex. Slutsteg kök")}"></label>
       <div class="lbl">${T("Bild")}</div>
       <div class="img-grid">${Object.entries(IMAGES).map(([k, [l, svg]]) => `<button class="img-opt ${n.image === k ? "sel" : ""}" data-act="set-image" data-img="${k}" title="${T(l)}">${svg}<span>${T(l)}</span></button>`).join("")}</div>
+      ${this._nodeDeviceBox(n)}
       <div class="lbl">${T("Entiteter som styrs")}</div>
       ${this._chips(n.entities, "node")}
       ${this._learnBox("node", `${ICON_PRESS}${T("Lyssna – tryck på knappen på enheten")}`, "Lägg till")}
@@ -3144,6 +3278,8 @@ class SequencerPanel extends HTMLElement {
       <div class="row"><label class="grow">${T("Namn")}<input data-rf="name" value="${esc(r.name || "")}" placeholder="${T("T.ex. Fjärr vardagsrum")}"></label>
         <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" data-rf="enabled" ${r.enabled !== false ? "checked" : ""}> ${T("Aktiv")}</label></div>
       <div class="row"><label class="grow">${T("Styr")}<select data-rf="target">${cfg.zones.map((z) => `<option value="${esc(z.id)}" ${r.target === z.id ? "selected" : ""}>${z.standalone ? T("Sekvens: ") : ""}${esc(z.name)}</option>`).join("")}<option value="${ALL}" ${r.target === ALL ? "selected" : ""}>${T("Alla grupper")}</option></select></label></div>
+      ${this._hass.services?.zha?.permit ? (this._zb?.target === `remote:${r.id}` ? this._zbPairBox(`remote:${r.id}`, "remote")
+        : `<div class="hint" style="margin:6px 0">${T("Ny Zigbee-fjärrkontroll som inte är parad än?")} <button class="small" data-act="remote-pair">${T("Para fjärrkontroll")}</button></div>`) : ""}
       <div class="lbl">${T("Knappar")}</div>
       <div class="steps">${rows || `<div class="step"><span class="hint">${T("Inga knappar än – lägg till nedan.")}</span></div>`}</div>
       <div class="btns">${addRow}</div>
@@ -3364,12 +3500,12 @@ class SequencerPanel extends HTMLElement {
     const d = this._draft;
     switch (act) {
       case "safe-retry":
-        if (!confirm(T("Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök."))) return;
+        if (!(await this._ask(T("Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök.")))) return;
         this._hass.callWS({ type: "sequencer/safe_mode/retry" }).then(() => { this._toast(T("Sequencer startas om…")); setTimeout(() => location.reload(), 4000); })
           .catch((e) => this._toast(errText(e), true));
         return;
       case "safe-keep":
-        if (!confirm(T("Fortsätta utan dina gamla inställningar? De finns kvar under Säkerhetskopior och kan återställas senare."))) return;
+        if (!(await this._ask(T("Fortsätta utan dina gamla inställningar? De finns kvar under Säkerhetskopior och kan återställas senare.")))) return;
         this._hass.callWS({ type: "sequencer/safe_mode/keep" }).then(() => { this._safe = null; this._toast(T("Sequencer startas om…")); setTimeout(() => location.reload(), 4000); })
           .catch((e) => this._toast(errText(e), true));
         return;
@@ -3382,8 +3518,8 @@ class SequencerPanel extends HTMLElement {
       }
       case "backup-restore": {
         const id = btn.closest("[data-bid]").dataset.bid;
-        if (this._dirty && !confirm(T("Du har osparade ändringar som försvinner. Fortsätta?"))) return;
-        if (!confirm(T("Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia."))) return;
+        if (this._dirty && !(await this._ask(T("Du har osparade ändringar som försvinner. Fortsätta?")))) return;
+        if (!(await this._ask(T("Återställa den här säkerhetskopian? Dina nuvarande inställningar sparas först som en ny säkerhetskopia.")))) return;
         this._hass.callWS({ type: "sequencer/backups/restore", backup_id: id }).then((res) => {
           this._config = res.config; this._live = res.state; this._resetDraft(); this._dirty = false;
           this._toast(T("Säkerhetskopian är återställd.")); this._backups = undefined; this._render();
@@ -3439,23 +3575,19 @@ class SequencerPanel extends HTMLElement {
         return;
       case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
       case "ha-backup": this._haBackupNow(); return;
-      case "zb-start": this._zbStart(); return;
+      case "led-all": this._ledAll = !btn.parentElement.open; return;  // <details> toggles itself; remember it across re-renders
       case "zb-stop": this._zbStop(); return;
-      case "zb-list": this._zbListOpen = !this._zbListOpen; if (this._zbListOpen) this._zbList = undefined; this._zbAsk = null; this._render(); return;
+      case "zb-again": { const z = this._zb; if (z) this._zbStart(z.target, z.replace); return; }
+      case "node-pair": this._zbStart(`node:${this._sel.node}`); return;
+      case "node-replace": { const n = this._node(this._sel.node); if (n) this._nodeReplace(n); return; }
+      case "remote-pair": this._zbStart(`remote:${this._sel.remote}`); return;
       case "zb-rm": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee); return;
-      case "zb-rm-replace": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee, "replace"); return;
-      case "zb-rm-remove": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee, "remove"); return;
-      case "zb-rm-cancel": this._zbAsk = null; this._render(); return;
-      case "zb-removed-ok": this._zbRemoved = null; this._render(); return;
-      case "zb-rename": { const ieee = btn.closest("[data-zbieee]").dataset.zbieee; const x = (this._zbList || []).find((d) => d.ieee === ieee); if (!x) return; this._zbRename = { ieee, value: x.user_given_name || x.name || "" }; this._zbAsk = null; this._render(); this._main.querySelector("[data-zbname]")?.focus(); return; }
+      case "zb-rename": { const ieee = btn.closest("[data-zbieee]").dataset.zbieee; const x = (this._zbList || []).find((d) => d.ieee === ieee); if (!x) return; this._zbRename = { ieee, value: x.user_given_name || x.name || "" }; this._render(); this._main.querySelector("[data-zbname]")?.focus(); return; }
       case "zb-rename-save": this._zbRenameSave(); return;
       case "zb-rename-cancel": this._zbRename = null; this._render(); return;
-      case "zb-connect": this._zbConnect(btn.closest("[data-dev]").dataset.dev); return;
-      case "zb-replace-cancel": this._zbReplace = null; this._render(); return;
       case "zb-setup": this._nav("/_my_redirect/config_flow_start?domain=zha"); return;
       case "zb-all": this._nav("/config/devices/dashboard?domain=zha"); return;
       case "dev-open": this._nav(`/config/devices/device/${btn.closest("[data-dev]").dataset.dev}`); return;
-      case "zb-use": this._zbUse(btn.closest("[data-dev]").dataset.dev); return;
       case "dev-add-other": this._nav("/config/integrations/dashboard"); return;
       case "plejd-hacs": this._nav("/hacs/dashboard"); return;
       case "plejd-reload": this._plejd = undefined; this._render(); return;
@@ -3500,7 +3632,7 @@ class SequencerPanel extends HTMLElement {
       case "tab": {
         const next = btn.dataset.tab;
         if (next === "settings" && this._tab === "settings") { this._tab = this._prevTab || "control"; this._hl = null; this._render(); return; }
-        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; this._hs = undefined; this._plejd = undefined; this._cf = null; this._zbListOpen = false; this._zbList = undefined; this._zbAsk = null; this._zbRename = null; this._zbRemoved = null; }
+        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; this._hs = undefined; this._plejd = undefined; this._cf = null; this._zbList = undefined; this._zbRename = null; }
         this._tab = next; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0);
         if (next === "control") this._loadConflicts();
         return;
@@ -3521,7 +3653,7 @@ class SequencerPanel extends HTMLElement {
       case "close-node": this._sel.node = null; this._stopLearn(); this._render(); return;
       case "del-node": {
         const id = this._sel.node; const n = this._node(id);
-        if (!confirm(T("Ta bort \"{0}\"?", n?.name || T("utrustningen")))) return;
+        if (!n || !(await this._askDeleteWithDevices(n, n.name || T("utrustningen")))) return;
         d.nodes = d.nodes.filter((x) => x.id !== id);
         d.edges = d.edges.filter((e) => e.from !== id && e.to !== id);
         d.zones.forEach((z) => {
@@ -3551,7 +3683,7 @@ class SequencerPanel extends HTMLElement {
       }
       case "test-node": {
         const n = this._node(this._sel.node);
-        if (btn.dataset.on !== "1" && n.off?.action === "rpc_shutdown" && !confirm(T("Stänga av datorn {0} nu?", n.off.host || ""))) return;
+        if (btn.dataset.on !== "1" && n.off?.action === "rpc_shutdown" && !(await this._ask(T("Stänga av datorn {0} nu?", n.off.host || ""), { ok: T("Stäng av"), danger: true }))) return;
         try { await this._hass.callWS({ type: "sequencer/node/test", node: this._cleanNode(n), on: btn.dataset.on === "1" }); }
         catch (e) { this._toast(T("Test misslyckades: {0}", errText(e)), true); }
         return;
@@ -3573,7 +3705,7 @@ class SequencerPanel extends HTMLElement {
       }
       case "del-zone": {
         const z = d.zones.find((x) => x.id === this._sel.zone);
-        if (!confirm(T("Ta bort gruppen \"{0}\"?", z.name))) return;
+        if (!(await this._ask(T("Ta bort gruppen \"{0}\"?", z.name), { ok: T("Ta bort"), danger: true }))) return;
         d.zones = d.zones.filter((x) => x.id !== z.id);
         d.remotes.forEach((r) => { if (r.target === z.id) r.target = ALL; });
         this._sel.zone = null; this._markDirty(); this._render(); return;
@@ -3608,8 +3740,11 @@ class SequencerPanel extends HTMLElement {
         r.buttons = r.buttons.filter((b) => b.id !== id); if (this._sel.btn === id) this._sel.btn = null;
         this._markDirty(); this._render(); return;
       }
-      case "del-remote":
+      case "del-remote": {
+        const r = d.remotes.find((x) => x.id === this._sel.remote);
+        if (!r || !(await this._askDeleteWithDevices(r, r.name || T("fjärrkontrollen")))) return;
         d.remotes = d.remotes.filter((x) => x.id !== this._sel.remote); this._sel.remote = null; this._stopLearn(); this._markDirty(); this._render(); return;
+      }
       case "rkind": this._rkind = btn.dataset.kind; if (this._rkind !== "learn") this._stopLearn(); this._render(); return;
       case "learn-toggle":
         if (this._learn?.target === btn.dataset.target) this._stopLearn(); else this._startLearn(btn.dataset.target);
@@ -3641,11 +3776,11 @@ class SequencerPanel extends HTMLElement {
         d.zones.push(z); this._sel.seq = z.id; this._markDirty(); this._render(); return;
       }
       case "del-seq": {
-        const z = this._curZone(); if (!confirm(T("Ta bort sekvensen \"{0}\"?", z.name))) return;
+        const z = this._curZone(); if (!(await this._ask(T("Ta bort sekvensen \"{0}\"?", z.name), { ok: T("Ta bort"), danger: true }))) return;
         d.zones = d.zones.filter((x) => x.id !== z.id); d.remotes.forEach((r) => { if (r.target === z.id) r.target = ALL; });
         this._sel.seq = null; this._markDirty(); this._render(); return;
       }
-      case "seq-reset": { const z = this._curZone(); if (!confirm(T("Återställa till den automatiska sekvensen? Dina ändringar försvinner."))) return; z.custom = null; this._markDirty(); this._render(); return; }
+      case "seq-reset": { const z = this._curZone(); if (!(await this._ask(T("Återställa till den automatiska sekvensen? Dina ändringar försvinner.")))) return; z.custom = null; this._markDirty(); this._render(); return; }
       case "seq-ignore": { const z = this._curZone(); const a = autoStart(d, z.id); z.custom.base_start = a; z.custom.base_stop = [...a].reverse(); this._markDirty(); this._render(); return; }
       case "seq-addmissing": {
         const z = this._curZone(); const a = autoStart(d, z.id);
@@ -4043,10 +4178,12 @@ class SequencerPanel extends HTMLElement {
     this._saving = true;
     try {
       const res = await this._hass.callWS({ type: "sequencer/config/save", config: cfg });
+      const pending = this._zbPending; this._zbPending = [];
       this._config = res.config; this._live = res.state;
       this._resetDraft();
       this._render();
       this._toast("Sparat ✓");
+      if (pending?.length) this._zbRemovePending(pending);
     } catch (e) {
       this._saveError = T("Kunde inte spara: {0}", errText(e)); this._renderSaveBar();
     } finally { this._saving = false; }
