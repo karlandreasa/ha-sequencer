@@ -1,0 +1,73 @@
+# A GitHub release (v0.x.y) every time the version number on main changes – HA Marketplace (HACS) then shows
+# the version and offers it as an update. Stops without a release if the three version numbers differ.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version
+        id: v
+        run: |
+          const=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' custom_components/sequencer/const.py)
+          manifest=$(python3 -c 'import json; print(json.load(open("custom_components/sequencer/manifest.json"))["version"])')
+          panel=$(sed -n 's/^const VERSION = "\(.*\)";/\1/p' custom_components/sequencer/frontend/sequencer-panel.js)
+          echo "const.py=$const manifest.json=$manifest sequencer-panel.js=$panel"
+          if [ -z "$const" ] || [ "$const" != "$manifest" ] || [ "$const" != "$panel" ]; then
+            echo "::error::The version numbers differ: const.py=$const manifest.json=$manifest sequencer-panel.js=$panel"
+            exit 1
+          fi
+          echo "version=$const" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$const" >/dev/null; then
+            echo "new=0" >> "$GITHUB_OUTPUT"
+            echo "v$const is already released."
+          else
+            echo "new=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checks
+        if: steps.v.outputs.new == '1'
+        run: |
+          for f in custom_components/sequencer/*.py; do python3 -m py_compile "$f"; done
+          node --check custom_components/sequencer/frontend/sequencer-panel.js
+          python3 tools/i18n/check_backend.py
+          python3 tools/i18n/build.py
+          git diff --exit-code custom_components/sequencer/frontend/sequencer-panel.js || { echo "::error::The English texts in the panel are out of date – run tools/i18n/build.py"; exit 1; }
+
+      - name: Release notes
+        if: steps.v.outputs.new == '1'
+        run: |
+          prev=$(git tag --list 'v0.*' --sort=-v:refname | head -n 1)
+          {
+            echo "## Sequencer ${{ steps.v.outputs.version }}"
+            echo
+            if [ -n "$prev" ]; then range="$prev..HEAD"; else range="HEAD~20..HEAD"; fi
+            git log --no-merges --format='- %s' "$range" | sed -E 's/^- [0-9]+\.[0-9]+\.[0-9]+: /- /' | head -n 40
+            echo
+            echo "SERVAND.se"
+          } > notes.md
+          cat notes.md
+
+      - name: Create the release
+        if: steps.v.outputs.new == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.v.outputs.version }}" --target "$GITHUB_SHA" \
+            --title "Sequencer ${{ steps.v.outputs.version }}" --notes-file notes.md --latest
