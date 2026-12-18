@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.10";
+const VERSION = "0.19.11";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -163,6 +163,8 @@ const EN = /*EN_DICT*/{
  "Behåll": "Keep",
  "Behåll den gamla": "Keep the old one",
  "Behåll min version": "Keep my version",
+ "Behåll, använd inte i Sequencer": "Keep, don't use in Sequencer",
+ "Behålls i Home Assistant – används inte av Sequencer.": "Kept in Home Assistant – not used by Sequencer.",
  "Behöver du hjälp? Kontakta {0} på {1} och bifoga felrapporten och inställningsfilen (ladda ned dem med knapparna ovan).": "Need help? Contact {0} at {1} and attach the debug report and the settings file (download them with the buttons above).",
  "Bekräftelse (s)": "Confirmation (s)",
  "Bevaka status": "Watch status",
@@ -193,9 +195,12 @@ const EN = /*EN_DICT*/{
  "Den använder Zigbee-enheten <b>{0}</b>. Ska den tas bort från Zigbee-nätet också, eller behållas så att du kan använda den till något annat?": "It uses the Zigbee device <b>{0}</b>. Should it be removed from the Zigbee network too, or kept so you can use it for something else?",
  "Den automatiska ordningen har ändrats.": "The automatic order has changed.",
  "Den gamla används även på annat håll i Sequencer och behålls därför.": "The old one is also used elsewhere in Sequencer and is therefore kept.",
+ "Den har inget som Sequencer kan slå på och av.": "It has nothing Sequencer can switch on and off.",
  "Den nya enheten är kopplad till {0}. Spara för att använda den.": "The new device is connected to {0}. Save to use it.",
  "Den regeln finns redan.": "That rule already exists.",
  "Det går inte – då skulle reglerna motsäga varandra (en loop).": "Not possible – the rules would then contradict each other (a loop).",
+ "Det här ser ut att vara en fjärrkontroll, inte ett uttag eller en lampa.": "This looks like a remote, not a plug or a light.",
+ "Det här ser ut att vara ett uttag eller en lampa, inte en fjärrkontroll.": "This looks like a plug or a light, not a remote.",
  "Det skulle skapa en loop – något kan inte startas före sig självt.": "That would create a loop – something cannot start before itself.",
  "Det skulle skapa en loop.": "That would create a loop.",
  "Det slutar fungera där om du tar bort enheten.": "It stops working there if you remove the device.",
@@ -279,6 +284,7 @@ const EN = /*EN_DICT*/{
  "Hjälp": "Help",
  "Home Assistant har hittat ditt Plejd-nät.": "Home Assistant has found your Plejd network.",
  "Home Assistant hittar ingen Bluetooth-adapter som kan ansluta. Kontrollera Bluetooth under Enheter och tjänster (en Bluetooth-proxy fungerar också).": "Home Assistant finds no Bluetooth adapter that can connect. Check Bluetooth under Devices & services (a Bluetooth proxy works too).",
+ "Home Assistant läser in enheten – vänta några sekunder …": "Home Assistant is reading the device – wait a few seconds …",
  "Hämtar…": "Loading…",
  "Händelse": "Event",
  "Händelsedata som ska matcha (JSON)": "Event data to match (JSON)",
@@ -316,6 +322,8 @@ const EN = /*EN_DICT*/{
  "Inställningar": "Settings",
  "Inställningarna är inlästa.": "The settings have been loaded.",
  "Inställningen avbröts: {0}": "Setup was cancelled: {0}",
+ "Ja, använd den här": "Yes, use this one",
+ "Ja, koppla till {0}": "Yes, connect to {0}",
  "Kan inte spara:": "Cannot save:",
  "Kan inte tolka \"{0}\" – skriv t.ex. 1=255, 2-4=50%": "Cannot parse \"{0}\" – write e.g. 1=255, 2-4=50%",
  "Kanal utanför 1–512 i \"{0}\"": "Channel outside 1–512 in \"{0}\"",
@@ -340,6 +348,7 @@ const EN = /*EN_DICT*/{
  "Kopierat": "Copied",
  "Koppla knappar på fjärrkontroller (Zigbee, Z-Wave, Hue, Shelly, IKEA …) direkt till grupperna. Enklast är <b>Lyssna</b>: tryck på knappen så hittar panelen den åt dig.": "Link remote buttons (Zigbee, Z-Wave, Hue, Shelly, IKEA …) directly to the groups. The easiest way is <b>Listen</b>: press the button and the panel finds it for you.",
  "Koppla till {0}": "Connect to {0}",
+ "Kopplad till {0}. Spara när du är klar.": "Connected to {0}. Save when you are done.",
  "Kopplingar": "Connections",
  "Kopplingen finns redan.": "The connection already exists.",
  "Kors": "Cross",
@@ -426,6 +435,9 @@ const EN = /*EN_DICT*/{
  "Normal – följer pilarna": "Normal – follows the arrows",
  "Nu: {0}": "Now: {0}",
  "Ny Zigbee-fjärrkontroll som inte är parad än?": "New Zigbee remote that is not paired yet?",
+ "Ny fjärrkontroll": "New remote",
+ "Ny utrustning": "New equipment",
+ "Nya uttag och lampor kan du också para direkt på utrustningen, och fjärrkontroller på fjärrkontrollens sida. ✎ byter namn, ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.": "New plugs and lights can also be paired right on the equipment, and remotes on the remote's page. ✎ renames, ✕ removes the device from the Zigbee network and Home Assistant in one step. The Zigbee adapter (e.g. ZBT-2) is not shown.",
  "Nya uttag och lampor parar du direkt på utrustningen (Utrustning & regler → välj utrustning), nya fjärrkontroller under Fjärrkontroller. Här byter du namn på och tar bort enheter – ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.": "New plugs and lights are paired directly on the equipment (Equipment & rules → choose equipment), new remotes under Remotes. Here you rename and remove devices – ✕ removes the device from the Zigbee network and Home Assistant in one step. The Zigbee adapter (e.g. ZBT-2) is not shown.",
  "När knappen trycks": "When the button is pressed",
  "När läget blir (tomt = varje ändring)": "When the state becomes (empty = every change)",
@@ -446,9 +458,12 @@ const EN = /*EN_DICT*/{
  "Orsak": "Reason",
  "PAR-lampa": "PAR can",
  "Para en ny enhet till {0}": "Pair a new device to {0}",
+ "Para en till": "Pair another",
  "Para fjärrkontroll": "Pair remote",
  "Para ny": "Pair new",
+ "Para ny Zigbee-enhet": "Pair new Zigbee device",
  "Para nytt uttag eller ny lampa (Zigbee)": "Pair new plug or light (Zigbee)",
+ "Parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.": "Paired. Now add buttons below: click a button here and then press the remote.",
  "Parade Zigbee-enheter": "Paired Zigbee devices",
  "Paus": "Pause",
  "Placering": "Position",
@@ -498,6 +513,7 @@ const EN = /*EN_DICT*/{
  "Sequencers logg, även debug": "Sequencer's log, including debug",
  "Sidan är version {0} men Home Assistant kör fortfarande {1}.": "The page is version {0} but Home Assistant still runs {1}.",
  "Sidomenyn är återställd.": "The sidebar has been restored.",
+ "Ska den slå på och av {0}?": "Should it switch {0} on and off?",
  "Ska du byta till en annan enhet på {0} (t.ex. om den här gått sönder), eller bara ta bort den?": "Do you want to switch {0} to another device (e.g. if this one broke), or just remove it?",
  "Skapa en grupp först.": "Create a group first.",
  "Skapa en säkerhetskopia av hela Home Assistant nu? Det kan ta några minuter; HA fungerar som vanligt under tiden.": "Create a backup of the whole of Home Assistant now? It can take a few minutes; HA works as usual meanwhile.",
@@ -569,6 +585,7 @@ const EN = /*EN_DICT*/{
  "Säkerhetskopian är återställd.": "The backup has been restored.",
  "Säkerhetskopior av inställningar": "Backups of the settings",
  "Säkert läge – Sequencer har startat utan dina inställningar": "Safe mode – Sequencer has started without your settings",
+ "Sätt enheten i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).": "Put the device in pairing mode now (see its manual – often hold the button until it blinks, or switch the power off and on a few times).",
  "Sätt fjärrkontrollen i parningsläge nu (se dess manual – ofta håll inne en knapp tills den blinkar).": "Put the remote in pairing mode now (see its manual – often hold a button until it blinks).",
  "Sätt uttaget eller lampan i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).": "Put the plug or light in pairing mode now (see its manual – often hold the button until it blinks, or switch the power off and on a few times).",
  "Så förbereder du Windows-datorn": "How to prepare the Windows PC",
@@ -590,6 +607,7 @@ const EN = /*EN_DICT*/{
  "Ta bort den gamla från Zigbee": "Remove the old one from Zigbee",
  "Ta bort enheten": "Remove the device",
  "Ta bort fjärrkontrollen": "Remove the remote",
+ "Ta bort från Zigbee": "Remove from Zigbee",
  "Ta bort grupp": "Remove group",
  "Ta bort gruppen \"{0}\"?": "Remove the group \"{0}\"?",
  "Ta bort knapp": "Remove button",
@@ -625,6 +643,7 @@ const EN = /*EN_DICT*/{
  "Utrustning som en annan grupp eller sekvens fortfarande använder hoppas över – om du inte kryssar i ”stäng alltid av”.": "Equipment still used by another group or sequence is skipped – unless you tick ”always turn off”.",
  "Utrustning som gruppen behöver": "Equipment the group needs",
  "Utrustning som redan är igång (t.ex. för en annan grupp) hoppas över vid start.": "Equipment that is already on (e.g. for another group) is skipped at start.",
+ "Vad ska den användas till?": "What should it be used for?",
  "Vad ska hända med den gamla?": "What should happen to the old one?",
  "Vad slår på och av den?": "What switches it on and off?",
  "Varje grupp får en sekvens automatiskt utifrån reglerna. Du kan justera den för hand – då markeras den med en gul prick. Du kan också skapa egna sekvenser helt utan grupper.": "Every group gets a sequence automatically from the rules. You can adjust it by hand – it is then marked with a yellow dot. You can also create your own sequences without any groups.",
@@ -687,6 +706,7 @@ const EN = /*EN_DICT*/{
  "delad LED: lyser så länge någon av grupperna är igång, fel prioriteras": "shared LED: lit as long as any of the groups is on, errors take priority",
  "delad LED: lyser så länge någon av grupperna är igång, fel visas först. Styrs LED:en också av en automation kan de krocka – välj hellre en annan LED.": "shared LED: lit as long as any of the groups is on, errors shown first. If the LED is also controlled by an automation they may conflict – better choose another LED.",
  "delas med {0}": "shared with {0}",
+ "den här fjärrkontrollen": "this remote",
  "dubbeltryck": "double press",
  "eller": "or",
  "endast i schemat": "diagram only",
@@ -798,6 +818,7 @@ const EN = /*EN_DICT*/{
  "Ändra": "Edit",
  "Ändringar börjar gälla när du sparar.": "Changes take effect when you save.",
  "Är accesspunkten igång startas den om när du sparar – anslutna enheter kopplas bort en stund.": "If the access point is running, it restarts when you save – connected devices are disconnected for a moment.",
+ "Är det fjärrkontrollen för {0}?": "Is it the remote for {0}?",
  "Ångra": "Undo",
  "Återställ": "Restore",
  "Återställ / visa alla…": "Restore / show all…",
@@ -820,6 +841,7 @@ const EN = /*EN_DICT*/{
  "⏻ Slå på entitet": "⏻ Turn on entity",
  "① först": "① first",
  "⚙ Tjänst": "⚙ Service",
+ "✓ Parad: {0}": "✓ Paired: {0}",
  "✓ {0} är kopplad hit. Spara när du är klar.": "✓ {0} is connected here. Save when you are done.",
  "✓ {0} är parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.": "✓ {0} is paired. Now add buttons below: click a button here and then press the remote.",
  "⭘ Stäng av entitet": "⭘ Turn off entity",
@@ -1951,10 +1973,13 @@ class SequencerPanel extends HTMLElement {
     }
   }
 
-  /* Pairing – always for a target: a piece of equipment ("node:<id>") or a remote ("remote:<id>"). */
+  /* Pairing – one shared piece for the equipment, the remote and Settings → Devices.
+   * target: "node:<id>" | "remote:<id>" | "settings". The network stays open until the time is up or the user
+   * stops; every device that joins gets a clear "paired" box asking what it is for (nothing is linked by
+   * itself) and an ✕ that takes it out of the Zigbee network again. */
   async _zbStart(target, replace = []) {
     const secs = 180;
-    this._zb = { until: Date.now() + secs * 1000, before: new Set(this._zhaDevices().map((d) => d.id)), found: [], target, replace, linked: null };
+    this._zb = { until: Date.now() + secs * 1000, before: new Set(this._zhaDevices().map((d) => d.id)), found: [], target, replace, done: {} };
     try {
       await this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: secs } });
     } catch (e) { this._zb = null; this._toast(T("Kunde inte öppna Zigbee-nätet: {0}", errText(e)), true); this._render(); return; }
@@ -1967,70 +1992,120 @@ class SequencerPanel extends HTMLElement {
     const z = this._zb;
     if (!z || !this.isConnected) { clearInterval(this._zbTimer); return; }
     const fresh = this._zhaDevices().filter((d) => !z.before.has(d.id) && !z.found.includes(d.id)).map((d) => d.id);
-    z.found.push(...fresh);
-    if (fresh.length) this._zbList = undefined;
-    if (!z.linked) for (const id of z.found) if (this._zbLink(id)) break;
-    const sig = z.found.map((id) => `${id}:${this._deviceEntityCount(id)}`).join("|") + `|${z.linked?.id || ""}`;
+    if (fresh.length) { z.found.push(...fresh); this._zbList = undefined; }
+    const sig = z.found.map((id) => `${id}:${this._deviceEntityCount(id)}:${this._deviceEntities(id).length}`).join("|");
     const left = Math.max(0, Math.round((z.until - Date.now()) / 1000));
     if (sig !== z.sig || (left === 0) !== z.ended) { z.sig = sig; z.ended = left === 0; this._render(); }
     else { const el = this._main?.querySelector("[data-zb-left]"); if (el) el.textContent = this._zbLeftText(left); }
     const allRead = z.found.every((id) => this._deviceEntityCount(id) || !this._hass.devices?.[id]);
-    if ((left === 0 || z.linked) && (allRead || Date.now() - z.until > 5 * 60000)) clearInterval(this._zbTimer);
-  }
-
-  /** A newly joined device is ready: connect it to the equipment / name the remote. */
-  _zbLink(devId) {
-    const z = this._zb; const dv = this._hass.devices?.[devId];
-    if (!dv || !this._deviceEntityCount(devId)) return false;
-    const [kind, id] = (z.target || "").split(":");
-    if (kind === "node") {
-      const n = this._node(id); const ents = this._deviceEntities(devId).filter((e) => !this._entityTaken(e, "node", n));
-      if (!n || !ents.length) return false;
-      const olds = (n.entities || []).filter((e) => z.replace.includes(e));
-      n.entities = [...(n.entities || []).filter((e) => !z.replace.includes(e)), ...ents.filter((e) => !(n.entities || []).includes(e))];
-      // One old switch → one new: move every other reference too (wait conditions, moments, LEDs …).
-      if (olds.length === 1 && ents.length === 1) {
-        const d = this._draft; const re = new RegExp(`"${olds[0].replace(/\./g, "\\.")}"`, "g");
-        for (const k of ["nodes", "zones", "remotes"]) d[k] = JSON.parse(JSON.stringify(d[k]).replace(re, JSON.stringify(ents[0])));
-      } else if (olds.length) z.checkRefs = olds;
-      if (!n.name) n.name = this._devName(dv);
-      if (!n.image || n.image === "generic") n.image = guessImage({ entity_id: `${dv.model || ""} ${(ents[0] || "").split(".")[1] || ""}`, name: n.name, domain: ents[0].split(".")[0] });
-    } else if (kind === "remote") {
-      const r = (this._draft.remotes || []).find((x) => x.id === id);
-      if (r && !r.name) r.name = this._devName(dv);
-    } else return false;
-    z.linked = { id: devId, name: this._devName(dv) };
-    this._markDirty();
-    this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: 0 } }).catch(() => {});
-    z.until = Math.min(z.until, Date.now());
-    return true;
+    if (left === 0 && (allRead || Date.now() - z.until > 5 * 60000)) clearInterval(this._zbTimer);
   }
 
   _zbLeftText(left) { return T("Söker… {0}", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`); }
 
   async _zbStop() {
     clearInterval(this._zbTimer);
-    try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: 0 } }); } catch (e) { /* closes by itself anyway */ }
+    if (this._zb && this._zb.until > Date.now()) {
+      try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "permit", service_data: { duration: 0 } }); } catch (e) { /* closes by itself anyway */ }
+    }
     this._zb = null;
     this._render();
   }
 
-  /** Pairing status box for equipment / remote panels. */
-  _zbPairBox(target, what) {
+  /** A remote rather than something to switch? (Sequencer's own remote has LED switches, so ask by model first.) */
+  _zbIsRemote(dv) {
+    if (/seq-remote/i.test(`${dv.model || ""} ${dv.name || ""}`)) return true;
+    return !this._deviceEntities(dv.id).length && /remote|switch|button|dimmer|fjärr|knapp|e17\d\d|e2\d\d\d|rodret|styrbar|tradfri on.off/i.test(`${dv.model || ""} ${dv.name || ""}`);
+  }
+
+  /** What to do with a newly joined device (button data-do). */
+  async _zbDo(devId, what) {
+    const z = this._zb; const dv = this._hass.devices?.[devId]; const d = this._draft;
+    if (!z || !dv) return;
+    const name = this._devName(dv);
+    const ents = this._deviceEntities(devId).filter((e) => !this._entityTaken(e, "node", null));
+    if (what === "link") {  // connect to the equipment the pairing was started from
+      const n = this._node(z.target.split(":")[1]); if (!n || !ents.length) return;
+      const olds = (n.entities || []).filter((e) => z.replace.includes(e));
+      n.entities = [...(n.entities || []).filter((e) => !z.replace.includes(e)), ...ents.filter((e) => !(n.entities || []).includes(e))];
+      if (!n.name) n.name = name;
+      if (!n.image || n.image === "generic") n.image = guessImage({ entity_id: `${dv.model || ""} ${(ents[0] || "").split(".")[1] || ""}`, name: n.name, domain: ents[0].split(".")[0] });
+      // One old switch → one new: move every other reference too (wait conditions, moments, LEDs …).
+      if (olds.length === 1 && ents.length === 1) {
+        const re = new RegExp(`"${olds[0].replace(/\./g, "\\.")}"`, "g");
+        for (const k of ["nodes", "zones", "remotes"]) d[k] = JSON.parse(JSON.stringify(d[k]).replace(re, JSON.stringify(ents[0])));
+      } else if (olds.length) z.checkRefs = olds;
+      z.done[devId] = T("Kopplad till {0}. Spara när du är klar.", n.name || T("utrustningen"));
+      this._markDirty(); this._render(); return;
+    }
+    if (what === "node-new") {  // new equipment with the device's switches/lights
+      const n = { id: uid(), name, image: guessImage({ entity_id: `${dv.model || ""} ${(ents[0] || "").split(".")[1] || ""}`, name, domain: (ents[0] || "").split(".")[0] }), entities: ents,
+        on: { action: "turn_on", _dataText: "" }, off: { action: "turn_off", _dataText: "" }, delay_on: 2, delay_off: 1, rank: "normal", wait_on: null, wait_off: null, ...this._freeSpot() };
+      d.nodes.push(n); this._markDirty(); this._zb = null;
+      this._tab = "flow"; this._sub = null; this._sel.node = n.id; this._sel.edge = null; this._render(); window.scrollTo(0, 0); return;
+    }
+    if (what === "remote-use") {  // the remote whose page the pairing was started from
+      const r = (d.remotes || []).find((x) => x.id === z.target.split(":")[1]); if (!r) return;
+      if (!r.name) r.name = name;
+      z.done[devId] = T("Parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.");
+      this._markDirty(); this._render(); return;
+    }
+    if (what === "remote-new") {
+      const r = { id: uid(), name, enabled: true, target: d.zones[0]?.id || ALL, buttons: [] };
+      d.remotes.push(r); this._markDirty(); this._zb = null;
+      this._tab = "remotes"; this._sel.remote = r.id; this._sel.btn = null; this._rkind = null; this._devTriggers = null; this._render(); window.scrollTo(0, 0); return;
+    }
+    if (what === "remove") {
+      if (!(await this._ask(T("Ta bort {0} från Zigbee-nätet och Home Assistant?", name), { ok: T("Ta bort"), danger: true }))) return;
+      try { await this._hass.callWS({ type: "call_service", domain: "zha", service: "remove", service_data: { ieee: this._zhaIeee(dv) } }); }
+      catch (e) { this._toast(T("Kunde inte ta bort enheten: {0}", errText(e)), true); return; }
+      z.found = z.found.filter((x) => x !== devId); this._zbList = undefined; this._render();
+      await this._ask(T("<b>{0}</b> är borttagen. Ska den paras igen, här eller i ett annat system? <b>Nollställ den först</b> (fabriksåterställning) – annars tror den att den fortfarande hör till det gamla nätet och vill inte ansluta. Hur det görs står i dess manual, ofta: håll inne knappen 5–10 sekunder tills den blinkar, eller slå av och på strömmen 5–6 gånger.", esc(name)),
+        { html: true, buttons: [[true, T("OK"), "primary"]] });
+    }
+  }
+
+  /** One newly joined device: a clear "paired" box with the questions that fit where pairing was started. */
+  _zbFoundHtml(devId) {
+    const z = this._zb; const dv = this._hass.devices?.[devId];
+    if (!dv) return "";
+    const name = this._devName(dv);
+    const head = `<div class="row-between" style="flex-wrap:nowrap;align-items:flex-start"><div><b>${T("✓ Parad: {0}", esc(name))}</b><div class="hint">${esc([dv.manufacturer, dv.model].filter(Boolean).join(" · "))}</div></div>
+      <button class="icon" data-act="zb-do" data-do="remove" data-dev="${esc(devId)}" title="${T("Ta bort från Zigbee")}">✕</button></div>`;
+    if (z.done[devId]) return `<div class="ok-box" style="font-size:14px">${head}<div style="margin-top:4px">${esc(z.done[devId])}</div>${z.checkRefs && z.target.startsWith("node:") ? `<div class="hint">${T("Kontrollera villkor och moment som pekade på den gamla enheten ({0}).", esc(z.checkRefs.join(", ")))}</div>` : ""}</div>`;
+    if (!this._deviceEntityCount(devId)) return `<div class="ok-box" style="font-size:14px">${head}<div style="margin-top:4px">${T("Home Assistant läser in enheten – vänta några sekunder …")}</div></div>`;
+    const [kind, id] = z.target.split(":");
+    const ents = this._deviceEntities(devId);
+    const remote = this._zbIsRemote(dv);
+    const node = kind === "node" ? this._node(id) : null;
+    const btn = (what, label, cls = "") => `<button class="small ${cls}" data-act="zb-do" data-do="${what}" data-dev="${esc(devId)}">${label}</button>`;
+    const opts = [];
+    let q;
+    if (kind === "node" && ents.length && !remote) { q = T("Ska den slå på och av {0}?", `<b>${esc(node?.name || T("utrustningen"))}</b>`); opts.push(btn("link", T("Ja, koppla till {0}", esc(node?.name || T("utrustningen"))), "primary")); }
+    else if (kind === "remote") { q = remote || !ents.length ? T("Är det fjärrkontrollen för {0}?", `<b>${esc((this._draft.remotes || []).find((x) => x.id === id)?.name || T("den här fjärrkontrollen"))}</b>`) : T("Det här ser ut att vara ett uttag eller en lampa, inte en fjärrkontroll."); if (remote || !ents.length) opts.push(btn("remote-use", T("Ja, använd den här"), "primary")); }
+    else q = T("Vad ska den användas till?");
+    if (kind === "node" && remote) q = T("Det här ser ut att vara en fjärrkontroll, inte ett uttag eller en lampa.");
+    if (kind === "node" && !ents.length && !remote) q = T("Den har inget som Sequencer kan slå på och av.");
+    if (ents.length && !remote && kind !== "node") opts.push(btn("node-new", T("Ny utrustning"), kind === "settings" ? "primary" : ""));
+    if ((remote || !ents.length) && kind !== "remote") opts.push(btn("remote-new", T("Ny fjärrkontroll"), kind === "settings" && remote ? "primary" : ""));
+    return `<div class="ok-box" style="font-size:14px">${head}<div style="margin-top:6px">${q}</div>${opts.length ? `<div class="btns" style="margin-top:6px">${opts.join("")}</div>` : ""}</div>`;
+  }
+
+  /** The pair button – or, while pairing from here, the status and the new device(s). */
+  _zbPairUI(target, label) {
+    if (!this._hass.services?.zha?.permit) return "";
     const z = this._zb?.target === target ? this._zb : null;
-    if (!z) return "";
+    if (!z) return `<div class="btns" style="margin-top:0"><button class="small primary" data-act="zb-pair" data-target="${esc(target)}">${label}</button></div>`;
     const left = Math.max(0, Math.round((z.until - Date.now()) / 1000));
-    if (z.linked) return `<div class="ok-box">${what === "remote"
-      ? T("✓ {0} är parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.", `<b>${esc(z.linked.name)}</b>`)
-      : T("✓ {0} är kopplad hit. Spara när du är klar.", `<b>${esc(z.linked.name)}</b>`)}${z.checkRefs ? `<br>${T("Kontrollera villkor och moment som pekade på den gamla enheten ({0}).", esc(z.checkRefs.join(", ")))}` : ""}</div>`;
-    const odd = z.found.map((id) => this._hass.devices?.[id]).filter(Boolean)
-      .map((dv) => !this._deviceEntityCount(dv.id) ? T("{0} har anslutit – läser in…", esc(this._devName(dv))) : T("{0} hittades men har inget som kan slås på och av.", esc(this._devName(dv))));
-    return `<div class="sub-card" style="margin:6px 0">
-      ${left > 0 ? `<b data-zb-left>${this._zbLeftText(left)}</b>
-        <div class="hint" style="margin-top:4px">${what === "remote" ? T("Sätt fjärrkontrollen i parningsläge nu (se dess manual – ofta håll inne en knapp tills den blinkar).") : T("Sätt uttaget eller lampan i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).")} ${T("Har den varit parad förut? Nollställ den först.")}</div>`
-      : `<div class="hint">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.")}</div>`}
-      ${odd.map((t) => `<div class="hint" style="margin-top:4px">${t}</div>`).join("")}
-      <div class="btns" style="margin-top:6px">${left > 0 ? `<button class="small" data-act="zb-stop">${T("Sluta söka")}</button>` : `<button class="small primary" data-act="zb-again">${T("Sök igen")}</button><button class="small" data-act="zb-stop">${T("Stäng")}</button>`}</div></div>`;
+    const found = z.found.map((id) => this._zbFoundHtml(id)).join("");
+    const searching = left > 0 ? `<div class="sub-card" style="margin:6px 0"><b data-zb-left>${this._zbLeftText(left)}</b>
+        <div class="hint" style="margin-top:4px">${target.startsWith("remote") ? T("Sätt fjärrkontrollen i parningsläge nu (se dess manual – ofta håll inne en knapp tills den blinkar).")
+          : T("Sätt enheten i parningsläge nu (se dess manual – ofta håll inne knappen tills den blinkar, eller slå av och på strömmen några gånger).")} ${T("Har den varit parad förut? Nollställ den först.")}</div>
+        <div class="btns" style="margin-top:6px"><button class="small" data-act="zb-stop">${T("Sluta söka")}</button></div></div>`
+      : !z.found.length ? `<div class="sub-card" style="margin:6px 0"><div class="hint">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.")}</div>
+        <div class="btns" style="margin-top:6px"><button class="small primary" data-act="zb-again">${T("Sök igen")}</button><button class="small" data-act="zb-stop">${T("Stäng")}</button></div></div>`
+      : `<div class="btns" style="margin:6px 0"><button class="small" data-act="zb-again">${T("Para en till")}</button><button class="small" data-act="zb-stop">${T("Klar")}</button></div>`;
+    return found + searching;
   }
 
   /** "What switches it on and off?" – top of the equipment panel. */
@@ -2038,9 +2113,8 @@ class SequencerPanel extends HTMLElement {
     const zha = !!this._hass.services?.zha?.permit;
     const own = zha ? this._zhaIn({ entities: n.entities || [] }) : [];
     const busy = this._zb?.target === `node:${n.id}`;
-    const zigbee = !zha ? "" : busy ? this._zbPairBox(`node:${n.id}`, "node") : `<div class="btns" style="margin-top:0">${own.length
-        ? `<button class="small" data-act="node-replace">${T("Byt enhet")}</button><span class="hint" style="align-self:center">${T("Nu: {0}", esc(own.map((d) => d.name).join(", ")))}</span>`
-        : `<button class="small primary" data-act="node-pair">${T("Para nytt uttag eller ny lampa (Zigbee)")}</button>`}</div>`;
+    const zigbee = !zha ? "" : busy || !own.length ? this._zbPairUI(`node:${n.id}`, T("Para nytt uttag eller ny lampa (Zigbee)"))
+      : `<div class="btns" style="margin-top:0"><button class="small" data-act="node-replace">${T("Byt enhet")}</button><span class="hint" style="align-self:center">${T("Nu: {0}", esc(own.map((d) => d.name).join(", ")))}</span></div>`;
     return `<div class="lbl">${T("Vad slår på och av den?")}</div>${zigbee}${this._plejdNodeLine()}
       <div class="hint" style="margin-top:4px">${T("Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag.")}</div>`;
   }
@@ -2160,7 +2234,8 @@ class SequencerPanel extends HTMLElement {
         <div class="hint" style="margin-top:4px">${T("Använder du Zigbee2MQTT parar du enheter på dess egen sida.")}</div>`;
     }
     return `<div class="row-between"><h3 style="margin:0">${T("Parade Zigbee-enheter")}</h3><button class="small" data-act="zb-all">${T("Alla Zigbee-enheter…")}</button></div>
-      <div class="hint" style="margin-top:4px">${T("Nya uttag och lampor parar du direkt på utrustningen (Utrustning & regler → välj utrustning), nya fjärrkontroller under Fjärrkontroller. Här byter du namn på och tar bort enheter – ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.")}</div>
+      <div class="hint" style="margin:4px 0 8px">${T("Nya uttag och lampor kan du också para direkt på utrustningen, och fjärrkontroller på fjärrkontrollens sida. ✎ byter namn, ✕ tar bort enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte.")}</div>
+      ${this._zbPairUI("settings", T("Para ny Zigbee-enhet"))}
       ${this._zbListSection()}`;
   }
 
@@ -3371,8 +3446,7 @@ class SequencerPanel extends HTMLElement {
       <div class="row"><label class="grow">${T("Namn")}<input data-rf="name" value="${esc(r.name || "")}" placeholder="${T("T.ex. Fjärr läktaren")}"></label>
         <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" data-rf="enabled" ${r.enabled !== false ? "checked" : ""}> ${T("Aktiv")}</label></div>
       <div class="row"><label class="grow">${T("Styr")}<select data-rf="target">${cfg.zones.map((z) => `<option value="${esc(z.id)}" ${r.target === z.id ? "selected" : ""}>${z.standalone ? T("Sekvens: ") : ""}${esc(z.name)}</option>`).join("")}<option value="${ALL}" ${r.target === ALL ? "selected" : ""}>${T("Alla grupper")}</option></select></label></div>
-      ${this._hass.services?.zha?.permit ? (this._zb?.target === `remote:${r.id}` ? this._zbPairBox(`remote:${r.id}`, "remote")
-        : `<div class="hint" style="margin:6px 0">${T("Ny Zigbee-fjärrkontroll som inte är parad än?")} <button class="small" data-act="remote-pair">${T("Para fjärrkontroll")}</button></div>`) : ""}
+      ${this._hass.services?.zha?.permit ? `<div class="lbl">${T("Ny Zigbee-fjärrkontroll som inte är parad än?")}</div>${this._zbPairUI(`remote:${r.id}`, T("Para fjärrkontroll"))}` : ""}
       <div class="lbl">${T("Knappar")}</div>
       <div class="steps">${rows || `<div class="step"><span class="hint">${T("Inga knappar än – lägg till nedan.")}</span></div>`}</div>
       <div class="btns">${addRow}</div>
@@ -3678,9 +3752,9 @@ class SequencerPanel extends HTMLElement {
       case "led-all": this._ledAll = !btn.parentElement.open; return;  // <details> toggles itself; remember it across re-renders
       case "zb-stop": this._zbStop(); return;
       case "zb-again": { const z = this._zb; if (z) this._zbStart(z.target, z.replace); return; }
-      case "node-pair": this._zbStart(`node:${this._sel.node}`); return;
+      case "zb-pair": this._zbStart(btn.dataset.target); return;
+      case "zb-do": this._zbDo(btn.dataset.dev, btn.dataset.do); return;
       case "node-replace": { const n = this._node(this._sel.node); if (n) this._nodeReplace(n); return; }
-      case "remote-pair": this._zbStart(`remote:${this._sel.remote}`); return;
       case "zb-rm": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee); return;
       case "zb-rename": { const ieee = btn.closest("[data-zbieee]").dataset.zbieee; const x = (this._zbList || []).find((d) => d.ieee === ieee); if (!x) return; this._zbRename = { ieee, value: x.user_given_name || x.name || "" }; this._render(); this._main.querySelector("[data-zbname]")?.focus(); return; }
       case "zb-rename-save": this._zbRenameSave(); return;
