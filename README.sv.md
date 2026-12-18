@@ -156,6 +156,18 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 
 **Säkerhetskopior:** under **Inställningar** → *Säkerhetskopior av inställningar*. En kopia sparas automatiskt varje gång du sparar en ändring, före en återställning och när säkert läge startar (15 sparas, komprimerade). Du kan också göra en kopia själv med valfritt namn – de sparas tills du tar bort dem. Varje kopia kan byta namn, återställas, laddas ned eller tas bort. Du kan också ladda ned nuvarande inställningar som fil och läsa in inställningar från fil – bra inför större ändringar eller vid flytt till en annan HA.
 
+## Lägg till enheter (Zigbee och Plejd)
+
+Under **Inställningar** → *Lägg till enheter*:
+
+- **Zigbee (ZHA):** *Sök efter Zigbee-enheter* öppnar Zigbee-nätet i 3 minuter (`zha.permit`). Sätt enheten i parningsläge – nya enheter visas direkt med *Öppna enhetssidan* och *Använd i Sequencer* (blir ny utrustning med enhetens switchar/lampor; en seq-remote öppnar fliken Fjärrkontroller). *Visa parade Zigbee-enheter* listar alla parade enheter (inte Zigbee-adaptern, t.ex. ZBT-2) och visar var de används i Sequencer. ✕ tar bort en enhet ur både Zigbee-nätet och HA i ett steg (`zha.remove`). Används enheten av utrustning i Sequencer får du välja: **para en ny enhet till samma utrustning** (t.ex. om ett uttag gått sönder – den nya kopplas till utrustningen med *Koppla till …*) eller **bara ta bort den** (utrustningen finns kvar utan enhet). Spara efteråt. Med Zigbee2MQTT parar du på dess egen sida.
+- **Plejd:** kräver integrationen *Plejd BLE* (hass-plejd) från HACS och Bluetooth i HA (adapter eller Bluetooth-proxy). Efter installation och omstart görs resten här: logga in med Plejd-appens konto och välj anläggning.
+- **Annat:** knapp till HA:s *Lägg till integration*.
+
+## Wifi-accesspunkt
+
+Under **Inställningar** → *Wifi-accesspunkt* ändrar du nätverksnamn och lösenord (8–63 tecken) för accesspunkt-appen (t.ex. *Hass.io Access Point*). Är den igång startas den om, och anslutna enheter – kanske du själv – kopplas bort och får ansluta med det nya lösenordet. Kräver Home Assistant OS.
+
 ## Rekommenderade automationer
 
 Under **Inställningar** → *Rekommenderade automationer* visar Sequencer om de tre automationerna som hör till Sequencer-lådan finns och är aktuella – *Wifi vid snabbtryck*, *Led fel* och *Sequencer vakthund* – med *Öppna*, *Kopiera YAML* och *Visa*. Sequencer varnar aldrig för dem.

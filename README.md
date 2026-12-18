@@ -147,6 +147,18 @@ Sequences from version 1 are converted to equipment and groups automatically.
 
 **Backups:** under **Settings** → *Backups of the settings*. A copy is saved automatically every time you save a change, before a restore and when safe mode starts (15 kept, compressed). You can also make a copy yourself with a name of your choice – those are kept until you remove them. Each copy can be renamed, restored, downloaded or removed. You can also download the current settings as a file and load settings from a file – handy before larger changes or when moving to another HA.
 
+## Add devices (Zigbee and Plejd)
+
+Under **Settings** → *Add devices*:
+
+- **Zigbee (ZHA):** *Search for Zigbee devices* opens the Zigbee network for 3 minutes (`zha.permit`). Put the device in pairing mode – new devices show up right away with *Open device page* and *Use in Sequencer* (becomes new equipment with the device's switches/lights; a seq-remote opens the Remotes tab). *Show paired Zigbee devices* lists all paired devices (not the Zigbee adapter, e.g. ZBT-2) and where Sequencer uses them. ✕ removes a device from both the Zigbee network and HA in one step (`zha.remove`). If equipment in Sequencer uses it, you choose: **pair a new device to the same equipment** (e.g. if a plug broke – connect the new one with *Connect to …*) or **just remove it** (the equipment stays, without a device). Save afterwards. With Zigbee2MQTT, pair on its own page.
+- **Plejd:** needs the *Plejd BLE* integration (hass-plejd) from HACS and Bluetooth in HA (adapter or Bluetooth proxy). After installing and restarting, do the rest here: log in with the Plejd app account and choose the site.
+- **Other:** button to HA's *Add integration*.
+
+## Wifi access point
+
+Under **Settings** → *Wifi access point* you change the network name and password (8–63 characters) of the access point app (e.g. *Hass.io Access Point*). If it is running it restarts, and connected devices – maybe you – are disconnected and reconnect with the new password. Requires Home Assistant OS.
+
 ## Recommended automations
 
 Under **Settings** → *Recommended automations* Sequencer shows whether the three automations belonging to the Sequencer box exist and are up to date – *Wifi on short press*, *Error LED* (Led fel) and *Sequencer watchdog* – with *Open*, *Copy YAML* and *Show*. Sequencer never warns about them.
