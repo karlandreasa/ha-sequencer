@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.7";
+const VERSION = "0.19.8";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -580,7 +580,7 @@ const EN = /*EN_DICT*/{
  "T.ex. Fjärr vardagsrum – PÅ": "E.g. Living room remote – ON",
  "T.ex. Före ombyggnad av koret": "E.g. Before rebuilding the choir",
  "T.ex. Gudstjänst": "E.g. Sunday service",
- "T.ex. Slutsteg kök": "E.g. Kitchen amplifier",
+ "T.ex. Slutsteg kyrksal": "E.g. Church hall amplifier",
  "T.ex. Vardagsrum": "E.g. Living room",
  "TV / skärm": "TV / display",
  "Ta bort": "Remove",
@@ -2767,7 +2767,7 @@ class SequencerPanel extends HTMLElement {
           <textarea data-nf="${k}._dataText" placeholder='{"source": "TV"}'>${esc(s._dataText || "")}</textarea></details>` : ""}`;
     };
     return `<div class="side-head"><b>${T("Utrustning")}</b><button class="icon" data-act="close-node" title="${T("Stäng")}">✕</button></div>
-      <label>${T("Namn")}<input data-nf="name" value="${esc(n.name)}" placeholder="${T("T.ex. Slutsteg kök")}"></label>
+      <label>${T("Namn")}<input data-nf="name" value="${esc(n.name)}" placeholder="${T("T.ex. Slutsteg kyrksal")}"></label>
       <div class="lbl">${T("Bild")}</div>
       <div class="img-grid">${Object.entries(IMAGES).map(([k, [l, svg]]) => `<button class="img-opt ${n.image === k ? "sel" : ""}" data-act="set-image" data-img="${k}" title="${T(l)}">${svg}<span>${T(l)}</span></button>`).join("")}</div>
       ${this._nodeDeviceBox(n)}
