@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.5";
+const VERSION = "0.19.6";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -1210,7 +1210,9 @@ input[type=checkbox], input[type=radio] { width:auto; }
 /* layout */
 .flow-layout { display:flex; gap:16px; align-items:flex-start; }
 .flow-layout > .grow { min-width:0; }
-.side { width:360px; flex:none; max-height:calc(100vh - 140px); overflow:auto; position:sticky; top:12px; }
+/* The editor beside the diagram grows with its content – only the page scrolls (no box inside a scrolling page). */
+.side { width:380px; flex:none; align-self:flex-start; }
+@media (min-width: 1500px) { .side { width:440px; } }
 .side-left { width:280px; flex:none; }
 @media (max-width: 900px) { .flow-layout { flex-direction:column; align-items:stretch; } .side, .side-left { width:auto; position:static; max-height:none; } }
 .side-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:16px; }
