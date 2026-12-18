@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.14";
+const VERSION = "0.19.15";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -3884,7 +3884,7 @@ class SequencerPanel extends HTMLElement {
         const z = d.zones.find((x) => x.id === this._sel.zone);
         if (!(await this._ask(T("Ta bort gruppen \"{0}\"?", z.name), { ok: T("Ta bort"), danger: true }))) return;
         d.zones = d.zones.filter((x) => x.id !== z.id);
-        d.remotes.forEach((r) => { if (r.target === z.id) r.target = ALL; });
+        d.remotes.forEach((r) => { if (r.target === z.id) r.target = null; });
         this._sel.zone = null; this._markDirty(); this._render(); return;
       }
       case "zone-color": this._curZone().color = btn.dataset.color; this._markDirty(); this._render(); return;
@@ -3954,7 +3954,7 @@ class SequencerPanel extends HTMLElement {
       }
       case "del-seq": {
         const z = this._curZone(); if (!(await this._ask(T("Ta bort sekvensen \"{0}\"?", z.name), { ok: T("Ta bort"), danger: true }))) return;
-        d.zones = d.zones.filter((x) => x.id !== z.id); d.remotes.forEach((r) => { if (r.target === z.id) r.target = ALL; });
+        d.zones = d.zones.filter((x) => x.id !== z.id); d.remotes.forEach((r) => { if (r.target === z.id) r.target = null; });
         this._sel.seq = null; this._markDirty(); this._render(); return;
       }
       case "seq-reset": { const z = this._curZone(); if (!(await this._ask(T("Återställa till den automatiska sekvensen? Dina ändringar försvinner.")))) return; z.custom = null; this._markDirty(); this._render(); return; }
