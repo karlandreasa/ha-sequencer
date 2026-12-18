@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.2";
+const VERSION = "0.19.3";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -239,6 +239,7 @@ const EN = /*EN_DICT*/{
  "Fel": "Error",
  "Fel e-post eller lösenord.": "Wrong email or password.",
  "Felrapporter": "Debug reports",
+ "Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag.": "Already in Home Assistant? Choose it under Entities or press Listen. Computer or DMX? Choose under Turn on.",
  "Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag. Plejd-lampor: anslut Plejd under Inställningar – sedan finns de att välja här.": "Already in Home Assistant? Choose it under Entities or press Listen. Computer or DMX? Choose under Turn on. Plejd lights: connect Plejd under Settings – then they can be chosen here.",
  "Fjärrar": "Remotes",
  "Fjärrkontroll": "Remote",
@@ -453,6 +454,8 @@ const EN = /*EN_DICT*/{
  "Plejd styrs via Bluetooth och behöver integrationen Plejd BLE (hass-plejd). Installera den från HACS och starta om Home Assistant – sedan gör du resten här.": "Plejd is controlled over Bluetooth and needs the Plejd BLE integration (hass-plejd). Install it from HACS and restart Home Assistant – then do the rest here.",
  "Plejd är anslutet: {0}. Lamporna dyker upp som enheter om en liten stund.": "Plejd is connected: {0}. The lights appear as devices shortly.",
  "Plejd är redan inställt.": "Plejd is already set up.",
+ "Plejd-lampa? Installera integrationen Plejd BLE (hass-plejd) från HACS och starta om Home Assistant – sedan ansluter du den här.": "Plejd light? Install the Plejd BLE integration (hass-plejd) from HACS and restart Home Assistant – then connect it here.",
+ "Plejd-lampor väljer du under Entiteter nedan.": "Plejd lights are chosen under Entities below.",
  "Port": "Port",
  "Prioritet": "Priority",
  "Prioritet, fördröjningar och villkor": "Priority, delays and conditions",
@@ -1972,14 +1975,25 @@ class SequencerPanel extends HTMLElement {
 
   /** "What switches it on and off?" – top of the equipment panel. */
   _nodeDeviceBox(n) {
-    if (!this._hass.services?.zha?.permit) return "";
-    const own = this._zhaIn({ entities: n.entities || [] });
+    const zha = !!this._hass.services?.zha?.permit;
+    const own = zha ? this._zhaIn({ entities: n.entities || [] }) : [];
     const busy = this._zb?.target === `node:${n.id}`;
-    return `<div class="lbl">${T("Vad slår på och av den?")}</div>
-      ${busy ? this._zbPairBox(`node:${n.id}`, "node") : `<div class="btns" style="margin-top:0">${own.length
+    const zigbee = !zha ? "" : busy ? this._zbPairBox(`node:${n.id}`, "node") : `<div class="btns" style="margin-top:0">${own.length
         ? `<button class="small" data-act="node-replace">${T("Byt enhet")}</button><span class="hint" style="align-self:center">${T("Nu: {0}", esc(own.map((d) => d.name).join(", ")))}</span>`
-        : `<button class="small primary" data-act="node-pair">${T("Para nytt uttag eller ny lampa (Zigbee)")}</button>`}</div>`}
-      <div class="hint" style="margin-top:4px">${T("Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag. Plejd-lampor: anslut Plejd under Inställningar – sedan finns de att välja här.")}</div>`;
+        : `<button class="small primary" data-act="node-pair">${T("Para nytt uttag eller ny lampa (Zigbee)")}</button>`}</div>`;
+    return `<div class="lbl">${T("Vad slår på och av den?")}</div>${zigbee}${this._plejdNodeLine()}
+      <div class="hint" style="margin-top:4px">${T("Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag.")}</div>`;
+  }
+
+  /** Plejd on the equipment: connect right here the first time (same setup as under Settings). */
+  _plejdNodeLine() {
+    if (this._plejd === undefined) { this._plejd = null; this._plejdLoad(); }
+    const P = this._plejd;
+    if (!P) return "";
+    if (!P.installed) return `<div class="hint" style="margin-top:6px">${T("Plejd-lampa? Installera integrationen Plejd BLE (hass-plejd) från HACS och starta om Home Assistant – sedan ansluter du den här.")}</div>`;
+    if (P.entries.length) return `<div class="hint" style="margin-top:6px">${T("Plejd-lampor väljer du under Entiteter nedan.")}</div>`;
+    return `<div style="margin-top:6px">${!P.bt ? `<div class="warn-box">${T("Ingen Bluetooth hittades i Home Assistant. Plejd behöver en Bluetooth-adapter (eller en Bluetooth-proxy) nära lamporna.")}</div>` : ""}
+      ${this._cf ? this._cfForm() : `<div class="btns" style="margin-top:0"><button class="small" data-act="cf-start">${T("Anslut Plejd")}</button>${P.flow ? `<span class="hint" style="align-self:center">${T("Home Assistant har hittat ditt Plejd-nät.")}</span>` : ""}</div>`}</div>`;
   }
 
   async _nodeReplace(n) {
@@ -2157,9 +2171,9 @@ class SequencerPanel extends HTMLElement {
     const fields = cf.schema.map((f) => {
       const v = cf.values[f.name] ?? "";
       const l = label[f.name] || pretty(f.name);
-      if (f.options) return `<label>${esc(l)}<select data-cf="${esc(f.name)}">${this._cfOptions(f).map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+      if (f.options) return `<label>${esc(l)}<select data-pf="${esc(f.name)}">${this._cfOptions(f).map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
       const type = f.name === "password" ? "password" : f.name === "username" ? "email" : "text";
-      return `<label>${esc(l)}<input data-cf="${esc(f.name)}" type="${type}" value="${esc(v)}" autocomplete="${f.name === "password" ? "current-password" : "username"}"></label>`;
+      return `<label>${esc(l)}<input data-pf="${esc(f.name)}" type="${type}" value="${esc(v)}" autocomplete="${f.name === "password" ? "current-password" : "username"}"></label>`;
     }).join("");
     const err = Object.values(cf.errors || {}).map((e) => errs[e] || e).join(" ");
     const intro = cf.step === "picksite" ? T("Välj vilken Plejd-anläggning Home Assistant ska styra.") : cf.step === "user" ? T("Logga in med samma konto som i Plejd-appen. Inloggningen används bara för att hämta anläggningens nycklar – lamporna styrs sedan direkt via Bluetooth.") : "";
@@ -3949,7 +3963,7 @@ class SequencerPanel extends HTMLElement {
     const t = ev.target; const d = this._draft;
     if (t.dataset?.hs && this._hs) { this._hs[t.dataset.hs] = t.value; return; }
     if (t.hasAttribute?.("data-zbname") && this._zbRename) { this._zbRename.value = t.value; return; }
-    if (t.dataset?.cf && this._cf) { this._cf.values ||= {}; this._cf.values[t.dataset.cf] = t.value; return; }
+    if (t.dataset?.pf && this._cf) { this._cf.values ||= {}; this._cf.values[t.dataset.pf] = t.value; return; }
     if (!d) return;
     if (t.hasAttribute?.("data-iconsearch")) { this._iconQuery = t.value; this._render(); return; }
     if (t.dataset.nf) {
@@ -4013,7 +4027,7 @@ class SequencerPanel extends HTMLElement {
   _onChange(ev) {
     const t = ev.target; const d = this._draft;
     if (t.id === "settings-file") { if (t.files?.[0]) this._importFile(t.files[0]); return; }
-    if (t.dataset?.cf && this._cf) { this._cf.values ||= {}; this._cf.values[t.dataset.cf] = t.value; return; }
+    if (t.dataset?.pf && this._cf) { this._cf.values ||= {}; this._cf.values[t.dataset.pf] = t.value; return; }
     if (t.dataset?.hs) return;
     if (!d) return;
     if (t.classList.contains("entity-input")) { if (this._hass.states[t.value.trim()]) this._addEntity(t); return; }
