@@ -157,7 +157,7 @@ Under **Settings** → *Add devices*:
 
 ## Wifi access point
 
-Under **Settings** → *Wifi access point* you change the network name and password (8–63 characters) of the access point app (e.g. *Hass.io Access Point*). If it is running it restarts, and connected devices – maybe you – are disconnected and reconnect with the new password. Requires Home Assistant OS.
+Under **Settings** → *Wifi access point* you change the network name and password (8–63 characters) of the access point app (e.g. *Hass.io Access Point*). Use only a–z, A–Z, digits and common symbols (no å, ä, ö or emoji): the app writes the values straight into hostapd without checking them, and an invalid name or password makes the access point silently fail to start – Sequencer blocks such values before saving. Turn on and off: short press on the small white button above the lights; while the access point is on, the bottom red light blinks two blinks at a time. If it is running it restarts, and connected devices – maybe you – are disconnected and reconnect with the new password. Requires Home Assistant OS.
 
 ## Recommended automations
 

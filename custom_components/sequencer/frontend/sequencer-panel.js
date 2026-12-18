@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.18.0";
+const VERSION = "0.18.1";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -107,6 +107,7 @@ const EN = /*EN_DICT*/{
  "<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "<b>There is an update for Sequencer</b> ({0}). It may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
  "<b>Gruppen eller reglerna har ändrats</b> sedan du anpassade sekvensen.": "<b>The group or the rules have changed</b> since you customised the sequence.",
  "<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.": "<b>Have the backup as a file?</b> Open the page and tap the three dots <b>⋮</b> at the top right → <i>Upload backup</i>.",
+ "<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen ovanför lamporna. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.": "<b>Turn on and off:</b> a short press on the small white button above the lights. While the access point is on, the bottom red light blinks – two blinks at a time.",
  "<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.": "<b>What does this mean?</b> If Sequencer works now, something in your settings is probably causing the problem. Had Sequencer not been able to start even now, the fault would be in Sequencer itself.",
  "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
  "<b>stängs alltid av</b>": "<b>always turned off</b>",
@@ -386,7 +387,9 @@ const EN = /*EN_DICT*/{
  "Läsa in inställningarna från filen? Dina nuvarande inställningar sparas först som en säkerhetskopia.": "Load the settings from the file? Your current settings are saved as a backup first.",
  "Långsamt 10 s": "Slow 10 s",
  "Lösenord": "Password",
+ "Lösenordet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji.": "The password may only contain a–z, A–Z, digits, spaces and common symbols – no å, ä, ö or emoji.",
  "Lösenordet ska vara 8–63 tecken.": "The password must be 8–63 characters.",
+ "Lösenordet: 8–63 tecken. Använd bara a–z, A–Z, siffror och vanliga tecken (inte å, ä, ö) i både namn och lösenord – annars startar accesspunkten inte.": "Password: 8–63 characters. Use only a–z, A–Z, digits and common symbols (no å, ä, ö) in both name and password – otherwise the access point does not start.",
  "MAC-adress": "MAC address",
  "Mikrofon": "Microphone",
  "Minst 8 tecken.": "At least 8 characters.",
@@ -408,7 +411,9 @@ const EN = /*EN_DICT*/{
  "Nästa: {0}": "Next: {0}",
  "Nätverk": "Network",
  "Nätverksnamn": "Network name",
+ "Nätverksnamnet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji.": "The network name may only contain a–z, A–Z, digits, spaces and common symbols – no å, ä, ö or emoji.",
  "Nätverksnamnet ska vara 1–32 tecken.": "The network name must be 1–32 characters.",
+ "Nätverksnamnet ska vara 2–32 tecken.": "The network name must be 2–32 characters.",
  "Något (X eller Y)": "Any (X or Y)",
  "Obs: osparade ändringar kommer inte med – spara först om de ska ingå.": "Note: unsaved changes are not included – save first if they should be.",
  "Offline: {0}": "Offline: {0}",
@@ -623,6 +628,7 @@ const EN = /*EN_DICT*/{
  "Wifi vid snabbtryck": "Wifi on short press",
  "Wifi-accesspunkt": "Wifi access point",
  "Wifi-nätet som Home Assistant sänder ut, t.ex. efter ett kort tryck på strömknappen. App: {0} · {1}": "The wifi network Home Assistant broadcasts, e.g. after a short press on the power button. App: {0} · {1}",
+ "Wifi-nätet som Home Assistant sänder ut. App: {0} · {1}": "The wifi network Home Assistant broadcasts. App: {0} · {1}",
  "YAML kopierad – klistra in i en ny automation (⋮ → Redigera i YAML).": "YAML copied – paste it into a new automation (⋮ → Edit in YAML).",
  "Zigbee (ZHA) är inte inställt. Koppla in en Zigbee-adapter (t.ex. Home Assistant Connect ZBT-2) och lägg till integrationen Zigbee Home Automation.": "Zigbee (ZHA) is not set up. Plug in a Zigbee adapter (e.g. Home Assistant Connect ZBT-2) and add the Zigbee Home Automation integration.",
  "Zooma in": "Zoom in",
@@ -2038,9 +2044,14 @@ class SequencerPanel extends HTMLElement {
 
   async _hsSave() {
     const h = this._hs;
-    const ssid = String(h.ssid || "").trim(); const pw = String(h.pw || "");
-    if (!ssid || ssid.length > 32) { this._toast(T("Nätverksnamnet ska vara 1–32 tecken."), true); return; }
+    // The app writes both values straight into hostapd.conf without checking them: a bad value
+    // means the access point silently fails to start. hostapd wants plain ASCII, ≤32 bytes / 8–63.
+    const ssid = String(h.ssid ?? "").trim(); const pw = String(h.pw ?? "");
+    const ascii = /^[\x20-\x7e]*$/;
+    if (ssid.length < 2 || ssid.length > 32) { this._toast(T("Nätverksnamnet ska vara 2–32 tecken."), true); return; }
+    if (!ascii.test(ssid)) { this._toast(T("Nätverksnamnet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji."), true); return; }
     if (pw.length < 8 || pw.length > 63) { this._toast(T("Lösenordet ska vara 8–63 tecken."), true); return; }
+    if (!ascii.test(pw)) { this._toast(T("Lösenordet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji."), true); return; }
     const running = h.state === "started";
     if (running && !confirm(T("Accesspunkten startas om med de nya uppgifterna. Den som är ansluten via den (kanske du själv) kopplas bort och får ansluta igen med det nya lösenordet. Fortsätta?"))) return;
     const api = (endpoint, method, data) => this._hass.callWS({ type: "supervisor/api", endpoint, method, ...(data ? { data } : {}), timeout: 60 });
@@ -2065,13 +2076,14 @@ class SequencerPanel extends HTMLElement {
     else if (h.error === "noos") body = `<div class="hint">${T("Kräver Home Assistant OS (appar/tillägg).")}</div>`;
     else if (h.error) body = `<div class="hint">${T("Kunde inte läsa accesspunktens inställningar: {0}", esc(h.error))}</div>`;
     else if (h.none) body = `<div class="hint">${T("Ingen wifi-accesspunkt-app hittades i Home Assistant.")}</div>`;
-    else body = `<div class="hint">${T("Wifi-nätet som Home Assistant sänder ut, t.ex. efter ett kort tryck på strömknappen. App: {0} · {1}", esc(h.name), h.state === "started" ? T("igång") : T("inte igång"))}</div>
+    else body = `<div class="hint">${T("Wifi-nätet som Home Assistant sänder ut. App: {0} · {1}", esc(h.name), h.state === "started" ? T("igång") : T("inte igång"))}</div>
+      <div class="sub-card" style="margin-top:6px;font-size:13px">${T("<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen ovanför lamporna. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.")}</div>
       <div class="form" style="margin-top:6px">
         <label>${T("Nätverksnamn")}<input data-hs="ssid" value="${esc(h.ssid)}" maxlength="32" autocomplete="off"></label>
         <label>${T("Lösenord")}<span class="row" style="gap:6px"><input class="grow" data-hs="pw" type="${this._hsShowPw ? "text" : "password"}" value="${esc(h.pw)}" maxlength="63" autocomplete="new-password">
           <button class="small" data-act="hs-show">${this._hsShowPw ? T("Dölj") : T("Visa")}</button></span></label>
       </div>
-      <div class="hint" style="margin-top:4px">${T("Minst 8 tecken.")}${h.state === "started" ? ` ${T("Är accesspunkten igång startas den om när du sparar – anslutna enheter kopplas bort en stund.")}` : ""}</div>
+      <div class="hint" style="margin-top:4px">${T("Lösenordet: 8–63 tecken. Använd bara a–z, A–Z, siffror och vanliga tecken (inte å, ä, ö) i både namn och lösenord – annars startar accesspunkten inte.")}${h.state === "started" ? ` ${T("Är accesspunkten igång startas den om när du sparar – anslutna enheter kopplas bort en stund.")}` : ""}</div>
       <div class="btns" style="margin-top:6px"><button class="primary" data-act="hs-save" ${h.busy ? "disabled" : ""}>${h.busy ? T("Sparar…") : T("Spara")}</button></div>`;
     return `<div class="card"><h2>${T("Wifi-accesspunkt")}</h2>${body}</div>`;
   }

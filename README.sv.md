@@ -166,7 +166,7 @@ Under **Inställningar** → *Lägg till enheter*:
 
 ## Wifi-accesspunkt
 
-Under **Inställningar** → *Wifi-accesspunkt* ändrar du nätverksnamn och lösenord (8–63 tecken) för accesspunkt-appen (t.ex. *Hass.io Access Point*). Är den igång startas den om, och anslutna enheter – kanske du själv – kopplas bort och får ansluta med det nya lösenordet. Kräver Home Assistant OS.
+Under **Inställningar** → *Wifi-accesspunkt* ändrar du nätverksnamn och lösenord (8–63 tecken) för accesspunkt-appen (t.ex. *Hass.io Access Point*). Använd bara a–z, A–Z, siffror och vanliga tecken (inte å, ä, ö eller emoji): appen skriver värdena rakt in i hostapd utan kontroll, och ett ogiltigt namn eller lösenord gör att accesspunkten tyst inte startar – Sequencer stoppar sådana innan de sparas. Slå på och av: kort tryck på den lilla vita knappen ovanför lamporna; när accesspunkten är på blinkar den nedersta röda lampan två blink i taget. Är den igång startas den om, och anslutna enheter – kanske du själv – kopplas bort och får ansluta med det nya lösenordet. Kräver Home Assistant OS.
 
 ## Rekommenderade automationer
 

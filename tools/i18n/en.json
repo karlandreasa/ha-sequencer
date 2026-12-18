@@ -689,5 +689,11 @@
  "Ta bort tar enheten ur Zigbee-nätet och Home Assistant i ett steg. Zigbee-adaptern (t.ex. ZBT-2) visas inte här.": "Remove takes the device out of the Zigbee network and Home Assistant in one step. The Zigbee adapter (e.g. ZBT-2) is not shown here.",
  "Inga parade enheter.": "No paired devices.",
  "Koppla till {0}": "Connect to {0}",
- "Väntar på en ny enhet till {0}.": "Waiting for a new device for {0}."
+ "Väntar på en ny enhet till {0}.": "Waiting for a new device for {0}.",
+ "Nätverksnamnet ska vara 2–32 tecken.": "The network name must be 2–32 characters.",
+ "Nätverksnamnet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji.": "The network name may only contain a–z, A–Z, digits, spaces and common symbols – no å, ä, ö or emoji.",
+ "Lösenordet får bara innehålla a–z, A–Z, siffror, mellanslag och vanliga tecken – inte å, ä, ö eller emoji.": "The password may only contain a–z, A–Z, digits, spaces and common symbols – no å, ä, ö or emoji.",
+ "Wifi-nätet som Home Assistant sänder ut. App: {0} · {1}": "The wifi network Home Assistant broadcasts. App: {0} · {1}",
+ "<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen ovanför lamporna. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.": "<b>Turn on and off:</b> a short press on the small white button above the lights. While the access point is on, the bottom red light blinks – two blinks at a time.",
+ "Lösenordet: 8–63 tecken. Använd bara a–z, A–Z, siffror och vanliga tecken (inte å, ä, ö) i både namn och lösenord – annars startar accesspunkten inte.": "Password: 8–63 characters. Use only a–z, A–Z, digits and common symbols (no å, ä, ö) in both name and password – otherwise the access point does not start."
 }
