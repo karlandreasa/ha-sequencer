@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.4";
+const VERSION = "0.19.5";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
