@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.0";
+const VERSION = "0.19.1";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -77,6 +77,7 @@ const EN = /*EN_DICT*/{
  " – gruppen har ändrats sedan dess": " – the group has changed since then",
  "\"A startas före B\" betyder också att A stängs av <i>efter</i> B. Reglerna är samma sak som pilarna i flödesschemat.": "\"A starts before B\" also means A turns off <i>after</i> B. The rules are the same as the arrows in the diagram.",
  "\"Alltid först\" passar t.ex. en mixer eller strömfördelare: den startas före allt annat och stängs av sist. \"Alltid sist\" passar slutsteg.": "\"Always first\" suits e.g. a mixer or power distributor: it starts before everything else and turns off last. \"Always last\" suits amplifiers.",
+ "(+{0} till)": "(+{0} more)",
  "+ Knapp för {0}": "+ Button to {0}",
  "+ Koppla en knapp": "+ Link a button",
  "+ Lägg till manuellt (avancerat)": "+ Add manually (advanced)",
@@ -147,6 +148,7 @@ const EN = /*EN_DICT*/{
  "Användare": "User",
  "Använder du Zigbee2MQTT parar du enheter på dess egen sida.": "If you use Zigbee2MQTT, pair devices on its own page.",
  "Används av": "Used by",
+ "Används av {0}": "Used by {0}",
  "Art-Net": "Art-Net",
  "Attribut": "Attribute",
  "Automationer styr utrustning som Sequencer också styr": "Automations control equipment that Sequencer also controls",
@@ -199,6 +201,7 @@ const EN = /*EN_DICT*/{
  "Det slutar fungera där om du tar bort enheten.": "It stops working there if you remove the device.",
  "Det som redan är igång (t.ex. från ett annat rum) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.": "Anything already running (e.g. from another room) is skipped and the sequence continues straight away. Empty wait field = the equipment's default.",
  "Det som redan är igång hoppas över vid start. Switch i HA: {0} (ungefär) när gruppen sparats.": "Anything already running is skipped at start. Switch in HA: {0} (roughly) once the group is saved.",
+ "Det trycket används redan på {0}. Ett tryck kan bara göra en sak – använd t.ex. dubbeltryck eller långt tryck till något annat.": "That press is already used on {0}. One press can only do one thing – use e.g. double press or long press for something else.",
  "Dimmerrack": "Dimmer rack",
  "Direkt": "Instant",
  "Domän (valfritt)": "Domain (optional)",
@@ -312,6 +315,7 @@ const EN = /*EN_DICT*/{
  "Inställningar": "Settings",
  "Inställningarna är inlästa.": "The settings have been loaded.",
  "Inställningen avbröts: {0}": "Setup was cancelled: {0}",
+ "Kan inte spara:": "Cannot save:",
  "Kan inte tolka \"{0}\" – skriv t.ex. 1=255, 2-4=50%": "Cannot parse \"{0}\" – write e.g. 1=255, 2-4=50%",
  "Kanal utanför 1–512 i \"{0}\"": "Channel outside 1–512 in \"{0}\"",
  "Kanaler och värden": "Channels and values",
@@ -465,6 +469,7 @@ const EN = /*EN_DICT*/{
  "Risk för konflikt mellan Automation och Sequencer!": "Risk of conflict between Automation and Sequencer!",
  "Saknas: {0}": "Missing: {0}",
  "Samma krav som för <code>shutdown /s /m \\\\dator</code>. Första gången installeras ett hjälpbibliotek i HA (kan ta en minut). Lösenordet sparas i HA:s lagring.": "Same requirements as <code>shutdown /s /m \\\\pc</code>. The first time, a helper library is installed in HA (may take a minute). The password is stored in HA's storage.",
+ "Samma tryck används också på {0}.": "The same press is also used on {0}.",
  "Schema": "Diagram",
  "Sekunder": "Seconds",
  "Sekvens": "Sequence",
@@ -721,6 +726,8 @@ const EN = /*EN_DICT*/{
  "sparas": "kept",
  "start": "start-up",
  "startas alltid före": "always starts before",
+ "status-LED:en för \"{0}\"": "the status LED of \"{0}\"",
+ "statuslampan för \"{0}\"": "the status lamp of \"{0}\"",
  "steg ner": "step down",
  "steg upp": "step up",
  "styr: {0}": "controls: {0}",
@@ -735,13 +742,17 @@ const EN = /*EN_DICT*/{
  "tryck": "press",
  "tryckt": "pressed",
  "utrustningen": "the equipment",
+ "utrustningen \"{0}\"": "the equipment \"{0}\"",
  "vridning": "rotate",
  "vänta": "wait",
  "väntar på villkor först": "waits for conditions first",
  "väntar på {0}": "waiting for {0}",
  "växla": "toggle",
+ "{0} ({1})": "{0} ({1})",
  "{0} används i Sequencer av: {1}.": "{0} is used in Sequencer by: {1}.",
  "{0} används också av gruppen {1}.": "{0} is also used by the group {1}.",
+ "{0} används också av {1}. En entitet kan bara styras från ett ställe – ta bort den här eller där.": "{0} is also used by {1}. An entity can only be controlled from one place – remove it here or there.",
+ "{0} används redan av {1}. En entitet kan bara styras från ett ställe – ta bort den där först.": "{0} is already used by {1}. An entity can only be controlled from one place – remove it there first.",
  "{0} används redan av {1}. LED:en delas då: den lyser så länge någon av grupperna är igång, och fel visas först.": "{0} is already used by {1}. The LED is then shared: it stays lit as long as any of the groups is on, and errors are shown first.",
  "{0} delas med {1}": "{0} is shared with {1}",
  "{0} enheter": "{0} units",
@@ -772,7 +783,9 @@ const EN = /*EN_DICT*/{
  "{0}: ogiltig LED-entitet.": "{0}: invalid LED entity.",
  "{0}: ogiltig MAC-adress.": "{0}: invalid MAC address.",
  "{0}: ogiltig entitet \"{1}\" i villkor.": "{0}: invalid entity \"{1}\" in condition.",
+ "{0}: samma tryck används också på {1}.": "{0}: the same press is also used on {1}.",
  "{0}: välj entitet att vänta på.": "{0}: choose an entity to wait for.",
+ "{0}: {1} används också av {2}.": "{0}: {1} is also used by {2}.",
  "Ändra": "Edit",
  "Ändringar börjar gälla när du sparar.": "Changes take effect when you save.",
  "Är accesspunkten igång startas den om när du sparar – anslutna enheter kopplas bort en stund.": "If the access point is running, it restarts when you save – connected devices are disconnected for a moment.",
@@ -2683,6 +2696,7 @@ class SequencerPanel extends HTMLElement {
       <div class="img-grid">${Object.entries(IMAGES).map(([k, [l, svg]]) => `<button class="img-opt ${n.image === k ? "sel" : ""}" data-act="set-image" data-img="${k}" title="${T(l)}">${svg}<span>${T(l)}</span></button>`).join("")}</div>
       ${this._nodeDeviceBox(n)}
       <div class="lbl">${T("Entiteter som styrs")}</div>
+      ${(n.entities || []).map((e) => [e, this._entityTaken(e, "node", n)]).filter(([, w]) => w).map(([e, w]) => `<div class="warn-box" style="margin-bottom:6px">${T("{0} används också av {1}. En entitet kan bara styras från ett ställe – ta bort den här eller där.", esc(this._friendly(e)), esc(w))}</div>`).join("")}
       ${this._chips(n.entities, "node")}
       ${this._learnBox("node", `${ICON_PRESS}${T("Lyssna – tryck på knappen på enheten")}`, "Lägg till")}
       <div class="lbl">${T("Påslag")}</div>${spec("on")}
@@ -2894,8 +2908,9 @@ class SequencerPanel extends HTMLElement {
     const group = (kind, title) => {
       const list = cands.filter((c) => c.kind === kind);
       if (!list.length) return "";
-      return `<div class="lbl" style="margin-top:6px">${title}</div><div class="led-picks">${list.map((c) => `<label class="led-pick ${chosen.has(c.entity_id) ? "on" : ""}">
-        <input type="checkbox" data-zledpick="${esc(c.entity_id)}" ${chosen.has(c.entity_id) ? "checked" : ""}><span class="ledsym"></span>${esc(c.name)}</label>`).join("")}</div>`;
+      return `<div class="lbl" style="margin-top:6px">${title}</div><div class="led-picks">${list.map((c) => { const tk = !chosen.has(c.entity_id) && this._entityTaken(c.entity_id, "led", z);
+        return `<label class="led-pick ${chosen.has(c.entity_id) ? "on" : ""}" ${tk ? `style="opacity:.5" title="${esc(T("Används av {0}", tk))}"` : ""}>
+        <input type="checkbox" data-zledpick="${esc(c.entity_id)}" ${chosen.has(c.entity_id) ? "checked" : ""} ${tk ? "disabled" : ""}><span class="ledsym"></span>${esc(c.name)}</label>`; }).join("")}</div>`;
     };
     const others = [...chosen].filter((e) => !candIds.has(e));
     return `${this._ledCands === null ? `<div class="hint">${T("Hämtar…")}</div>` : cands.length
@@ -3268,7 +3283,7 @@ class SequencerPanel extends HTMLElement {
     const rows = (r.buttons || []).map((b) => `<div class="step" data-bid="${esc(b.id)}">
         <select data-baction>${actOpts(b.action)}</select>
         <span class="t">${b.trigger ? esc(this._triggerText(b)) : `<span class="hint">${T("Ingen knapp vald än")}</span>`}
-          <small data-rstat="${esc(b.id)}"></small></span>
+          <small data-rstat="${esc(b.id)}"></small>${(() => { const w = this._pressTaken(b); return w ? `<small style="color:var(--error-color,#db4437)">⚠ ${T("Samma tryck används också på {0}.", esc(w))}</small>` : ""; })()}</span>
         <button class="small ${this._sel.btn === b.id ? "primary" : ""}" data-act="btn-edit" title="${T("Byt knapp eller avancerade inställningar")}">${this._sel.btn === b.id ? T("Klar") : T("Ändra")}</button>
         <button class="icon" data-act="btn-del" title="${T("Ta bort knapp")}">✕</button></div>
       ${this._sel.btn === b.id ? `<div class="step" style="display:block;padding:12px 14px">${this._buttonEditor(b)}</div>` : ""}`).join("");
@@ -3427,10 +3442,10 @@ class SequencerPanel extends HTMLElement {
     if (target.startsWith("rbtn:")) {
       const r = this._curRemote();
       const b = { id: uid(), action: target.slice(5) };
-      this._useCandidate(c, b, r);
+      if (!this._useCandidate(c, b, r)) { this._render(); return; }
       r.buttons.push(b);
     } else if (target === "rbtnedit") {
-      this._useCandidate(c, this._curBtn(), this._curRemote());
+      if (!this._useCandidate(c, this._curBtn(), this._curRemote())) { this._render(); return; }
     } else if (target === "new") {
       const exists = d.nodes.find((n) => (n.entities || []).includes(c.entity_id));
       if (exists) { this._sel.node = exists.id; this._toast(T("{0} finns redan i schemat.", c.name)); }
@@ -3442,6 +3457,8 @@ class SequencerPanel extends HTMLElement {
       this._stopLearn();
     } else if (target === "node") {
       const n = this._node(this._sel.node);
+      const taken = this._entityTaken(c.entity_id, "node", n);
+      if (taken) { this._stopLearn(); this._takenToast(c.entity_id, taken); this._render(); return; }
       if (!n.entities.includes(c.entity_id)) n.entities.push(c.entity_id);
       if (!n.name) n.name = c.name;
       if (!n.image || n.image === "generic") n.image = guessImage(c);
@@ -3457,6 +3474,7 @@ class SequencerPanel extends HTMLElement {
 
   /** Fill button b from a learned candidate; give the remote r a name if it has none. */
   _useCandidate(c, b, r) {
+    const prev = { kind: b.kind, trigger: b.trigger, event_type: b.event_type, _dataText: b._dataText };
     if (c.kind === "event_entity") { b.kind = "entity"; b.trigger = { platform: "state", entity_id: [c.entity_id], to: null }; b.event_type = c.event_type || null; }
     else if (c.kind === "button") { b.kind = "entity"; b.trigger = { platform: "state", entity_id: [c.entity_id], to: null }; b.event_type = null; }
     else if (c.kind === "state") { b.kind = "entity"; b.trigger = { platform: "state", entity_id: [c.entity_id], to: c.to }; b.event_type = null; }
@@ -3464,8 +3482,11 @@ class SequencerPanel extends HTMLElement {
       const data = pickKeys(c.event_data || {}, EVENT_KEYS[c.event_type]);
       b.kind = "event"; b.trigger = { platform: "event", event_type: c.event_type, event_data: data }; b.event_type = null; b._dataText = JSON.stringify(data, null, 2);
     }
+    const taken = this._pressTaken(b);
+    if (taken) { Object.assign(b, prev); this._stopLearn(); this._pressToast(taken); return false; }
     if (r && !r.name) r.name = c.kind === "event" ? this._eventInfo(c).who : c.name || "";
     this._stopLearn();
+    return true;
   }
 
   /* --------------------------------------------------------------- events */
@@ -3812,6 +3833,64 @@ class SequencerPanel extends HTMLElement {
     }
   }
 
+  /* ------------------------------------------- one entity / one press = one job */
+  /** Who else already uses entity e as an output? kind: "node" (self = node), "led" or "lamp" (self = zone).
+   *  Status LEDs may be shared between groups; everything else is exclusive. Returns a description or null. */
+  _entityTaken(e, kind, self) {
+    const d = this._draft; if (!d || !e) return null;
+    for (const n of d.nodes) if (!(kind === "node" && n === self) && (n.entities || []).includes(e)) return T("utrustningen \"{0}\"", n.name || "?");
+    for (const z of d.zones) {
+      if (kind !== "led" && (z.leds || []).includes(e)) return T("status-LED:en för \"{0}\"", z.name);
+      if (!(kind === "lamp" && z === self) && z.status_light?.entity_id === e) return T("statuslampan för \"{0}\"", z.name);
+    }
+    return null;
+  }
+
+  _takenToast(e, where) {
+    this._toast(T("{0} används redan av {1}. En entitet kan bara styras från ett ställe – ta bort den där först.", this._friendly(e), where), true);
+  }
+
+  /** Do two remote presses overlap (one press would fire both)? */
+  _trigOverlap(a, b) {
+    const ta = a.trigger, tb = b.trigger;
+    if (!ta || !tb || ta.platform !== tb.platform) return false;
+    if (ta.platform === "device") return ta.device_id === tb.device_id && ta.type === tb.type && (ta.subtype ?? null) === (tb.subtype ?? null) && (ta.entity_id ?? null) === (tb.entity_id ?? null);
+    if (ta.platform === "state") {
+      const ea = [].concat(ta.entity_id || []), eb = [].concat(tb.entity_id || []);
+      const any = (x, y) => x == null || y == null || x === y;
+      return ea.some((e) => eb.includes(e)) && any(ta.to, tb.to) && any(a.event_type, b.event_type);
+    }
+    if (ta.platform === "event") {
+      if (ta.event_type !== tb.event_type) return false;
+      const da = ta.event_data || {}, db = tb.event_data || {};
+      const sub = (x, y) => Object.keys(x).every((k) => JSON.stringify(x[k]) === JSON.stringify(y[k]));
+      return sub(da, db) || sub(db, da);
+    }
+    return false;
+  }
+
+  /** Another button (on any remote) that the press of b would also fire. */
+  _pressTaken(b) {
+    if (!b?.trigger) return null;
+    for (const r of this._draft.remotes || []) for (const o of r.buttons || []) {
+      if (o === b || o.id === b.id) continue;
+      if (this._trigOverlap(b, o)) return T("{0} ({1})", r.name || T("Fjärrkontroll"), T(ZONE_ACTION_LABEL[o.action || "toggle"]).toLowerCase());
+    }
+    return null;
+  }
+
+  _pressToast(where) {
+    this._toast(T("Det trycket används redan på {0}. Ett tryck kan bara göra en sak – använd t.ex. dubbeltryck eller långt tryck till något annat.", where), true);
+  }
+
+  /** Every conflict in the draft – shown as warnings and blocking save. */
+  _exclusiveErrors() {
+    const d = this._draft; const errs = [];
+    for (const n of d.nodes) for (const e of n.entities || []) { const w = this._entityTaken(e, "node", n); if (w) errs.push(T("{0}: {1} används också av {2}.", n.name || "?", this._friendly(e), w)); }
+    for (const r of d.remotes || []) for (const b of r.buttons || []) { const w = this._pressTaken(b); if (w) errs.push(T("{0}: samma tryck används också på {1}.", r.name || T("Fjärrkontroll"), w)); }
+    return [...new Set(errs)];
+  }
+
   _entityList(ctx) {
     if (ctx === "node") return this._node(this._sel.node).entities;
     if (ctx === "zled") { const z = this._curZone(); return z ? (z.leds ||= []) : []; }
@@ -3835,6 +3914,9 @@ class SequencerPanel extends HTMLElement {
       if (m) v = m[0];
     }
     if (!ENTITY_RE.test(v)) return;
+    const ctx = input.dataset.ctx;
+    const taken = ctx === "node" ? this._entityTaken(v, "node", this._node(this._sel.node)) : ctx === "zled" ? this._entityTaken(v, "led", this._curZone()) : null;
+    if (taken) { input.value = ""; this._takenToast(v, taken); return; }
     const list = this._entityList(input.dataset.ctx);
     if (!list.includes(v)) list.push(v);
     const n = input.dataset.ctx === "node" ? this._node(this._sel.node) : null;
@@ -3881,10 +3963,14 @@ class SequencerPanel extends HTMLElement {
       const n = this._node(t.closest("[data-rowid]").dataset.rowid); n[t.dataset.rr] = Number(t.value || 0); this._markDirty();
     } else if (t.dataset.zledpick !== undefined && t.type === "checkbox") {
       const z = this._curZone(); const e = t.dataset.zledpick;
+      const taken = t.checked && this._entityTaken(e, "led", z);
+      if (taken) { t.checked = false; this._takenToast(e, taken); return; }
       z.leds = t.checked ? [...new Set([...(z.leds || []), e])] : (z.leds || []).filter((x) => x !== e);
       this._markDirty(); this._render(); return;
     } else if (t.hasAttribute?.("data-zsl")) {
       const z = this._curZone(); const v = (t.value || "").trim();
+      const taken = v && ENTITY_RE.test(v) && this._entityTaken(v, "lamp", z);
+      if (taken) { t.value = z.status_light?.entity_id || ""; this._takenToast(v, taken); return; }
       if (!v) z.status_light = null;
       else if (ENTITY_RE.test(v)) z.status_light = { busy: [255, 140, 0], ok: [0, 200, 0], fail: [255, 0, 0], timeout: 0, ...(z.status_light || {}), entity_id: v };
       else return;
@@ -3993,13 +4079,19 @@ class SequencerPanel extends HTMLElement {
     if (t.hasAttribute("data-rdev")) { this._pendingDevice = t.value; this._devTriggers = null; if (b.trigger?.platform === "device") b.trigger = null; this._render(); return; }
     if (t.hasAttribute("data-rtrig")) {
       if (t.value === "") return;
+      const prev = { kind: b.kind, trigger: b.trigger, event_type: b.event_type };
       b.kind = "device"; b.trigger = clone(this._devTriggers[Number(t.value)]); b.event_type = null;
+      const taken = this._pressTaken(b);
+      if (taken) { Object.assign(b, prev); this._pressToast(taken); this._render(); return; }
       if (!r.name) { const dv = this._hass.devices?.[b.trigger.device_id]; r.name = dv ? dv.name_by_user || dv.name : ""; }
       this._markDirty(); this._render(); return;
     }
     if (t.hasAttribute("data-rent")) {
       const v = t.value.trim(); if (!ENTITY_RE.test(v)) return;
+      const prev = { kind: b.kind, trigger: b.trigger, event_type: b.event_type };
       b.kind = "entity"; b.trigger = { platform: "state", entity_id: [v], to: null }; b.event_type = null;
+      const taken = this._pressTaken(b);
+      if (taken) { Object.assign(b, prev); t.value = ""; this._pressToast(taken); this._render(); return; }
       if (!r.name) r.name = this._friendly(v);
       this._markDirty(); this._render(); return;
     }
@@ -4141,6 +4233,8 @@ class SequencerPanel extends HTMLElement {
     const d = this._draft;
     let cfg;
     try {
+      const excl = this._exclusiveErrors();
+      if (excl.length) throw new Error(`${T("Kan inte spara:")} ${excl[0]}${excl.length > 1 ? ` ${T("(+{0} till)", excl.length - 1)}` : ""}`);
       cfg = {
         nodes: d.nodes.map((n) => this._cleanNode(n)),
         edges: d.edges.map((e) => ({ from: e.from, to: e.to })),

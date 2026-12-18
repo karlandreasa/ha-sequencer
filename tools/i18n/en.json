@@ -730,5 +730,18 @@
  "✓ {0} är kopplad hit. Spara när du är klar.": "✓ {0} is connected here. Save when you are done.",
  "✓ {0} är parad. Lägg nu till knappar nedan: klicka på en knapp här och tryck sedan på fjärrkontrollen.": "✓ {0} is paired. Now add buttons below: click a button here and then press the remote.",
  "Kontrollera villkor och moment som pekade på den gamla enheten ({0}).": "Check conditions and moments that pointed at the old device ({0}).",
- "<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>. Har du ett nytt Zigbee-uttag eller en ny lampa? Öppna utrustningen och tryck <i>Para nytt uttag eller ny lampa</i> – den kopplas till utrustningen direkt.": "<b>1. Equipment</b> – add your equipment (mixer, DSP, amplifiers …) and draw arrows between them. An arrow means something is <i>started before</i> the next thing and <i>turned off after</i> it. Got a new Zigbee plug or light? Open the equipment and press <i>Pair new plug or light</i> – it is connected to the equipment right away."
+ "<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>. Har du ett nytt Zigbee-uttag eller en ny lampa? Öppna utrustningen och tryck <i>Para nytt uttag eller ny lampa</i> – den kopplas till utrustningen direkt.": "<b>1. Equipment</b> – add your equipment (mixer, DSP, amplifiers …) and draw arrows between them. An arrow means something is <i>started before</i> the next thing and <i>turned off after</i> it. Got a new Zigbee plug or light? Open the equipment and press <i>Pair new plug or light</i> – it is connected to the equipment right away.",
+ "utrustningen \"{0}\"": "the equipment \"{0}\"",
+ "status-LED:en för \"{0}\"": "the status LED of \"{0}\"",
+ "statuslampan för \"{0}\"": "the status lamp of \"{0}\"",
+ "{0} används redan av {1}. En entitet kan bara styras från ett ställe – ta bort den där först.": "{0} is already used by {1}. An entity can only be controlled from one place – remove it there first.",
+ "{0} ({1})": "{0} ({1})",
+ "Det trycket används redan på {0}. Ett tryck kan bara göra en sak – använd t.ex. dubbeltryck eller långt tryck till något annat.": "That press is already used on {0}. One press can only do one thing – use e.g. double press or long press for something else.",
+ "{0}: {1} används också av {2}.": "{0}: {1} is also used by {2}.",
+ "{0}: samma tryck används också på {1}.": "{0}: the same press is also used on {1}.",
+ "Används av {0}": "Used by {0}",
+ "Kan inte spara:": "Cannot save:",
+ "(+{0} till)": "(+{0} more)",
+ "{0} används också av {1}. En entitet kan bara styras från ett ställe – ta bort den här eller där.": "{0} is also used by {1}. An entity can only be controlled from one place – remove it here or there.",
+ "Samma tryck används också på {0}.": "The same press is also used on {0}."
 }

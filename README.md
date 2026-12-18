@@ -156,6 +156,8 @@ Sequences from version 1 are converted to equipment and groups automatically.
 - **Settings → Devices:** the list of paired Zigbee devices (not the Zigbee adapter, e.g. ZBT-2) with where Sequencer uses them. ✎ renames (entity IDs are not changed), ✕ removes the device from the Zigbee network and HA in one step – if equipment uses it, you can replace the device instead. After removal Sequencer reminds you to factory reset the device before pairing it again. With Zigbee2MQTT, pair on its own page.
 - **Plejd:** needs the *Plejd BLE* integration (hass-plejd) from HACS and Bluetooth in HA (adapter or Bluetooth proxy). After installing and restarting, connect under **Settings → Devices**: log in with the Plejd app account and choose the site. The lights can then be chosen on the equipment.
 
+**One thing – one job:** an entity can only be controlled from one place – by one piece of equipment, *or* as a status LED, *or* as a status lamp (the same status LED may be shared between groups). If you choose an entity that is already used, Sequencer tells you where, and nothing can be saved while something clashes. If two groups need the same thing, put the same equipment in both groups. For remotes this applies to each individual press: the same press cannot be used twice, but short press, double press and long press on the same button can do different things (e.g. on and off).
+
 All questions in the panel (remove, restore …) appear in a box of their own with real buttons, so they work the same in the mobile app.
 
 ## Wifi access point

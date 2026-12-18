@@ -165,6 +165,8 @@ Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 - **Inställningar → Enheter:** listan över parade Zigbee-enheter (inte Zigbee-adaptern, t.ex. ZBT-2) med var de används i Sequencer. ✎ byter namn (entitets-id:n ändras inte), ✕ tar bort enheten ur Zigbee-nätet och HA i ett steg – används den av utrustning kan du i stället byta enhet. Efter borttagning påminner Sequencer om att nollställa (fabriksåterställa) enheten innan den paras igen. Med Zigbee2MQTT parar du på dess egen sida.
 - **Plejd:** kräver integrationen *Plejd BLE* (hass-plejd) från HACS och Bluetooth i HA (adapter eller Bluetooth-proxy). Efter installation och omstart ansluter du under **Inställningar → Enheter**: logga in med Plejd-appens konto och välj anläggning. Lamporna går sedan att välja på utrustningen.
 
+**En sak – ett jobb:** en entitet kan bara styras från ett ställe – av en utrustning, *eller* som status-LED, *eller* som statuslampa (samma status-LED får delas mellan grupper). Försöker man välja en entitet som redan används säger Sequencer var den används, och det går inte att spara om något krockar. Vill två grupper använda samma sak lägger du samma utrustning i båda grupperna. För fjärrkontroller gäller det varje enskilt tryck: samma tryck kan inte användas två gånger, men kort tryck, dubbeltryck och långt tryck på samma knapp kan göra olika saker (t.ex. på och av).
+
 Alla frågor i panelen (ta bort, återställ …) visas i en egen ruta med riktiga knappar, så de fungerar likadant i mobilappen.
 
 ## Wifi-accesspunkt
