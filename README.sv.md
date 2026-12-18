@@ -21,7 +21,7 @@ Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning
 - **Anpassad** (🟡): när du flyttar, tar bort eller lägger till utrustning eller ändrar en fördröjning blir sekvensen anpassad, och den uppdateras då inte längre av sig själv. *Återställ till automatisk* finns alltid.
 - **Gruppen har ändrats** (🟠): om gruppen eller reglerna ändras efter att du anpassat sekvensen ser du vad som saknas. Du kan välja *Lägg till saknade på föreslagen plats*, *Behåll min version* eller *Återställ*.
 - **⚠ Varning** visas **bara** när din ordning bryter mot en regel, t.ex. slutsteg före mixer. Sekvensen körs ändå i din ordning.
-- **Kör på ändå:** det som redan är igång, t.ex. mixern från en annan sal, hoppas över, inklusive dess väntan och fördröjning.
+- **Det som redan är igång:** hoppas över, även väntan och fördröjning – t.ex. mixern som en annan sal redan har startat.
 - **Delad utrustning** hoppas över vid avstängning om en annan grupp eller sekvens som är igång använder den, utom när steget är markerat *stäng alltid av*.
 
 ## Lyssna – lägg till med knapptryck

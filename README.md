@@ -21,7 +21,7 @@ Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer �
 - **Customised** (🟡): when you move, remove or add equipment or change a delay, the sequence becomes customised and no longer updates itself. *Reset to automatic* is always available.
 - **The group has changed** (🟠): if the group or the rules change after you customised the sequence, you see what is missing and can choose *Add missing at the suggested position*, *Keep my version* or *Reset*.
 - **⚠ A warning** appears **only** when your order breaks a rule, e.g. amplifier before mixer. The sequence still runs in your order.
-- **Carry on anyway:** anything already running, e.g. the mixer from another hall, is skipped – including its wait and delay.
+- **Whatever is already running:** is skipped, including its wait and delay – e.g. the mixer another hall has already started.
 - **Shared equipment** is skipped when turning off if another running group or sequence uses it, unless the step is marked *always turn off*.
 
 ## Listen – add by button press
