@@ -747,5 +747,10 @@
  "{0}: statuslampan {1} används också av {2}.": "{0}: the status lamp {1} is also used by {2}.",
  "Finns den redan i Home Assistant? Välj den under Entiteter eller tryck Lyssna. Dator eller DMX? Välj under Påslag.": "Already in Home Assistant? Choose it under Entities or press Listen. Computer or DMX? Choose under Turn on.",
  "Plejd-lampa? Installera integrationen Plejd BLE (hass-plejd) från HACS och starta om Home Assistant – sedan ansluter du den här.": "Plejd light? Install the Plejd BLE integration (hass-plejd) from HACS and restart Home Assistant – then connect it here.",
- "Plejd-lampor väljer du under Entiteter nedan.": "Plejd lights are chosen under Entities below."
+ "Plejd-lampor väljer du under Entiteter nedan.": "Plejd lights are chosen under Entities below.",
+ "Sequencer {0} är installerat.": "Sequencer {0} is installed.",
+ "Spara dina ändringar och ladda om sidan för att få den nya versionen.": "Save your changes and reload the page to get the new version.",
+ "Ladda om nu": "Reload now",
+ "Starta om Home Assistant för att slutföra uppdateringen.": "Restart Home Assistant to finish the update.",
+ "Sidan är version {0} men Home Assistant kör fortfarande {1}.": "The page is version {0} but Home Assistant still runs {1}."
 }

@@ -16,7 +16,7 @@ from homeassistant.helpers.event import async_call_later
 
 from . import graph, netcontrol
 from .dmx import parse_channels
-from .const import ALL_ZONES, DOMAIN, NODE_OFF_ACTIONS, NODE_ON_ACTIONS, RANKS, ZONE_ACTIONS
+from .const import ALL_ZONES, DOMAIN, NODE_OFF_ACTIONS, NODE_ON_ACTIONS, RANKS, ZONE_ACTIONS, VERSION
 from .i18n import identity, tr, translator
 from .manager import SequencerManager, migrate_remotes, migrate_zone_leds
 
@@ -273,7 +273,7 @@ def ws_config(hass: HomeAssistant, connection, msg) -> None:
     connection.send_result(
         msg["id"],
         {"config": m.config, "state": m.snapshot(), "setup": {"start_page": getattr(m, "start_page", False)},
-         "safe_mode": m.safety.info() if m.safety else None},
+         "safe_mode": m.safety.info() if m.safety else None, "version": VERSION},
     )
 
 

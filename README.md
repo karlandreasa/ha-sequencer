@@ -139,6 +139,8 @@ A remote controls one group or sequence and can have any number of buttons. Each
 
 Sequences from version 1 are converted to equipment and groups automatically.
 
+**Updating:** after an update and an HA restart the panel reloads itself to the new version (once, and not if you have unsaved changes – then a *Reload now* button is shown). If the panel is newer than what HA runs, a reminder to restart HA is shown.
+
 ## Safe mode and backups
 
 **Safe mode:** if Sequencer fails to start three times in a row (or HA keeps restarting before Sequencer has run for a minute), the next start is made in *safe mode* – with empty settings, as after a new installation. Your own settings are not deleted: they are kept as a backup, and a red box in the panel explains what happened. If Sequencer works in safe mode, the problem is in the settings; if it doesn't start even then, it is in Sequencer itself (a debug report says which). The box also says if an update for Sequencer is available – it may have fixed the problem. From the box you can **try again with your settings**, **download them**, **download the debug report**, **show it**, or **continue without them** (they stay in the backups). A normal restart of HA or a reload never counts as a failed start.

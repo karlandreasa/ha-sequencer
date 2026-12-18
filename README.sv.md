@@ -141,6 +141,8 @@ En fjärrkontroll styr en grupp eller sekvens och kan ha hur många knappar som 
 
 Sekvenser från version 1 konverteras automatiskt till utrustning och grupper.
 
+**Uppdatering:** efter uppdatering och omstart av HA laddar panelen om sig själv till den nya versionen (en gång, och inte om du har osparade ändringar – då visas en knapp *Ladda om nu*). Är panelen nyare än det HA kör visas en påminnelse om att starta om HA.
+
 ## Tredjepart och erkännanden
 
 - **Art-Net™** Designed by and Copyright Artistic Licence Engineering Ltd. Sequencer skickar ArtDmx-paket enligt den publicerade, royaltyfria specifikationen.

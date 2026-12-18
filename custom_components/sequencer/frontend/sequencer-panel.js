@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.3";
+const VERSION = "0.19.4";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -371,6 +371,7 @@ const EN = /*EN_DICT*/{
  "Ladda ned felrapport": "Download debug report",
  "Ladda ned mina inställningar": "Download my settings",
  "Ladda ned nuvarande inställningar": "Download current settings",
+ "Ladda om nu": "Reload now",
  "Laddar om Sequencer om den slutat fungera och skapar en felrapport.": "Reloads Sequencer if it has stopped working and creates a debug report.",
  "Lampan har ingen färg: den tänds när gruppen har startat och släcks när den stängts av.": "The lamp has no colour: it is switched on when the group has started and off when it has been turned off.",
  "Led Fel lyser vid fel i Sequencer (tills HA startas om) och blinkar i wifi-läge.": "The error LED lights on Sequencer faults (until HA restarts) and blinks in wifi mode.",
@@ -490,10 +491,12 @@ const EN = /*EN_DICT*/{
  "Sequencer kunde inte starta {0} gånger i rad med dina inställningar och har därför startat som efter en nyinstallation ({1}). <b>Dina inställningar är inte borttagna</b> – de är sparade som en säkerhetskopia.": "Sequencer could not start {0} times in a row with your settings and has therefore started as after a new installation ({1}). <b>Your settings have not been deleted</b> – they are saved as a backup.",
  "Sequencer startas om…": "Sequencer is restarting…",
  "Sequencer vakthund": "Sequencer watchdog",
+ "Sequencer {0} är installerat.": "Sequencer {0} is installed.",
  "Sequencer är din startsida.": "Sequencer is your start page.",
  "Sequencer är inte din startsida.": "Sequencer is not your start page.",
  "Sequencer är nu startsida. Övriga sidor är dolda – du kan ändra det under Inställningar (kugghjulet).": "Sequencer is now the start page. Other pages are hidden – you can change this under Settings (the cog).",
  "Sequencers logg, även debug": "Sequencer's log, including debug",
+ "Sidan är version {0} men Home Assistant kör fortfarande {1}.": "The page is version {0} but Home Assistant still runs {1}.",
  "Sidomenyn är återställd.": "The sidebar has been restored.",
  "Ska du byta till en annan enhet på {0} (t.ex. om den här gått sönder), eller bara ta bort den?": "Do you want to switch {0} to another device (e.g. if this one broke), or just remove it?",
  "Skapa en grupp först.": "Create a group first.",
@@ -517,6 +520,7 @@ const EN = /*EN_DICT*/{
  "Snabbt 1 s": "Fast 1 s",
  "Som Home Assistant": "Same as Home Assistant",
  "Spara": "Save",
+ "Spara dina ändringar och ladda om sidan för att få den nya versionen.": "Save your changes and reload the page to get the new version.",
  "Sparar…": "Saving…",
  "Sparat ✓": "Saved ✓",
  "Sparat. Accesspunkten har startats om – anslut med det nya lösenordet.": "Saved. The access point has restarted – connect with the new password.",
@@ -527,6 +531,7 @@ const EN = /*EN_DICT*/{
  "Start": "Start",
  "Start:": "Start:",
  "Starta": "Start",
+ "Starta om Home Assistant för att slutföra uppdateringen.": "Restart Home Assistant to finish the update.",
  "Starta om Sequencer med dina egna inställningar? Om felet finns kvar hamnar du i säkert läge igen efter några försök.": "Restart Sequencer with your own settings? If the fault remains, you will end up in safe mode again after a few attempts.",
  "Starta om i stället för att stänga av": "Restart instead of shutting down",
  "Startar": "Starting",
@@ -870,6 +875,13 @@ function langFromHass(hass) {
   if (LANG_CHOICE) return LANG_CHOICE;
   const l = String(hass?.locale?.language || hass?.language || "en").toLowerCase();
   return l.startsWith("sv") ? "sv" : "en";
+}
+
+/** Compare versions like 0.19.3: >0 if a is newer than b. */
+function newerVersion(a, b) {
+  const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
+  return 0;
 }
 
 /** Readable text from any error – HA's websocket errors are objects like {code, message}. */
@@ -1363,8 +1375,13 @@ class SequencerPanel extends HTMLElement {
 
   connectedCallback() {
     if (this._onWinResize) window.addEventListener("resize", this._onWinResize);
-    this._onVisible ||= () => { if (document.visibilityState === "visible" && this._hass && (!this._loaded || this._loadError)) this._load(); };
+    this._onVisible ||= () => {
+      if (document.visibilityState !== "visible") return;
+      if (this._reloadPending && this._autoReload()) return;
+      if (this._hass && (!this._loaded || this._loadError)) this._load();
+    };
     document.addEventListener("visibilitychange", this._onVisible);
+    if (this._reloadPending && this._autoReload()) return;
     if (this._hass && !this._unsubP) this._connect();
   }
   disconnectedCallback() {
@@ -1444,6 +1461,8 @@ class SequencerPanel extends HTMLElement {
       this._config = res.config;
       this._live = res.state;
       this._safe = res.safe_mode || null;
+      this._serverVersion = res.version || null;
+      if (this._autoReload()) return;
       if (!this._dirty) this._resetDraft();
       this._render();
       await this._loadLangChoice();  // first, so messages below are in the right language
@@ -1459,6 +1478,31 @@ class SequencerPanel extends HTMLElement {
       this._retryTimer = setTimeout(() => this._load(), delay);
       if (!this._loaded || this._retries > 4) this._render();
     } finally { this._loading = false; }
+  }
+
+  /** After an update and HA restart, HA runs a newer Sequencer than this (old) page: reload the page
+   *  by itself – like Bildschema – unless there are unsaved changes. Never twice for the same version
+   *  (no loops), and not while another page in HA is shown: then when the panel is opened again. */
+  _autoReload() {
+    const server = this._serverVersion;
+    if (!server || newerVersion(server, VERSION) <= 0) return false;
+    let done = "";
+    try { done = sessionStorage.getItem("sequencer_reloaded") || ""; } catch (e) { /* private mode */ }
+    if (this._dirty || done === server) return false;
+    if (!this.isConnected || document.visibilityState === "hidden") { this._reloadPending = true; return false; }
+    try { sessionStorage.setItem("sequencer_reloaded", server); } catch (e) { /* ignore */ }
+    location.reload();
+    return true;
+  }
+
+  /** Page and HA run different versions: say what to do (only when it did not reload by itself). */
+  _versionBanner() {
+    const server = this._serverVersion;
+    if (!server || server === VERSION) return "";
+    return `<div class="content" style="padding-bottom:0"><div class="card warn-card">${newerVersion(server, VERSION) > 0
+      ? `<b>${T("Sequencer {0} är installerat.", esc(server))}</b><div class="row" style="margin:6px 0 0;align-items:center"><span class="hint grow">${T("Spara dina ändringar och ladda om sidan för att få den nya versionen.")}</span>
+          <button class="primary" data-act="reload-page">${T("Ladda om nu")}</button></div>`
+      : `<b>${T("Starta om Home Assistant för att slutföra uppdateringen.")}</b><div class="hint" style="margin-top:6px">${T("Sidan är version {0} men Home Assistant kör fortfarande {1}.", VERSION, esc(server))}</div>`}</div></div>`;
   }
 
   /** Shown instead of the tabs' content until the settings have been loaded. */
@@ -2406,7 +2450,7 @@ class SequencerPanel extends HTMLElement {
     if (this._tab !== "control" && !this._draft) this._resetDraft();
     if (this._tab !== "control") this._fillDatalistsOnce();
     const html = { control: () => this._controlTab(), flow: () => (this._sub === "rules" ? this._rulesTab() : this._flowTab()), zones: () => this._zonesTab(), seqs: () => this._seqsTab(), remotes: () => this._remotesTab(), intro: () => this._introTab(), settings: () => this._settingsTab() }[this._tab]();
-    this._main.innerHTML = this._loaded ? this._safeBanner() + html : this._loadingView();
+    this._main.innerHTML = this._loaded ? this._versionBanner() + this._safeBanner() + html : this._loadingView();
     this.toggleAttribute("sheet", !!this._main.querySelector(".sheet"));
 
     this._main.querySelectorAll(".canvas").forEach((c) => this._drawEdges(c));
@@ -3611,6 +3655,7 @@ class SequencerPanel extends HTMLElement {
       case "report-new":
         this._hass.callWS({ type: "sequencer/reports/create" }).then(() => this._loadReports()).catch((e) => this._toast(errText(e), true));
         return;
+      case "reload-page": location.reload(); return;
       case "set-lang": this._saveLangChoice(btn.dataset.lang === "auto" ? null : btn.dataset.lang); return;
       case "ha-backup": this._haBackupNow(); return;
       case "led-all": this._ledAll = !btn.parentElement.open; return;  // <details> toggles itself; remember it across re-renders
