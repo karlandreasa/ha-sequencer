@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.18.1";
+const VERSION = "0.18.2";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -107,7 +107,7 @@ const EN = /*EN_DICT*/{
  "<b>Det finns en uppdatering av Sequencer</b> ({0}). Den kan ha löst problemet – uppdatera och välj sedan <i>Försök igen med mina inställningar</i>.": "<b>There is an update for Sequencer</b> ({0}). It may have fixed the problem – update and then choose <i>Try again with my settings</i>.",
  "<b>Gruppen eller reglerna har ändrats</b> sedan du anpassade sekvensen.": "<b>The group or the rules have changed</b> since you customised the sequence.",
  "<b>Har du säkerhetskopian som fil?</b> Öppna sidan och tryck på de tre prickarna <b>⋮</b> uppe till höger → <i>Ladda upp säkerhetskopia</i>.": "<b>Have the backup as a file?</b> Open the page and tap the three dots <b>⋮</b> at the top right → <i>Upload backup</i>.",
- "<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen ovanför lamporna. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.": "<b>Turn on and off:</b> a short press on the small white button above the lights. While the access point is on, the bottom red light blinks – two blinks at a time.",
+ "<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen i hålet ovanför enheten – den nås med något vasst, t.ex. ett gem. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.": "<b>Turn on and off:</b> a short press on the small white button in the hole above the unit – reach it with something pointed, e.g. a paper clip. While the access point is on, the bottom red light blinks – two blinks at a time.",
  "<b>Vad betyder det?</b> Fungerar Sequencer nu, är det troligen något i dina inställningar som orsakar felet. Hade Sequencer inte kunnat starta ens nu, hade felet legat i själva Sequencer.": "<b>What does this mean?</b> If Sequencer works now, something in your settings is probably causing the problem. Had Sequencer not been able to start even now, the fault would be in Sequencer itself.",
  "<b>Vad betyder det?</b> Sequencer fungerar utan dina inställningar. Troligen har något i dem avslöjat en brist i programmet – eller så har inställningarna blivit skadade. Hade Sequencer inte startat ens nu, hade felet legat i själva programmet.": "<b>What does this mean?</b> Sequencer works without your settings. Most likely something in them has revealed a flaw in the program – or the settings have been damaged. Had Sequencer not started even now, the fault would have been in the program itself.",
  "<b>stängs alltid av</b>": "<b>always turned off</b>",
@@ -329,6 +329,7 @@ const EN = /*EN_DICT*/{
  "Kors": "Cross",
  "Krav": "Require",
  "Kräver Home Assistant OS (appar/tillägg).": "Requires Home Assistant OS (apps/add-ons).",
+ "Kunde inte byta namn: {0}": "Could not rename: {0}",
  "Kunde inte hämta Zigbee-enheterna: {0}": "Could not fetch the Zigbee devices: {0}",
  "Kunde inte ladda: {0}": "Could not load: {0}",
  "Kunde inte läsa accesspunktens inställningar: {0}": "Could not read the access point's settings: {0}",
@@ -825,6 +826,9 @@ function errText(err) {
   if (!err) return "?";
   if (typeof err === "string") return err;
   if (err.message) return String(err.message);
+  if (err.body?.message) return String(err.body.message);
+  if (typeof err.body === "string" && err.body) return err.body;
+  if (typeof err.error === "string") return err.error;
   if (err.error?.message) return String(err.error.message);
   if (err.code !== undefined) return err.code === 3 ? T("anslutningen till HA bröts") : `code ${err.code}`;
   try { return JSON.stringify(err); } catch (e) { return String(err); }
@@ -1770,14 +1774,14 @@ class SequencerPanel extends HTMLElement {
     const z = this._zb;
     if (!z || !this.isConnected) { clearInterval(this._zbTimer); return; }
     const fresh = this._zhaDevices().filter((d) => !z.before.has(d.id) && !z.found.includes(d.id)).map((d) => d.id);
-    const sig = z.found.concat(fresh).map((id) => `${id}:${this._deviceEntities(id).length}:${this._hass.devices?.[id]?.name_by_user || this._hass.devices?.[id]?.name || ""}`).join("|");
+    const sig = z.found.concat(fresh).map((id) => `${id}:${Object.values(this._hass.entities || {}).filter((e) => e.device_id === id).length}:${this._deviceEntities(id).length}:${this._hass.devices?.[id]?.name_by_user || this._hass.devices?.[id]?.name || ""}`).join("|");
     z.found.push(...fresh);
     if (fresh.length && this._zbListOpen) this._zbList = undefined;
     const left = Math.max(0, Math.round((z.until - Date.now()) / 1000));
-    if (!left && !z.found.length) { /* keep the "no device" hint visible */ }
     if (sig !== z.sig || (left === 0) !== z.ended) { z.sig = sig; z.ended = left === 0; if (this._tab === "settings") this._render(); }
     else { const el = this._main?.querySelector("[data-zb-left]"); if (el) el.textContent = this._zbLeftText(left); }
-    if (left === 0 && z.found.every((id) => this._deviceEntities(id).length || !this._hass.devices?.[id])) clearInterval(this._zbTimer);
+    const allRead = z.found.every((id) => Object.values(this._hass.entities || {}).some((e) => e.device_id === id) || !this._hass.devices?.[id]);
+    if (left === 0 && (allRead || Date.now() - z.until > 5 * 60000)) clearInterval(this._zbTimer);
   }
 
   _zbLeftText(left) { return T("Söker… {0}", `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`); }
@@ -1858,6 +1862,19 @@ class SequencerPanel extends HTMLElement {
     this._render();
   }
 
+  async _zbRenameSave() {
+    const r = this._zbRename; const x = (this._zbList || []).find((d) => d.ieee === r?.ieee);
+    if (!x) { this._zbRename = null; this._render(); return; }
+    const name = String(r.value || "").trim();
+    const nb = name && name !== x.name ? name : null;
+    try {
+      await this._hass.callWS({ type: "config/device_registry/update", device_id: x.device_reg_id, name_by_user: nb });
+      x.user_given_name = nb;
+      this._zbRename = null;
+    } catch (e) { this._toast(T("Kunde inte byta namn: {0}", errText(e)), true); }
+    this._render();
+  }
+
   _zbConnect(devId) {
     const r = this._zbReplace; const n = r && this._node(r.nodeId);
     if (!n) { this._zbReplace = null; this._render(); return; }
@@ -1880,8 +1897,10 @@ class SequencerPanel extends HTMLElement {
         ${u.other.length && !u.nodes.length ? ` ${T("Det slutar fungera där om du tar bort enheten.")}` : ""}
         <div class="btns" style="margin-top:6px">${u.nodes.length ? `<button class="small primary" data-act="zb-rm-replace">${T("Para en ny enhet till {0}", esc(u.nodes[0].name))}</button>` : ""}
           <button class="small danger" data-act="zb-rm-remove">${T("Ta bort enheten")}</button><button class="small" data-act="zb-rm-cancel">${T("Avbryt")}</button></div></div>` : "";
+      if (this._zbRename?.ieee === x.ieee) return `<div class="step" data-zbieee="${esc(x.ieee)}"><span class="t"><input data-zbname value="${esc(this._zbRename.value)}" style="width:100%" placeholder="${esc(x.name || "")}"></span>
+        <button class="small primary" data-act="zb-rename-save">${T("Spara")}</button><button class="small" data-act="zb-rename-cancel">${T("Avbryt")}</button></div>`;
       return `<div class="step" data-zbieee="${esc(x.ieee)}" data-dev="${esc(x.device_reg_id || "")}" style="flex-wrap:wrap"><span class="t"><b>${esc(name)}</b><small>${esc([x.manufacturer, x.model].filter(Boolean).join(" · "))}${x.available === false ? ` · <b>${T("offline")}</b>` : ""}${used.length ? ` · ${T("i Sequencer: {0}", esc(used.join(", ")))}` : ""}</small></span>
-        ${x.device_reg_id ? `<button class="small" data-act="dev-open">${T("Öppna")}</button>` : ""}
+        ${x.device_reg_id ? `<button class="small" data-act="zb-rename" title="${T("Byt namn")}">✎</button><button class="small" data-act="dev-open">${T("Öppna")}</button>` : ""}
         <button class="icon" data-act="zb-rm" title="${T("Ta bort")}">✕</button>${ask}</div>`;
     }).join("");
     return `<div class="row-between" style="margin-top:12px"><b>${T("Parade Zigbee-enheter")}</b><button class="small" data-act="zb-list">${T("Dölj")}</button></div>
@@ -2077,7 +2096,7 @@ class SequencerPanel extends HTMLElement {
     else if (h.error) body = `<div class="hint">${T("Kunde inte läsa accesspunktens inställningar: {0}", esc(h.error))}</div>`;
     else if (h.none) body = `<div class="hint">${T("Ingen wifi-accesspunkt-app hittades i Home Assistant.")}</div>`;
     else body = `<div class="hint">${T("Wifi-nätet som Home Assistant sänder ut. App: {0} · {1}", esc(h.name), h.state === "started" ? T("igång") : T("inte igång"))}</div>
-      <div class="sub-card" style="margin-top:6px;font-size:13px">${T("<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen ovanför lamporna. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.")}</div>
+      <div class="sub-card" style="margin-top:6px;font-size:13px">${T("<b>Slå på och av:</b> ett kort tryck på den lilla vita knappen i hålet ovanför enheten – den nås med något vasst, t.ex. ett gem. När accesspunkten är på blinkar den nedersta röda lampan – två blink i taget.")}</div>
       <div class="form" style="margin-top:6px">
         <label>${T("Nätverksnamn")}<input data-hs="ssid" value="${esc(h.ssid)}" maxlength="32" autocomplete="off"></label>
         <label>${T("Lösenord")}<span class="row" style="gap:6px"><input class="grow" data-hs="pw" type="${this._hsShowPw ? "text" : "password"}" value="${esc(h.pw)}" maxlength="63" autocomplete="new-password">
@@ -3422,9 +3441,12 @@ class SequencerPanel extends HTMLElement {
       case "zb-rm-replace": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee, "replace"); return;
       case "zb-rm-remove": this._zbRemoveClick(btn.closest("[data-zbieee]").dataset.zbieee, "remove"); return;
       case "zb-rm-cancel": this._zbAsk = null; this._render(); return;
+      case "zb-rename": { const ieee = btn.closest("[data-zbieee]").dataset.zbieee; const x = (this._zbList || []).find((d) => d.ieee === ieee); if (!x) return; this._zbRename = { ieee, value: x.user_given_name || x.name || "" }; this._zbAsk = null; this._render(); this._main.querySelector("[data-zbname]")?.focus(); return; }
+      case "zb-rename-save": this._zbRenameSave(); return;
+      case "zb-rename-cancel": this._zbRename = null; this._render(); return;
       case "zb-connect": this._zbConnect(btn.closest("[data-dev]").dataset.dev); return;
       case "zb-replace-cancel": this._zbReplace = null; this._render(); return;
-      case "zb-setup": this._nav("/config/integrations/dashboard/add?domain=zha"); return;
+      case "zb-setup": this._nav("/_my_redirect/config_flow_start?domain=zha"); return;
       case "zb-all": this._nav("/config/devices/dashboard?domain=zha"); return;
       case "dev-open": this._nav(`/config/devices/device/${btn.closest("[data-dev]").dataset.dev}`); return;
       case "zb-use": this._zbUse(btn.closest("[data-dev]").dataset.dev); return;
@@ -3472,7 +3494,7 @@ class SequencerPanel extends HTMLElement {
       case "tab": {
         const next = btn.dataset.tab;
         if (next === "settings" && this._tab === "settings") { this._tab = this._prevTab || "control"; this._hl = null; this._render(); return; }
-        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; this._hs = undefined; this._plejd = undefined; this._cf = null; this._zbListOpen = false; this._zbList = undefined; this._zbAsk = null; }
+        if (next === "settings") { this._prevTab = this._tab; this._startInfo = null; this._reports = undefined; this._reportOpen = null; this._backups = undefined; this._haBackup = undefined; this._hs = undefined; this._plejd = undefined; this._cf = null; this._zbListOpen = false; this._zbList = undefined; this._zbAsk = null; this._zbRename = null; }
         this._tab = next; this._hl = null; this._stopLearn(); this._render(); window.scrollTo(0, 0);
         if (next === "control") this._loadConflicts();
         return;
@@ -3696,6 +3718,7 @@ class SequencerPanel extends HTMLElement {
   _onInput(ev) {
     const t = ev.target; const d = this._draft;
     if (t.dataset?.hs && this._hs) { this._hs[t.dataset.hs] = t.value; return; }
+    if (t.hasAttribute?.("data-zbname") && this._zbRename) { this._zbRename.value = t.value; return; }
     if (t.dataset?.cf && this._cf) { this._cf.values ||= {}; this._cf.values[t.dataset.cf] = t.value; return; }
     if (!d) return;
     if (t.hasAttribute?.("data-iconsearch")) { this._iconQuery = t.value; this._render(); return; }
