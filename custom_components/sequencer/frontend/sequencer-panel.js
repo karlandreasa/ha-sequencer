@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.11";
+const VERSION = "0.19.12";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -2105,7 +2105,7 @@ class SequencerPanel extends HTMLElement {
       : !z.found.length ? `<div class="sub-card" style="margin:6px 0"><div class="hint">${T("Ingen ny enhet hittades. Kontrollera att den är i parningsläge och nära, och sök igen. Har den varit parad förut (här eller någon annanstans)? Nollställ den först.")}</div>
         <div class="btns" style="margin-top:6px"><button class="small primary" data-act="zb-again">${T("Sök igen")}</button><button class="small" data-act="zb-stop">${T("Stäng")}</button></div></div>`
       : `<div class="btns" style="margin:6px 0"><button class="small" data-act="zb-again">${T("Para en till")}</button><button class="small" data-act="zb-stop">${T("Klar")}</button></div>`;
-    return found + searching;
+    return searching + found;  // the search (or "pair another / done") stays on top, new devices below
   }
 
   /** "What switches it on and off?" – top of the equipment panel. */
