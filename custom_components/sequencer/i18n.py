@@ -19,6 +19,7 @@ EN: dict[str, str] = {
     "Fjärr-LED {n}": "Remote LED {n}",
     "Status-LED för {name}": "Status LED for {name}",
     "Statuslampa för {name}": "Status lamp for {name}",
+    "Ingen grupp vald": "No group chosen",
     "Skapat i säkert läge": "Made in safe mode",
     "Före återställning": "Before a restore",
     "Före inläsning från fil": "Before loading from a file",

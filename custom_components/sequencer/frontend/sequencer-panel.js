@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.13";
+const VERSION = "0.19.14";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -198,7 +198,6 @@ const EN = /*EN_DICT*/{
  "Den har inget som Sequencer kan slå på och av.": "It has nothing Sequencer can switch on and off.",
  "Den nya enheten är kopplad till {0}. Spara för att använda den.": "The new device is connected to {0}. Save to use it.",
  "Den regeln finns redan.": "That rule already exists.",
- "Det finns inga grupper än – fjärrkontrollen styr alla grupper tills du väljer en här.": "There are no groups yet – the remote controls all groups until you choose one here.",
  "Det går inte – då skulle reglerna motsäga varandra (en loop).": "Not possible – the rules would then contradict each other (a loop).",
  "Det här ser ut att vara en fjärrkontroll, inte ett uttag eller en lampa.": "This looks like a remote, not a plug or a light.",
  "Det här ser ut att vara ett uttag eller en lampa, inte en fjärrkontroll.": "This looks like a plug or a light, not a remote.",
@@ -662,6 +661,7 @@ const EN = /*EN_DICT*/{
  "Välj enhet…": "Choose device…",
  "Välj entitet…": "Choose entity…",
  "Välj färg": "Choose colour",
+ "Välj grupp…": "Choose group…",
  "Välj ikon": "Choose icon",
  "Välj knapp, event eller action-sensor": "Choose button, event or action sensor",
  "Välj lampa…": "Choose lamp…",
@@ -729,6 +729,7 @@ const EN = /*EN_DICT*/{
  "igång": "running",
  "inga kanaler": "no channels",
  "ingen entitet vald": "no entity selected",
+ "ingen grupp vald": "no group chosen",
  "ingen lampa vald": "no light selected",
  "ingen tjänst vald": "no service selected",
  "inte igång": "not running",
@@ -2052,7 +2053,7 @@ class SequencerPanel extends HTMLElement {
       this._markDirty(); this._render(); return;
     }
     if (what === "remote-new") {
-      const r = { id: uid(), name, enabled: true, target: d.zones[0]?.id || ALL, buttons: [] };
+      const r = { id: uid(), name, enabled: true, target: null, buttons: [] };
       d.remotes.push(r); this._markDirty(); this._zb = null;
       this._tab = "remotes"; this._sel.remote = r.id; this._sel.btn = null; this._rkind = null; this._devTriggers = null; this._render(); window.scrollTo(0, 0); return;
     }
@@ -3407,7 +3408,7 @@ class SequencerPanel extends HTMLElement {
   _remotesTab() {
     const cfg = this._draft;
     const r = cfg.remotes.find((x) => x.id === this._sel.remote);
-    const zname = (id) => id === ALL ? T("Alla grupper") : esc(cfg.zones.find((z) => z.id === id)?.name || "?");
+    const zname = (id) => !id ? T("ingen grupp vald") : id === ALL ? T("Alla grupper") : esc(cfg.zones.find((z) => z.id === id)?.name || "?");
     const title = (x) => x.name || (x.buttons?.[0]?.trigger ? this._triggerText(x.buttons[0]) : T("Namnlös fjärrkontroll"));
     const list = cfg.remotes.map((x) => `<div class="list-item ${x.id === this._sel.remote ? "sel" : ""}" data-act-item="remote" data-id="${esc(x.id)}">
       <span class="t">${esc(title(x))}${x.enabled === false ? ` <small style='display:inline'>(${T("av")})</small>` : ""}
@@ -3447,8 +3448,7 @@ class SequencerPanel extends HTMLElement {
     return `<div class="card">
       <div class="row"><label class="grow">${T("Namn")}<input data-rf="name" value="${esc(r.name || "")}" placeholder="${T("T.ex. Fjärr läktaren")}"></label>
         <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" data-rf="enabled" ${r.enabled !== false ? "checked" : ""}> ${T("Aktiv")}</label></div>
-      ${cfg.zones.length ? "" : `<div class="hint" style="margin-bottom:6px">${T("Det finns inga grupper än – fjärrkontrollen styr alla grupper tills du väljer en här.")}</div>`}
-      <div class="row"><label class="grow">${T("Styr")}<select data-rf="target">${cfg.zones.map((z) => `<option value="${esc(z.id)}" ${r.target === z.id ? "selected" : ""}>${z.standalone ? T("Sekvens: ") : ""}${esc(z.name)}</option>`).join("")}<option value="${ALL}" ${r.target === ALL ? "selected" : ""}>${T("Alla grupper")}</option></select></label></div>
+      <div class="row"><label class="grow">${T("Styr")}<select data-rf="target"><option value="" ${r.target ? "" : "selected"}>${T("Välj grupp…")}</option>${cfg.zones.map((z) => `<option value="${esc(z.id)}" ${r.target === z.id ? "selected" : ""}>${z.standalone ? T("Sekvens: ") : ""}${esc(z.name)}</option>`).join("")}<option value="${ALL}" ${r.target === ALL ? "selected" : ""}>${T("Alla grupper")}</option></select></label></div>
       ${this._hass.services?.zha?.permit ? `<div class="lbl">${T("Ny Zigbee-fjärrkontroll som inte är parad än?")}</div>${this._zbPairUI(`remote:${r.id}`, T("Para fjärrkontroll"))}` : ""}
       <div class="lbl">${T("Knappar")}</div>
       <div class="steps">${rows || `<div class="step"><span class="hint">${T("Inga knappar än – lägg till nedan.")}</span></div>`}</div>
@@ -3892,7 +3892,7 @@ class SequencerPanel extends HTMLElement {
       case "icon-set": this._curZone().icon = btn.dataset.icon; this._markDirty(); this._render(); return;
 
       case "add-remote": {
-        const r = { id: uid(), name: "", enabled: true, target: d.zones[0]?.id || ALL, buttons: [] };
+        const r = { id: uid(), name: "", enabled: true, target: null, buttons: [] };  // no group until chosen by hand
         d.remotes.push(r); this._sel.remote = r.id; this._sel.btn = null; this._rkind = null; this._devTriggers = null; this._markDirty(); this._render(); return;
       }
       case "btn-add": {
@@ -4229,7 +4229,7 @@ class SequencerPanel extends HTMLElement {
     const r = this._curRemote();
     if (!r) return;
     if (t.dataset.rf) {
-      r[t.dataset.rf] = t.type === "checkbox" ? t.checked : t.value; this._markDirty(); this._render(); return;
+      r[t.dataset.rf] = t.type === "checkbox" ? t.checked : t.dataset.rf === "target" ? (t.value || null) : t.value; this._markDirty(); this._render(); return;
     }
     if (t.hasAttribute("data-baction")) {
       const b = r.buttons.find((x) => x.id === t.closest("[data-bid]").dataset.bid); b.action = t.value; this._markDirty(); return;
@@ -4415,7 +4415,7 @@ class SequencerPanel extends HTMLElement {
           return { id: z.id, name: z.name.trim(), icon: z.icon || "", color: z.color, nodes: z.standalone ? [] : z.nodes, standalone: !!z.standalone, custom, extras, leds, led_minutes: Number(z.led_minutes ?? 30), led_after_stop: z.led_after_stop || "direct", led_confirm_seconds: Math.max(1, Number(z.led_confirm_seconds ?? 10) || 10) , status_light: z.status_light?.entity_id ? z.status_light : null };
         }),
         remotes: d.remotes.map((r) => ({
-          id: r.id, name: r.name || "", enabled: r.enabled !== false, target: r.target,
+          id: r.id, name: r.name || "", enabled: r.enabled !== false, target: r.target || null,
           buttons: (r.buttons || []).filter((b) => b.trigger).map((b) => {
             let trigger = b.trigger;
             if (b.kind === "event" || trigger?.platform === "event") {

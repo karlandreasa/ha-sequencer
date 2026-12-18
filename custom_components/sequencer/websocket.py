@@ -197,7 +197,7 @@ CONFIG_SCHEMA = vol.Schema(
                     vol.Required("id"): cv.string,
                     vol.Optional("name", default=""): vol.Any(None, cv.string),
                     vol.Optional("enabled", default=True): bool,
-                    vol.Optional("target", default=ALL_ZONES): cv.string,
+                    vol.Optional("target", default=None): vol.Any(None, cv.string),  # None = no group chosen yet
                     vol.Optional("buttons", default=[]): [
                         vol.Schema(
                             {
@@ -243,7 +243,7 @@ def _validate_config(raw: dict[str, Any]) -> dict[str, Any]:
                 z["custom"][key] = [st for st in z["custom"][key] if st.get("kind") == "action" or st["node"] in ids]
     zone_ids = {z["id"] for z in cfg["zones"]}
     for r in cfg["remotes"]:
-        if r["target"] != ALL_ZONES and r["target"] not in zone_ids:
+        if r["target"] and r["target"] != ALL_ZONES and r["target"] not in zone_ids:
             raise vol.Invalid(_t("Fjärrkontrollen '{name}' styr en grupp som inte finns", name=r["name"]))
     return cfg
 

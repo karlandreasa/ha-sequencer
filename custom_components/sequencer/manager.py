@@ -1222,8 +1222,12 @@ class SequencerManager:
         self._j("remote", f"{remote.get('name') or rid}: {button.get('action') or 'toggle'}")
         self._notify()
 
+        if not remote.get("target"):  # not connected to a group yet – chosen by hand in the panel
+            self.remote_status[rid]["error"] = tr(self.hass, "Ingen grupp vald")
+            self._notify()
+            return
         try:
-            await self.async_zone(remote.get("target") or ALL_ZONES, button.get("action") or "toggle")
+            await self.async_zone(remote["target"], button.get("action") or "toggle")
         except KeyError:
             self.remote_status[rid]["error"] = tr(self.hass, "Gruppen finns inte längre")
             self._notify()
