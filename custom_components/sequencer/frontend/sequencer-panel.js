@@ -1,6 +1,6 @@
 /* Sequencer – sidebar panel for Home Assistant (plain web component, no build step). */
 
-const VERSION = "0.19.8";
+const VERSION = "0.19.9";
 const PANEL_PATH = "sequencer";
 const SUPPORT = { name: "SERVAND", email: "support@servand.se" };
 /** The automations recommended for a SERVAND Sequencer box (wifi button, error LED, watchdog). */
@@ -97,7 +97,7 @@ const EN = /*EN_DICT*/{
  "30 s": "30 s",
  "<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>. Har du ett nytt Zigbee-uttag eller en ny lampa? Öppna utrustningen och tryck <i>Para nytt uttag eller ny lampa</i> – den kopplas till utrustningen direkt.": "<b>1. Equipment</b> – add your equipment (mixer, DSP, amplifiers …) and draw arrows between them. An arrow means something is <i>started before</i> the next thing and <i>turned off after</i> it. Got a new Zigbee plug or light? Open the equipment and press <i>Pair new plug or light</i> – it is connected to the equipment right away.",
  "<b>2. Regler</b> (under Utrustning) – finjustera ordning, prioritet (\"alltid först\"), fördröjningar och villkor som \"vänta tills slutsteget rapporterar på\".": "<b>2. Rules</b> (under Equipment) – fine-tune order, priority (\"always first\"), delays and conditions such as \"wait until the amplifier reports on\".",
- "<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.": "<b>3. Groups</b> – e.g. one group per room, and choose the equipment the room needs. Shared equipment (e.g. a common mixer) starts with the first group and is only turned off when the last group turns off.",
+ "<b>3. Grupper</b> – skapa t.ex. en grupp per lokal – stora salen, sidosalen, aulan, läktaren, barnrummet … – och välj vilken utrustning den behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.": "<b>3. Groups</b> – e.g. one group per space – main hall, side hall, auditorium, gallery, children's room … – and choose the equipment it needs. Shared equipment (e.g. a common mixer) starts with the first group and is only turned off when the last group turns off.",
  "<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.": "<b>4. Sequences</b> – every group gets a sequence automatically. Adjust it by hand if you like, or create your own sequences without groups.",
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, no automations needed.",
  "<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser, utan automationer. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.": "<b>5. Remotes</b> – link buttons directly to groups and sequences, without automations. A remote can have several buttons, e.g. one for on and one for off.",
@@ -199,7 +199,7 @@ const EN = /*EN_DICT*/{
  "Det skulle skapa en loop – något kan inte startas före sig självt.": "That would create a loop – something cannot start before itself.",
  "Det skulle skapa en loop.": "That would create a loop.",
  "Det slutar fungera där om du tar bort enheten.": "It stops working there if you remove the device.",
- "Det som redan är igång (t.ex. från ett annat rum) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.": "Anything already running (e.g. from another room) is skipped and the sequence continues straight away. Empty wait field = the equipment's default.",
+ "Det som redan är igång (t.ex. från en annan sal) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.": "Anything already running (e.g. from another hall) is skipped, and the sequence continues at once. Empty wait field = the equipment's default.",
  "Det som redan är igång hoppas över vid start. Switch i HA: {0} (ungefär) när gruppen sparats.": "Anything already running is skipped at start. Switch in HA: {0} (roughly) once the group is saved.",
  "Det trycket används redan på {0}. Ett tryck kan bara göra en sak – använd t.ex. dubbeltryck eller långt tryck till något annat.": "That press is already used on {0}. One press can only do one thing – use e.g. double press or long press for something else.",
  "Dimmerrack": "Dimmer rack",
@@ -220,7 +220,7 @@ const EN = /*EN_DICT*/{
  "En fjärrkontroll styr en grupp eller sekvens och kan ha flera knappar – t.ex. en knapp som startar och en som stänger av. Lägg till knappar genom att trycka på dem.": "A remote controls a group or sequence and can have several buttons – e.g. one button that starts and one that turns off. Add buttons by pressing them.",
  "En grupp kör bara den del av ordningen som den behöver. Se fliken Sekvenser.": "A group only runs the part of the order it needs. See the Sequences tab.",
  "En grupp saknar namn.": "A group has no name.",
- "En grupp är t.ex. ett rum eller en zon. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.": "A group is e.g. a room or a zone. Choose the equipment it needs. Whatever is required before it (according to the diagram) is included automatically, and equipment shared with another group that is running is not turned off.",
+ "En grupp är t.ex. en sal, aulan eller läktaren. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.": "A group is e.g. a hall, the auditorium or the gallery. Choose the equipment it needs. Whatever is required before it (according to the diagram) is included automatically, and equipment shared with another group that is running is not turned off.",
  "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge – de 15 senaste behålls. Kopior du gör själv sparas tills du tar bort dem.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode – the 15 latest are kept. Copies you make yourself are kept until you remove them.",
  "En kopia sparas automatiskt varje gång du sparar en ändring, innan en återställning och när Sequencer går i säkert läge. De 15 senaste behålls.": "A copy is saved automatically every time you save a change, before a restore and when Sequencer goes into safe mode. The 15 latest are kept.",
  "En lokal säkerhetskopia skapas. Automatiska säkerhetskopior är inte inställda i HA, så den sparas bara på den här enheten.": "A local backup is being created. Automatic backups are not set up in HA, so it is only stored on this device.",
@@ -574,14 +574,14 @@ const EN = /*EN_DICT*/{
  "Så förbereder du Windows-datorn": "How to prepare the Windows PC",
  "Sök efter Zigbee-enheter": "Search for Zigbee devices",
  "Sök igen": "Search again",
- "Sök, t.ex. kyrka, ljud, kök …": "Search, e.g. church, sound, kitchen …",
+ "Sök, t.ex. kyrka, ljud, scen …": "Search, e.g. church, sound, stage …",
  "Söker… {0}": "Searching… {0}",
- "T.ex. Fjärr vardagsrum": "E.g. Living room remote",
+ "T.ex. Fjärr läktaren": "E.g. Gallery remote",
  "T.ex. Fjärr vardagsrum – PÅ": "E.g. Living room remote – ON",
  "T.ex. Före ombyggnad av koret": "E.g. Before rebuilding the choir",
  "T.ex. Gudstjänst": "E.g. Sunday service",
  "T.ex. Slutsteg kyrksal": "E.g. Church hall amplifier",
- "T.ex. Vardagsrum": "E.g. Living room",
+ "T.ex. Stora salen": "E.g. Main hall",
  "TV / skärm": "TV / display",
  "Ta bort": "Remove",
  "Ta bort \"{0}\"?": "Remove \"{0}\"?",
@@ -638,7 +638,7 @@ const EN = /*EN_DICT*/{
  "Visa och ändra sekvensen →": "View and edit the sequence →",
  "Visa parade Zigbee-enheter…": "Show paired Zigbee devices…",
  "Välj LED": "Choose LED",
- "Välj det som är unikt för gruppen, t.ex. rummets slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).": "Choose what is unique to the group, e.g. the room's amplifier. Whatever must be running before it is included automatically (dashed frame).",
+ "Välj det som är unikt för gruppen, t.ex. salens slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).": "Choose what is unique to the group, e.g. the hall's amplifiers. Whatever must be running first is included automatically (dashed border).",
  "Välj enhet…": "Choose device…",
  "Välj entitet…": "Choose entity…",
  "Välj färg": "Choose colour",
@@ -2696,7 +2696,7 @@ class SequencerPanel extends HTMLElement {
     return `<div class="content"><div class="card"><h2>${T("Kom igång")}</h2><div class="hint" style="font-size:14px">
         <p>${T("<b>1. Utrustning</b> – lägg till din utrustning (mixer, DSP, slutsteg …) och dra pilar mellan dem. En pil betyder att något <i>startas före</i> nästa sak och <i>stängs av efter</i>. Har du ett nytt Zigbee-uttag eller en ny lampa? Öppna utrustningen och tryck <i>Para nytt uttag eller ny lampa</i> – den kopplas till utrustningen direkt.")}</p>
         <p>${T("<b>2. Regler</b> (under Utrustning) – finjustera ordning, prioritet (\"alltid först\"), fördröjningar och villkor som \"vänta tills slutsteget rapporterar på\".")}</p>
-        <p>${T("<b>3. Grupper</b> – skapa t.ex. ett rum per grupp och välj vilken utrustning rummet behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.")}</p>
+        <p>${T("<b>3. Grupper</b> – skapa t.ex. en grupp per lokal – stora salen, sidosalen, aulan, läktaren, barnrummet … – och välj vilken utrustning den behöver. Delad utrustning (t.ex. en gemensam mixer) startas när första gruppen startar och stängs av först när sista gruppen stängs av.")}</p>
         <p>${T("<b>4. Sekvenser</b> – varje grupp får en sekvens automatiskt. Justera den för hand om du vill, eller gör egna sekvenser utan grupper.")}</p>
         <p>${T("<b>5. Fjärrkontroller</b> – koppla knappar direkt till grupper och sekvenser. En fjärrkontroll kan ha flera knappar, t.ex. en för på och en för av.")}</p></div>
         <div class="btns"><button class="primary" data-act="tab" data-tab="flow">${T("Öppna flödesschemat")}</button></div></div>
@@ -2943,7 +2943,7 @@ class SequencerPanel extends HTMLElement {
     const q = (this._iconQuery || "").trim().toLowerCase();
     const list = GROUP_ICONS.filter(([i, words]) => !q || i.includes(q) || words.includes(q));
     return `<div class="icon-chooser">
-      <input data-iconsearch value="${esc(this._iconQuery || "")}" placeholder="${T("Sök, t.ex. kyrka, ljud, kök …")}">
+      <input data-iconsearch value="${esc(this._iconQuery || "")}" placeholder="${T("Sök, t.ex. kyrka, ljud, scen …")}">
       <div class="icon-grid">${list.map(([i]) => `<button class="${z.icon === i ? "sel" : ""}" data-act="icon-set" data-icon="${esc(i)}" title="${esc(i.slice(4))}"><ha-icon icon="${esc(i)}"></ha-icon></button>`).join("") || `<span class="hint">${T("Inga träffar bland förslagen.")}</span>`}</div>
       <details ${z.icon && !GROUP_ICONS.some(([i]) => i === z.icon) ? "open" : ""}><summary>${T("Annan ikon (mdi-namn)")}</summary>
         <input data-zf="icon" value="${esc(z.icon || "")}" placeholder="mdi:…"><div class="hint">${T("Alla ikoner finns på pictogrammers.com/library/mdi.")}</div></details>
@@ -3118,7 +3118,7 @@ class SequencerPanel extends HTMLElement {
     }
     return `<div class="content wide"><div class="flow-layout">
       ${listCard}
-      <div class="grow">${z ? this._zoneEditor(z) : `<div class="card empty">${T("En grupp är t.ex. ett rum eller en zon. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.")}</div>`}
+      <div class="grow">${z ? this._zoneEditor(z) : `<div class="card empty">${T("En grupp är t.ex. en sal, aulan eller läktaren. Välj vilken utrustning den behöver. Det som krävs före (enligt flödesschemat) tas med automatiskt, och utrustning som delas med en annan grupp som är igång stängs inte av.")}</div>`}
         <div class="card pad0">${this._diagram("draft", { highlight: z?.id, dimOthers: !!z })}</div></div>
     </div></div>`;
   }
@@ -3132,13 +3132,13 @@ class SequencerPanel extends HTMLElement {
     const seq = zoneSteps(cfg, z, "start").map((s) => s.node).filter((id) => nodes[id]);
     const startTxt = seq.map((id) => esc(nodes[id].name || "?")).join(" → ");
     return `<div class="card">
-      <div class="row"><label class="grow">${T("Namn")}<input data-zf="name" value="${esc(z.name)}" placeholder="${T("T.ex. Vardagsrum")}"></label>
+      <div class="row"><label class="grow">${T("Namn")}<input data-zf="name" value="${esc(z.name)}" placeholder="${T("T.ex. Stora salen")}"></label>
         ${this._iconButton(z)}</div>
       ${this._iconChooser(z)}
       <div class="lbl">${T("Färg")}</div>
       <div class="swatches">${ZONE_COLORS.map((c) => `<button class="swatch ${z.color === c ? "sel" : ""}" style="background:${c}" data-act="zone-color" data-color="${c}"></button>`).join("")}</div>
       <div class="lbl">${T("Utrustning som gruppen behöver")}</div>
-      <div class="hint" style="margin-bottom:8px">${T("Välj det som är unikt för gruppen, t.ex. rummets slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).")}</div>
+      <div class="hint" style="margin-bottom:8px">${T("Välj det som är unikt för gruppen, t.ex. salens slutsteg. Det som måste vara igång före tas med automatiskt (streckad ram).")}</div>
       <div class="pick-grid">${cfg.nodes.map((n) => {
         const on = z.nodes.includes(n.id); const auto = !on && all.has(n.id); const sh = sharedWith(n.id);
         return `<label class="pick ${on ? "on" : ""} ${auto ? "auto" : ""}"><input type="checkbox" data-zn="${esc(n.id)}" ${on ? "checked" : ""}>
@@ -3245,7 +3245,7 @@ class SequencerPanel extends HTMLElement {
     };
     return `<div class="card">${head}
       <div class="hint">${T("Moment (färg, paus, DMX-scen …) följer inga regler och ger aldrig varningar. I en automatisk sekvens låser de den inte heller – den fortsätter följa reglerna.")}</div>
-      ${section("start", "Start", "Det som redan är igång (t.ex. från ett annat rum) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.")}
+      ${section("start", "Start", "Det som redan är igång (t.ex. från en annan sal) hoppas över, och sekvensen fortsätter direkt. Tomt väntefält = utrustningens standard.")}
       ${section("stop", "Avstängning", "Utrustning som en annan grupp eller sekvens fortfarande använder hoppas över – om du inte kryssar i ”stäng alltid av”.")}
       ${z.standalone ? `<div class="btns" style="margin-top:16px"><button class="danger small" data-act="del-seq">${T("Ta bort sekvensen")}</button></div>` : ""}</div>`;
   }
@@ -3368,7 +3368,7 @@ class SequencerPanel extends HTMLElement {
     const addRow = ["start", "stop", "toggle"].map((a) => `<button class="${learnAction === a ? "primary learn-on" : ""}" data-act="btn-add" data-action="${a}">
       ${ICON_PRESS}${learnAction === a ? T("Lyssnar… {0} s", "<span data-learn-left></span>") : T("+ Knapp för {0}", T(ZONE_ACTION_LABEL[a]).toLowerCase())}</button>`).join("");
     return `<div class="card">
-      <div class="row"><label class="grow">${T("Namn")}<input data-rf="name" value="${esc(r.name || "")}" placeholder="${T("T.ex. Fjärr vardagsrum")}"></label>
+      <div class="row"><label class="grow">${T("Namn")}<input data-rf="name" value="${esc(r.name || "")}" placeholder="${T("T.ex. Fjärr läktaren")}"></label>
         <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" data-rf="enabled" ${r.enabled !== false ? "checked" : ""}> ${T("Aktiv")}</label></div>
       <div class="row"><label class="grow">${T("Styr")}<select data-rf="target">${cfg.zones.map((z) => `<option value="${esc(z.id)}" ${r.target === z.id ? "selected" : ""}>${z.standalone ? T("Sekvens: ") : ""}${esc(z.name)}</option>`).join("")}<option value="${ALL}" ${r.target === ALL ? "selected" : ""}>${T("Alla grupper")}</option></select></label></div>
       ${this._hass.services?.zha?.permit ? (this._zb?.target === `remote:${r.id}` ? this._zbPairBox(`remote:${r.id}`, "remote")

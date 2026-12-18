@@ -2,7 +2,7 @@
 
 🇬🇧 English · 🇸🇪 [Svenska](README.sv.md)
 
-Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer → DSP → amplifiers, and divide it into groups such as rooms or zones. Then start and stop the groups in the right order: from the panel, from a switch, or directly from a remote control. No automations needed.
+Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer → DSP → amplifiers, and divide it into groups, e.g. the main hall, side hall, auditorium or gallery. Then start and stop the groups in the right order: from the panel, from a switch, or directly from a remote control. No automations needed.
 
 ## Tabs
 
@@ -21,7 +21,7 @@ Adds a **Sequences** tab to the sidebar. Draw up your system there, e.g. mixer �
 - **Customised** (🟡): when you move, remove or add equipment or change a delay, the sequence becomes customised and no longer updates itself. *Reset to automatic* is always available.
 - **The group has changed** (🟠): if the group or the rules change after you customised the sequence, you see what is missing and can choose *Add missing at the suggested position*, *Keep my version* or *Reset*.
 - **⚠ A warning** appears **only** when your order breaks a rule, e.g. amplifier before mixer. The sequence still runs in your order.
-- **Carry on anyway:** anything already running, e.g. the mixer from another room, is skipped – including its wait and delay.
+- **Carry on anyway:** anything already running, e.g. the mixer from another hall, is skipped – including its wait and delay.
 - **Shared equipment** is skipped when turning off if another running group or sequence uses it, unless the step is marked *always turn off*.
 
 ## Listen – add by button press
@@ -38,7 +38,7 @@ The panel adapts to its width. On mobile the tabs move to a bottom bar, editors 
 
 ## Shared equipment
 
-If the living room and the kitchen share the same mixer:
+If the main hall and the side hall share the same mixer:
 
 - The mixer is started when the first group starts. Anything already running is skipped.
 - The mixer is only turned off when **no** other group using it is running.

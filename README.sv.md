@@ -2,7 +2,7 @@
 
 🇬🇧 [English](README.md) · 🇸🇪 Svenska
 
-Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning, till exempel mixer → DSP → slutsteg, och delar in den i grupper som rum eller zoner. Sedan startar och stänger du grupperna i rätt ordning, från panelen, från en switch eller direkt från en fjärrkontroll. Inga automationer behövs.
+Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning, till exempel mixer → DSP → slutsteg, och delar in den i grupper, t.ex. stora salen, sidosalen, aulan eller läktaren. Sedan startar och stänger du grupperna i rätt ordning, från panelen, från en switch eller direkt från en fjärrkontroll. Inga automationer behövs.
 
 ## Flikar
 
@@ -21,7 +21,7 @@ Lägger till fliken **Sekvenser** i sidomenyn. Där ritar du upp din anläggning
 - **Anpassad** (🟡): när du flyttar, tar bort eller lägger till utrustning eller ändrar en fördröjning blir sekvensen anpassad, och den uppdateras då inte längre av sig själv. *Återställ till automatisk* finns alltid.
 - **Gruppen har ändrats** (🟠): om gruppen eller reglerna ändras efter att du anpassat sekvensen ser du vad som saknas. Du kan välja *Lägg till saknade på föreslagen plats*, *Behåll min version* eller *Återställ*.
 - **⚠ Varning** visas **bara** när din ordning bryter mot en regel, t.ex. slutsteg före mixer. Sekvensen körs ändå i din ordning.
-- **Kör på ändå:** det som redan är igång, t.ex. mixern från ett annat rum, hoppas över, inklusive dess väntan och fördröjning.
+- **Kör på ändå:** det som redan är igång, t.ex. mixern från en annan sal, hoppas över, inklusive dess väntan och fördröjning.
 - **Delad utrustning** hoppas över vid avstängning om en annan grupp eller sekvens som är igång använder den, utom när steget är markerat *stäng alltid av*.
 
 ## Lyssna – lägg till med knapptryck
@@ -38,7 +38,7 @@ Panelen känner av sin bredd. På mobil flyttas flikarna till en meny längst ne
 
 ## Delad utrustning
 
-Om Vardagsrum och Kök delar samma mixer gäller följande:
+Om Stora salen och Sidosalen delar samma mixer gäller följande:
 
 - Mixern startas när den första gruppen startar. Det som redan är igång hoppas över.
 - Mixern stängs bara av när **ingen** annan grupp som använder den är igång.
