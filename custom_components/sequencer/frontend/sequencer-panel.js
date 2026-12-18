@@ -2746,7 +2746,8 @@ class SequencerPanel extends HTMLElement {
       return `<div class="row"><label class="grow">${actSel(`${k}.action`, opts, cur)}</label>
         ${cur === "service" ? `<label class="grow"><input data-nf="${k}.service" list="services" value="${esc(s.service || "")}" placeholder="${T("t.ex. media_player.select_source")}"></label>` : ""}</div>
         ${this._actionFields(n, k, cur, s)}
-        ${["turn_on", "turn_off", "service", "light"].includes(cur) ? `<details ${s._dataText ? "open" : ""}><summary>${T("Extra data (JSON)")}</summary>
+        ${/* The JSON field confuses more than it helps: only for "Call service" (which needs it), or where it is already used. */
+          ["turn_on", "turn_off", "service", "light"].includes(cur) && (cur === "service" || s._dataText) ? `<details ${s._dataText || cur === "service" ? "open" : ""}><summary>${T("Extra data (JSON)")}</summary>
           <textarea data-nf="${k}._dataText" placeholder='{"source": "TV"}'>${esc(s._dataText || "")}</textarea></details>` : ""}`;
     };
     return `<div class="side-head"><b>${T("Utrustning")}</b><button class="icon" data-act="close-node" title="${T("Stäng")}">✕</button></div>
